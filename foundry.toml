@@ -1,0 +1,29 @@
+[profile.default]
+src = "src"
+test = "test"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.30"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 200
+# No metadata hash in the bytecode: it embeds the build's absolute paths, and the vault factory's
+# CREATE2 addresses (and the SDK's copy of the BeaconProxy code) must not depend on where it was built.
+bytecode_hash = "none"
+fs_permissions = [{ access = "read", path = "./vectors" }, { access = "read", path = "./out" }]
+remappings = [
+    "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
+    "@uniswap/v4-core/=lib/v4-core/",
+]
+
+# Ostra Tide is built with a metadata hash (Foundry's default, ipfs), so that Sourcify can verify it as an exact
+# match; nothing else depends on its bytecode. FOUNDRY_PROFILE=tide forge build / forge test.
+[profile.tide]
+src = "src/tide"
+test = "test/tide"
+out = "out-tide"
+cache_path = "cache-tide"
+bytecode_hash = "ipfs"
+
+[rpc_endpoints]
+robinhood = "https://rpc.mainnet.chain.robinhood.com"

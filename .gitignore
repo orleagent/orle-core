@@ -1,0 +1,14 @@
+out/
+cache/
+out-tide/
+cache-tide/
+node_modules/
+mcp/release/
+
+# Operator-local configuration and deployments
+/deployments/
+/local/
+.env
+.env.*
+*.key
+*.pem

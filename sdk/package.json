@@ -1,0 +1,33 @@
+{
+  "name": "@orle-agent/sdk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TypeScript SDK for Ostra Agent: the post-quantum privacy vault for AI agents on Robinhood Chain.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    ".": {
+      "browser": "./src/browser.ts",
+      "default": "./src/index.ts"
+    },
+    "./test/fork": "./test/fork.ts",
+    "./test/safe": "./test/safe.ts"
+  },
+  "scripts": {
+    "abi": "node scripts/abi.ts",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@noble/ciphers": "2.4.0",
+    "@noble/hashes": "2.4.0",
+    "@noble/post-quantum": "0.7.1",
+    "viem": "2.57.2"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "typescript": "7.0.2"
+  }
+}
