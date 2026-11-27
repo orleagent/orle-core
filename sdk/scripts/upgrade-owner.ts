@@ -4,7 +4,7 @@
 // handed over.
 //
 //   node scripts/upgrade-owner.ts init                          a new owner seed, encrypted under a
-//                                                               passphrase, in OSTRA_OWNER_SEED_FILE
+//                                                               passphrase, in ORLE_OWNER_SEED_FILE
 //   node scripts/upgrade-owner.ts rekey                         the same seed, encrypted again under a new
 //                                                               passphrase (asks the current one, then the new
 //                                                               one twice); the old file is kept beside it
@@ -28,23 +28,23 @@
 //   node scripts/upgrade-owner.ts execute <id>                  once DELAY has passed (anyone may); for the vault
 //                                                               beacon's upgrade, only when no vault's withdrawal
 //                                                               lock names an address with no code (upgrade-vault.ts
-//                                                               scan-locks), but those OSTRA_ACCEPT_CODELESS_LOCKS
+//                                                               scan-locks), but those ORLE_ACCEPT_CODELESS_LOCKS
 //                                                               names
 //   node scripts/upgrade-owner.ts status
 //
-//   OSTRA_DEPLOYER_KEY_FILE   file (0600) with the deployer's hex private key (default /etc/ostra/deployer.key):
+//   ORLE_DEPLOYER_KEY_FILE   file (0600) with the deployer's hex private key (default /etc/ostra/deployer.key):
 //                             the beacons' current ECDSA owner for deploy; afterwards it only pays gas
-//   OSTRA_RPC_URL_FILE        file (0600) with the RPC URL (default /etc/ostra/robinhood-rpc.url); never printed
-//   OSTRA_DEPLOYMENT          the deployment record; deploy rewrites its beaconOwner to the owner contract
-//   OSTRA_OUT_DIR             the Foundry build (default ../../out)
-//   OSTRA_OWNER_SEED_FILE     the encrypted owner seed (default /etc/ostra/owner-seed.json)
-//   OSTRA_OWNER_STATE         directory (0700) of the WOTS signature records and the signed calls (default
+//   ORLE_RPC_URL_FILE        file (0600) with the RPC URL (default /etc/ostra/robinhood-rpc.url); never printed
+//   ORLE_DEPLOYMENT          the deployment record; deploy rewrites its beaconOwner to the owner contract
+//   ORLE_OUT_DIR             the Foundry build (default ../../out)
+//   ORLE_OWNER_SEED_FILE     the encrypted owner seed (default /etc/ostra/owner-seed.json)
+//   ORLE_OWNER_STATE         directory (0700) of the WOTS signature records and the signed calls (default
 //                             /etc/ostra/owner-state); no secrets, but it is what keeps a key from ever
 //                             signing two messages: keep it, and back it up with the seed after every call
-//   OSTRA_ALLOW_BEACON_OWNERSHIP  1 to let schedule send transferOwnership or renounceOwnership to the vault
+//   ORLE_ALLOW_BEACON_OWNERSHIP  1 to let schedule send transferOwnership or renounceOwnership to the vault
 //                             beacon (refused otherwise)
-//   OSTRA_LOGS_RPC_URL        RPC the lock scan reads the factory's logs from (default the public RPC)
-//   OSTRA_ACCEPT_CODELESS_LOCKS  locks on an address with no code that were checked and are accepted at execute, as
+//   ORLE_LOGS_RPC_URL        RPC the lock scan reads the factory's logs from (default the public RPC)
+//   ORLE_ACCEPT_CODELESS_LOCKS  locks on an address with no code that were checked and are accepted at execute, as
 //                             vault:withdrawal pairs (comma separated)
 //
 // The execute check binds only this script: once the delay has passed, anyone may run the scheduled upgrade on
@@ -256,11 +256,11 @@ class OwnerTool {
   readonly state: string;
   readonly seedFile: string;
   readonly log: (event: string, fields?: Record<string, unknown>) => void;
-  /** OSTRA_ALLOW_BEACON_OWNERSHIP=1: transferOwnership and renounceOwnership of the vault beacon may be scheduled. */
+  /** ORLE_ALLOW_BEACON_OWNERSHIP=1: transferOwnership and renounceOwnership of the vault beacon may be scheduled. */
   readonly allowBeaconOwnership: boolean;
   /** Reads the factory's logs for the lock scan before the vault beacon's upgrade runs. */
   readonly logsClient: PublicClient;
-  /** OSTRA_ACCEPT_CODELESS_LOCKS: locks on an address with no code that were checked and are accepted ("vault:withdrawal"). */
+  /** ORLE_ACCEPT_CODELESS_LOCKS: locks on an address with no code that were checked and are accepted ("vault:withdrawal"). */
   readonly acceptedCodelessLocks: ReadonlySet<string>;
   readonly passphrases = new Passphrases();
   #seed: Uint8Array | undefined;
@@ -414,7 +414,7 @@ class OwnerTool {
    * The checks of a call to the vault beacon (the record's, which main holds to OSTRA_VAULT_BEACON, or that one by
    * address): upgradeTo(address), exactly, only to the implementation upgrade-vault.ts prepare recorded next to the
    * record and only when it passes that script's checks (checkPrepared: the build of this checkout's sources, the code
-   * exactly the build's); transferOwnership and renounceOwnership only with OSTRA_ALLOW_BEACON_OWNERSHIP=1; any other
+   * exactly the build's); transferOwnership and renounceOwnership only with ORLE_ALLOW_BEACON_OWNERSHIP=1; any other
    * call is refused. Calls to anything else (the pool beacon among them) are not checked here.
    */
   async checkVaultBeaconCall(target: Address, data: Hex, outDir: string): Promise<void> {
@@ -427,11 +427,11 @@ class OwnerTool {
       ).slice(0, 10);
     const called = data.slice(0, 10).toLowerCase();
     if (called === selector("transferOwnership") || called === selector("renounceOwnership")) {
-      if (!this.allowBeaconOwnership) throw new Error(`${data.slice(0, 10)} would change who owns the vault beacon ${target}: set OSTRA_ALLOW_BEACON_OWNERSHIP=1 to schedule it`);
+      if (!this.allowBeaconOwnership) throw new Error(`${data.slice(0, 10)} would change who owns the vault beacon ${target}: set ORLE_ALLOW_BEACON_OWNERSHIP=1 to schedule it`);
       this.log("allowed", { target, selector: called });
       return;
     }
-    if (called !== selector("upgradeTo")) throw new Error(`the vault beacon ${target} is sent only upgradeTo (or, with OSTRA_ALLOW_BEACON_OWNERSHIP=1, a change of its owner), not ${data.slice(0, 10)}`);
+    if (called !== selector("upgradeTo")) throw new Error(`the vault beacon ${target} is sent only upgradeTo (or, with ORLE_ALLOW_BEACON_OWNERSHIP=1, a change of its owner), not ${data.slice(0, 10)}`);
     // Exactly upgradeTo(address), nothing more: what the beacon would run is what is checked.
     const call = decodeFunctionData({ abi: upgradeableBeaconAbi, data });
     const implementation = getAddress(call.args?.[0] as Address);
@@ -514,7 +514,7 @@ class OwnerTool {
       this.log("locks_scanned", { vaults: scan.vaults, locked: scan.locked, codeless: scan.codeless.length });
       if (open.length > 0) {
         throw new Error(
-          `${open.length} withdrawal lock(s) on an address with no code (${open.map((c) => `${c.vault}:${c.withdrawal}`).join(", ")}): check each, then name it as vault:withdrawal in OSTRA_ACCEPT_CODELESS_LOCKS`,
+          `${open.length} withdrawal lock(s) on an address with no code (${open.map((c) => `${c.vault}:${c.withdrawal}`).join(", ")}): check each, then name it as vault:withdrawal in ORLE_ACCEPT_CODELESS_LOCKS`,
         );
       }
     }
@@ -557,7 +557,7 @@ class OwnerTool {
   /**
    * deploy-next: a new OstraUpgradeOwner keyed by the same seed (its keychain is bound to its own address), to take
    * both beacons over from the record's owner, whose scheduled transferOwnership calls hand them over (scheduled with
-   * `schedule`, OSTRA_ALLOW_BEACON_OWNERSHIP=1 for the vault beacon). Run again once both ran: the record's beaconOwner
+   * `schedule`, ORLE_ALLOW_BEACON_OWNERSHIP=1 for the vault beacon). Run again once both ran: the record's beaconOwner
    * becomes the new owner.
    */
   async deployNext(outDir: string): Promise<void> {
@@ -721,7 +721,7 @@ async function rekey(seedFile: string, state: string): Promise<void> {
 
 async function main(): Promise<void> {
   const [command, a1, a2] = process.argv.slice(2);
-  const seedFile = process.env.OSTRA_OWNER_SEED_FILE || "/etc/ostra/owner-seed.json";
+  const seedFile = process.env.ORLE_OWNER_SEED_FILE || "/etc/ostra/owner-seed.json";
   if (command === "init") {
     if (existsSync(seedFile)) throw new Error(`${seedFile} exists already; an owner seed is never replaced`);
     const passphrases = new Passphrases();
@@ -737,30 +737,30 @@ async function main(): Promise<void> {
     return;
   }
   if (command === "rekey") {
-    await rekey(seedFile, process.env.OSTRA_OWNER_STATE || "/etc/ostra/owner-state");
+    await rekey(seedFile, process.env.ORLE_OWNER_STATE || "/etc/ostra/owner-state");
     return;
   }
-  const keyFile = process.env.OSTRA_DEPLOYER_KEY_FILE || "/etc/ostra/deployer.key";
-  const rpcFile = process.env.OSTRA_RPC_URL_FILE || "/etc/ostra/robinhood-rpc.url";
-  const recordPath = process.env.OSTRA_DEPLOYMENT;
-  if (recordPath === undefined || recordPath === "") throw new Error("missing environment variable OSTRA_DEPLOYMENT");
-  const state = process.env.OSTRA_OWNER_STATE || "/etc/ostra/owner-state";
-  const outDir = process.env.OSTRA_OUT_DIR || fileURLToPath(new URL("../../out", import.meta.url));
+  const keyFile = process.env.ORLE_DEPLOYER_KEY_FILE || "/etc/ostra/deployer.key";
+  const rpcFile = process.env.ORLE_RPC_URL_FILE || "/etc/ostra/robinhood-rpc.url";
+  const recordPath = process.env.ORLE_DEPLOYMENT;
+  if (recordPath === undefined || recordPath === "") throw new Error("missing environment variable ORLE_DEPLOYMENT");
+  const state = process.env.ORLE_OWNER_STATE || "/etc/ostra/owner-state";
+  const outDir = process.env.ORLE_OUT_DIR || fileURLToPath(new URL("../../out", import.meta.url));
   const rpcUrl = privateFile(rpcFile, "the RPC URL file");
   const key = privateFile(keyFile, "the deployer key file");
   if (!/^0x[0-9a-fA-F]{64}$/.test(key)) throw new Error(`${keyFile} does not hold a 32-byte hex private key`);
   const payer = privateKeyToAccount(key as Hex);
   // Both RPC URLs may carry an API key in their path: neither is ever printed.
-  const hide = (text: string) => redact(redact(text, rpcUrl), process.env.OSTRA_LOGS_RPC_URL ?? "");
+  const hide = (text: string) => redact(redact(text, rpcUrl), process.env.ORLE_LOGS_RPC_URL ?? "");
   const log = (event: string, fields: Record<string, unknown> = {}) =>
     console.log(hide(JSON.stringify({ event, ...fields }, (_, v) => (typeof v === "bigint" ? v.toString() : v))));
   const client = createPublicClient({ chain: robinhoodChain, transport: http(rpcUrl) }) as PublicClient;
   const wallet = createWalletClient({ account: payer, chain: robinhoodChain, transport: http(rpcUrl) });
   const accepted = new Set<string>();
-  for (const pair of (process.env.OSTRA_ACCEPT_CODELESS_LOCKS ?? "").split(",").map((x) => x.trim()).filter((x) => x !== "")) {
+  for (const pair of (process.env.ORLE_ACCEPT_CODELESS_LOCKS ?? "").split(",").map((x) => x.trim()).filter((x) => x !== "")) {
     const [v, w, ...rest] = pair.split(":");
     if (v === undefined || w === undefined || rest.length !== 0 || !isAddress(v, { strict: false }) || !isAddress(w, { strict: false })) {
-      throw new Error(`OSTRA_ACCEPT_CODELESS_LOCKS: ${pair} is not vault:withdrawal`);
+      throw new Error(`ORLE_ACCEPT_CODELESS_LOCKS: ${pair} is not vault:withdrawal`);
     }
     accepted.add(`${getAddress(v)}:${getAddress(w)}`);
   }
@@ -772,7 +772,7 @@ async function main(): Promise<void> {
     state,
     seedFile,
     log,
-    allowBeaconOwnership: process.env.OSTRA_ALLOW_BEACON_OWNERSHIP === "1",
+    allowBeaconOwnership: process.env.ORLE_ALLOW_BEACON_OWNERSHIP === "1",
     logsClient: logsClientFromEnv(),
     acceptedCodelessLocks: accepted,
   });

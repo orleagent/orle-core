@@ -1,4 +1,4 @@
-// Seller secrets, in OSTRA_MERCHANT_SECRETS (mode 0700):
+// Seller secrets, in ORLE_MERCHANT_SECRETS (mode 0700):
 //
 //   merchant.key     32-byte secp256k1 private key (hex, mode 0600): the
 //                    merchant key. The keeper derives this seller's crank from
@@ -91,7 +91,7 @@ export class MerchantKeys {
     this.facilitator = facilitator;
   }
 
-  /** Opens OSTRA_MERCHANT_SECRETS, creating the keys on first use. */
+  /** Opens ORLE_MERCHANT_SECRETS, creating the keys on first use. */
   static async open(dir: string): Promise<MerchantKeys> {
     await ensurePrivateDir(dir);
     const merchant = await readOrCreateKey(join(dir, MERCHANT_KEY_FILE));

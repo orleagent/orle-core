@@ -1,8 +1,8 @@
 // Ostra RPC proxy (design: RPC proxy, an Ostra server for the web app): the
 // web app reads the chain and simulates through it, so the private RPC URL
-// (OSTRA_RPC_URL) stays on the server. Only reads and simulations are
-// forwarded (policy.ts), at OSTRA_RPC_PROXY_PER_IP requests a second per
-// client IP address and OSTRA_RPC_PROXY_TOTAL in all (http.ts). The /logs route
+// (ORLE_RPC_URL) stays on the server. Only reads and simulations are
+// forwarded (policy.ts), at ORLE_RPC_PROXY_PER_IP requests a second per
+// client IP address and ORLE_RPC_PROXY_TOTAL in all (http.ts). The /logs route
 // serves the web app's log scans from an RPC that serves them (logs-policy.ts);
 // it needs OstraPrivatePool's address, read from the ostra-swap deployment
 // record at start, and the vault beacon's, from Ostra's. Configuration: config.ts. Stops cleanly on SIGINT and SIGTERM.
@@ -78,7 +78,7 @@ async function main(): Promise<void> {
 
 main().catch((err: unknown) => {
   let message = err instanceof Error ? err.message : String(err);
-  for (const name of ["OSTRA_RPC_URL", "OSTRA_RPC_PROXY_LOGS_URL"]) {
+  for (const name of ["ORLE_RPC_URL", "ORLE_RPC_PROXY_LOGS_URL"]) {
     const url = process.env[name];
     if (url !== undefined && url !== "") message = message.split(url).join("<rpc>");
   }

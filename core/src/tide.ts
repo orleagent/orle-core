@@ -108,7 +108,7 @@ export class TideService {
   }
 
   #api(path: string): URL {
-    if (this.#p.indexerUrl === null) throw new Error("no Ostra index is set (OSTRA_PAD_INDEXER_URL): Ostra Tide is not available here");
+    if (this.#p.indexerUrl === null) throw new Error("no Ostra index is set (ORLE_PAD_INDEXER_URL): Ostra Tide is not available here");
     const url = new URL(path, this.#p.indexerUrl);
     // The link carries the secret: only over TLS, or to this machine.
     if (url.protocol !== "https:" && !(url.protocol === "http:" && ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname))) {

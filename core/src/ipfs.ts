@@ -4,21 +4,21 @@
 // public gateways answer 429 to a server that reads often (ipfs.io and dweb.link measured from the VPS on 23 Oct 2026,
 // Pinata's on 28 Oct 2026, retry-after 900 and 1512 s), so they are only the fallback. A raw CIDv1 with a SHA-256 multihash (bafkrei..., what the
 // uploader makes of a JSON file or an image) is checked against the bytes a gateway returns, so no gateway can change
-// what a CID names; other CIDs are taken as the gateway returns them. OSTRA_IPFS_GATEWAYS (comma-separated http(s)
+// what a CID names; other CIDs are taken as the gateway returns them. ORLE_IPFS_GATEWAYS (comma-separated http(s)
 // URLs ending in /) replaces the list, in the order given.
 
 import { sha256 } from "viem";
 import { padDigestFromCid } from "@orle-agent/sdk";
 
-/** The gateways, in the order they are tried (unless OSTRA_IPFS_GATEWAYS names others). */
+/** The gateways, in the order they are tried (unless ORLE_IPFS_GATEWAYS names others). */
 export const IPFS_GATEWAYS: readonly string[] = ["https://gateway.pinata.cloud/ipfs/", "https://ipfs.io/ipfs/"];
 
-/** The gateways a read uses: OSTRA_IPFS_GATEWAYS when it is set, else IPFS_GATEWAYS. */
+/** The gateways a read uses: ORLE_IPFS_GATEWAYS when it is set, else IPFS_GATEWAYS. */
 export function ipfsGateways(env: Record<string, string | undefined> = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}): readonly string[] {
-  const text = env.OSTRA_IPFS_GATEWAYS;
+  const text = env.ORLE_IPFS_GATEWAYS;
   if (text === undefined || text.trim() === "") return IPFS_GATEWAYS;
   const list = text.split(",").map((g) => g.trim()).filter((g) => g !== "");
-  if (list.length === 0 || list.some((g) => !/^https?:\/\/[^\s,]+\/$/.test(g))) throw new Error("OSTRA_IPFS_GATEWAYS must be comma-separated http(s) URLs ending in /");
+  if (list.length === 0 || list.some((g) => !/^https?:\/\/[^\s,]+\/$/.test(g))) throw new Error("ORLE_IPFS_GATEWAYS must be comma-separated http(s) URLs ending in /");
   return list;
 }
 

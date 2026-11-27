@@ -73,7 +73,7 @@ test("upgrades the live pool from version 1 to 2 with the beacon owner's key, ke
   writeFileSync(key, `${DEV_KEY_3}\n`, { mode: 0o600 });
   writeFileSync(rpcFile, `${fork.url}\n`, { mode: 0o600 });
   chmodSync(key, 0o600);
-  const env = { OSTRA_DEPLOYER_KEY_FILE: key, OSTRA_RPC_URL_FILE: rpcFile, OSTRA_DEPLOYMENT: record };
+  const env = { ORLE_DEPLOYER_KEY_FILE: key, ORLE_RPC_URL_FILE: rpcFile, ORLE_DEPLOYMENT: record };
 
   const settings = async () => {
     const out: Record<string, string> = {};

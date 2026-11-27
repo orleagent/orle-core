@@ -5,7 +5,7 @@
 // container starts (dstack OS 0.6.1); with node_modules, some 63,000 entries, that ran past sysbox's 10-minute limit
 // and the gateway never started (first deploy, 12 Nov 2026).
 //
-// Each bundle names its service (OSTRA_BUNDLE, entry.ts): the modules of a bundle share one URL, so only the named
+// Each bundle names its service (ORLE_BUNDLE, entry.ts): the modules of a bundle share one URL, so only the named
 // service starts. A bundle may import Node's own modules only. CommonJS dependencies inside an ES module need
 // require, __filename and __dirname: the banner gives them the bundle's own. The third-party packages bundled keep
 // their notices: their license files go into THIRD-PARTY-NOTICES.txt beside the bundles.
@@ -25,7 +25,7 @@ if (out === undefined || out === "") {
 }
 const here = (p: string) => fileURLToPath(new URL(`../${p}`, import.meta.url));
 
-/** The services: the bundle's name (OSTRA_BUNDLE, and <name>.mjs) and its source. */
+/** The services: the bundle's name (ORLE_BUNDLE, and <name>.mjs) and its source. */
 const SERVICES: Record<string, string> = {
   signer: "src/signer.ts",
   gateway: "src/remote.ts",
@@ -61,7 +61,7 @@ for (const [name, entry] of Object.entries(SERVICES)) {
     platform: "node",
     format: "esm",
     target: "node24",
-    define: { OSTRA_BUNDLE: JSON.stringify(name) },
+    define: { ORLE_BUNDLE: JSON.stringify(name) },
     banner: { js: BANNER },
     legalComments: "none",
     logLevel: "warning",
@@ -76,8 +76,8 @@ for (const [name, entry] of Object.entries(SERVICES)) {
     if (dir !== null) packages.add(dir);
   }
   const code = await readFile(file, "utf8");
-  // The define replaced every OSTRA_BUNDLE; the bare name must be gone.
-  if (/(^|[^\w])OSTRA_BUNDLE([^\w]|$)/m.test(code)) throw new Error(`${name}: OSTRA_BUNDLE was not replaced`);
+  // The define replaced every ORLE_BUNDLE; the bare name must be gone.
+  if (/(^|[^\w])ORLE_BUNDLE([^\w]|$)/m.test(code)) throw new Error(`${name}: ORLE_BUNDLE was not replaced`);
   process.stdout.write(`${name}.mjs ${Math.round(code.length / 1024)} KB, ${Object.keys(result.metafile.inputs).length} modules\n`);
 }
 // One entry per package and version, its license files as they are (or its license field when it ships none).

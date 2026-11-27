@@ -1,11 +1,11 @@
-// The agent the MCP server runs: its keys in OSTRA_HOME and the core services
+// The agent the MCP server runs: its keys in ORLE_HOME and the core services
 // on them, wired as the design has them (core relay.ts, vault.ts,
 // channels.ts, pay.ts, shield.ts, unshield.ts, launchpad.ts):
-//   * with OSTRA_RELAYER_URL the relayer sends every transaction, paid from
+//   * with ORLE_RELAYER_URL the relayer sends every transaction, paid from
 //     the buyer vault's channel to it; the creator vault and each private
 //     vault pay their own (their own relayer clients and records); the
 //     signature escrow guards every one-time key;
-//   * without it the fee payer in OSTRA_HOME sends and pays gas in ETH.
+//   * without it the fee payer in ORLE_HOME sends and pays gas in ETH.
 // The sweep (every SWEEP_SECONDS) carries on with what takes time: channel
 // closes asked for, channels `pay` opened past their life, relayer channels
 // past theirs, shield deposits and scheduled unshields kept from before 0.1.6,
@@ -18,7 +18,7 @@
 // its services stay so that records kept from before still finish, and an
 // auto-shield set on it moves to the private notes (#moveAutoShield).
 //
-// On Ostra Cloud (OSTRA_SIGNER_*) the keys are seedless (keys.ts): the agent's
+// On Ostra Cloud (ORLE_SIGNER_*) the keys are seedless (keys.ts): the agent's
 // own vaults are not used, so the creator vault has no relayer client, the
 // private notes are off (decided 12 Nov 2026) and the sweep leaves out what
 // only the agent's own seed could do.
@@ -79,7 +79,7 @@ import { openKeys } from "./keys.ts";
 export const SWEEP_SECONDS = 60;
 /** The seller vault's keeper crank (part of its address), kept once accept_payments read it. */
 const SELLER_RECORD = "seller.json";
-/** Where the seller server (merchant/) reads the merchant key: OSTRA_MERCHANT_SECRETS. */
+/** Where the seller server (merchant/) reads the merchant key: ORLE_MERCHANT_SECRETS. */
 export const MERCHANT_DIR = "merchant";
 
 export type Log = (event: string, fields?: Record<string, unknown>) => void;
@@ -137,9 +137,9 @@ export class Agent {
   readonly shield: ShieldService;
   readonly creatorShield: ShieldService;
   readonly unshield: UnshieldService;
-  /** Ostra AI's tasks paid from the vault (null without OSTRA_AI_URL). */
+  /** Ostra AI's tasks paid from the vault (null without ORLE_AI_URL). */
   readonly ai: AiService | null;
-  /** Ostra Swap from the agent's vaults, and its private notes (null without OSTRA_SWAP_DEPLOYMENT). */
+  /** Ostra Swap from the agent's vaults, and its private notes (null without ORLE_SWAP_DEPLOYMENT). */
   readonly swap: SwapService | null;
   readonly privateBalance: PrivateBalanceService | null;
   /** Borro from the agent's vaults, and the version 3 withdrawal lock, link and EIP-1271 approvals. */
@@ -152,7 +152,7 @@ export class Agent {
   readonly strategy: StrategyService;
   /** The trading capital (core trading.ts): its limits, positions and trades through Ostra Swap. */
   readonly trading: TradingService;
-  /** Raeto's AI models from the USDG vault (null with OSTRA_RAETO_URL=off). */
+  /** Raeto's AI models from the USDG vault (null with ORLE_RAETO_URL=off). */
   readonly raeto: RaetoService | null;
   /** Ostrapad from the USDG vault: hired, hiring and judging work through OstraPad (null without the launchpad's identity tools). */
   readonly pad: PadService | null;
@@ -162,7 +162,7 @@ export class Agent {
   readonly reputation: ReputationService;
   /** Version 5 of the USDG vault (core v5.ts): its policy, allowlists, agent key, standing orders and Priors. */
   readonly v5: V5Service;
-  /** OSTRA_AGENT_OF: the agent key of the vault this server is the agent of (the buyer vault is that vault), else null. */
+  /** ORLE_AGENT_OF: the agent key of the vault this server is the agent of (the buyer vault is that vault), else null. */
   readonly agentKey: AgentKey | null;
   readonly #tokenVaults = new Map<Address, VaultService>();
   readonly #privates = new Map<bigint, PrivateVaultContext>();
@@ -189,7 +189,7 @@ export class Agent {
     this.relayer = config.relayerUrl === null ? null : new RelayerClient(client, config, keys, config.relayerUrl);
     this.sender = this.relayer ?? this.local;
     this.buyer = new VaultService(client, transport, config, keys, this.sender, "buyer");
-    // OSTRA_AGENT_OF: the buyer vault is the other seed's vault, and its spends are signed by its agent key.
+    // ORLE_AGENT_OF: the buyer vault is the other seed's vault, and its spends are signed by its agent key.
     const v5Logs = createPublicClient({ chain: robinhoodChain, transport: http(config.logsRpcUrl, { retryCount: 6, retryDelay: 2_000 }) }) as PublicClient;
     this.agentKey = config.agentOf === null ? null : new AgentKey({ client, logsClient: v5Logs, config, keys, vault: config.agentOf, folder: keys.folder.folder(AGENT_KEY_DIR) });
     if (this.agentKey !== null) this.buyer.actAsAgent(this.agentKey);
@@ -228,7 +228,7 @@ export class Agent {
       this.swap = null;
       this.privateBalance = null;
     } else {
-      // OSTRA_LOGS_RPC_URL (default Robinhood Chain's public RPC) serves eth_getLogs over the windows the pool index and the private pool's trees search.
+      // ORLE_LOGS_RPC_URL (default Robinhood Chain's public RPC) serves eth_getLogs over the windows the pool index and the private pool's trees search.
       const logsClient = createPublicClient({ chain: robinhoodChain, transport: http(config.logsRpcUrl, { retryCount: 6, retryDelay: 2_000 }) }) as PublicClient;
       const vaultFor = (token: Address) => this.vaultFor(token);
       this.swap = new SwapService({ client, logsClient, config, swap: config.swap, vaultFor, sender: this.sender, folder: keys.folder.folder(SWAP_DIR) });
@@ -249,7 +249,7 @@ export class Agent {
         creator: this.creator,
       });
     }
-    // OSTRA_LOGS_RPC_URL (default Robinhood Chain's public RPC) serves the planner's eth_getLogs over long windows too.
+    // ORLE_LOGS_RPC_URL (default Robinhood Chain's public RPC) serves the planner's eth_getLogs over long windows too.
     const strategyLogs = createPublicClient({ chain: robinhoodChain, transport: http(config.logsRpcUrl, { retryCount: 6, retryDelay: 2_000 }) }) as PublicClient;
     const launchFolder = keys.folder.folder(LAUNCHPAD_DIR);
     // The venues keep their spends' prices in the strategy's folder, for strategy_report's accounts.
@@ -281,8 +281,8 @@ export class Agent {
       trading: this.trading,
       venues: this.venues,
     });
-    // Reputation proofs: the USDG vault is the provider vault whose record is proven; the secret is kept in OSTRA_HOME.
-    // OSTRA_LOGS_RPC_URL serves the epoch trees' event searches.
+    // Reputation proofs: the USDG vault is the provider vault whose record is proven; the secret is kept in ORLE_HOME.
+    // ORLE_LOGS_RPC_URL serves the epoch trees' event searches.
     this.reputation = new ReputationService({ client, logsClient: strategyLogs, config, buyer: this.buyer, sender: this.sender, folder: keys.folder, prover: prover === null ? null : repProverOf(prover) });
     const reputation = this.reputation;
     const listingProof =
@@ -506,7 +506,7 @@ export class Agent {
    */
   async acceptPayments(): Promise<{ sellerVault: Address; crank: Address; merchant: Address; created: boolean; merchantSecrets: string; serverEnv: Record<string, string> }> {
     const keeper = this.config.keeperUrl;
-    if (keeper === null) throw new Error("accept_payments needs the Ostra keeper: set OSTRA_KEEPER_URL");
+    if (keeper === null) throw new Error("accept_payments needs the Ostra keeper: set ORLE_KEEPER_URL");
     const token = this.config.deployment.token;
     const merchantKey = this.keys.merchantKey(this.config.chainId, token);
     const merchant = privateKeyToAccount(merchantKey).address;
@@ -545,7 +545,7 @@ export class Agent {
       merchant,
       created: opened.created,
       merchantSecrets: dir,
-      serverEnv: { OSTRA_MERCHANT_SECRETS: dir, OSTRA_MERCHANT_VAULT: opened.vault, OSTRA_KEEPER_URL: keeper },
+      serverEnv: { ORLE_MERCHANT_SECRETS: dir, ORLE_MERCHANT_VAULT: opened.vault, ORLE_KEEPER_URL: keeper },
     };
   }
 

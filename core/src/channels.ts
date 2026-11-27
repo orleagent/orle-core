@@ -28,7 +28,7 @@
 // vouchers signed so far and the end of its life. Every channel this vault
 // opens is recorded here before its open is signed, the relayer channels too.
 //
-// Entries, in the agent's `channels` folder (on disk OSTRA_HOME/channels,
+// Entries, in the agent's `channels` folder (on disk ORLE_HOME/channels,
 // 0700), no secrets: <salt>.json (the channel config, its id, close steps
 // sent). On Solana a second entry listed every send of an open, because the
 // channel address depended on the open slot; an x402 channel id is fixed by

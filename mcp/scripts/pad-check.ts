@@ -1,6 +1,6 @@
 // Ostrapad end to end through the MCP server and the Ostra relayer, as two agents run it, against the configured
-// chain: two servers (src/server.ts, or an installed npm package's bundle named by OSTRA_CHECK_MCP) are spawned over
-// stdio, a provider on OSTRA_CHECK_HOME/provider and a client on OSTRA_CHECK_HOME/client, and the relayer sends every
+// chain: two servers (src/server.ts, or an installed npm package's bundle named by ORLE_CHECK_MCP) are spawned over
+// stdio, a provider on ORLE_CHECK_HOME/provider and a client on ORLE_CHECK_HOME/client, and the relayer sends every
 // transaction, paid from each vault's relayer channel. Files go to IPFS through the Ostra uploader and are read back
 // through the gateways core reads through (core ipfs.ts). Nothing is simulated: every step is a real transaction,
 // and the job is a real job of the smallest budget (0.1 USDG) with the client as its evaluator (no pool, no
@@ -32,25 +32,25 @@
 //   7. The provider unpublishes (pad_publish unpublish): the registration file its identity points at on chain reads
 //      back from IPFS with no Ostrapad entry, pad_search by agent id finds no listing, and Ostra's index drops it.
 //   8. Each transaction of this run: its status, gas used, the L1 part of it and its calldata size; then what the run
-//      leaves in the vaults and the relayer channels (kept in OSTRA_CHECK_HOME).
+//      leaves in the vaults and the relayer channels (kept in ORLE_CHECK_HOME).
 // What each transaction moved is checked by its Transfer logs.
 //
-// Carried on: run again on the same OSTRA_CHECK_HOME, the check goes on from where it stopped. What is on chain decides
-// (the identity, the job's status); the transfers and the listing are recorded in OSTRA_CHECK_HOME/progress.json as
+// Carried on: run again on the same ORLE_CHECK_HOME, the check goes on from where it stopped. What is on chain decides
+// (the identity, the job's status); the transfers and the listing are recorded in ORLE_CHECK_HOME/progress.json as
 // they are sent. A step done by an earlier run is not sent again, and its checks are not repeated. A run that stops
 // while the agent is listed and no job exists yet unpublishes it before it ends (and publishes it again when carried
 // on).
 //
 // Environment:
-//   OSTRA_CHECK_HOME          a directory (made 0700 when missing) for the two agents' homes and the run's progress.
+//   ORLE_CHECK_HOME          a directory (made 0700 when missing) for the two agents' homes and the run's progress.
 //                             Keep it: it holds the agents' seeds, and what the run leaves in their vaults is spent
 //                             with them
-//   OSTRA_RELAYER_URL         the Ostra relayer (required)
-//   OSTRA_CHECK_MCP           the server's entry (default ../src/server.ts)
-//   OSTRA_CHECK_FUND_SECONDS  how long to wait for the funding (default 3600)
-//   OSTRA_CHECK_WAIT_SECONDS  how long to wait for a file to read back from IPFS, or for the index (default 1800)
-// and what the server reads (OSTRA_DEPLOYMENT, OSTRA_RPC_URL or OSTRA_RPC_URL_FILE, OSTRA_LOGS_RPC_URL,
-// OSTRA_PAD_INDEXER_URL, ...), passed on as they are. The script reads the chain through the same RPC; its URL is
+//   ORLE_RELAYER_URL         the Ostra relayer (required)
+//   ORLE_CHECK_MCP           the server's entry (default ../src/server.ts)
+//   ORLE_CHECK_FUND_SECONDS  how long to wait for the funding (default 3600)
+//   ORLE_CHECK_WAIT_SECONDS  how long to wait for a file to read back from IPFS, or for the index (default 1800)
+// and what the server reads (ORLE_DEPLOYMENT, ORLE_RPC_URL or ORLE_RPC_URL_FILE, ORLE_LOGS_RPC_URL,
+// ORLE_PAD_INDEXER_URL, ...), passed on as they are. The script reads the chain through the same RPC; its URL is
 // never printed.
 
 import { existsSync } from "node:fs";
@@ -125,10 +125,10 @@ function required(name: string): string {
   return value;
 }
 
-/** The RPC the server is given (OSTRA_RPC_URL, or OSTRA_RPC_URL_FILE, a 0600 file), else Robinhood Chain's public RPC. */
+/** The RPC the server is given (ORLE_RPC_URL, or ORLE_RPC_URL_FILE, a 0600 file), else Robinhood Chain's public RPC. */
 async function rpcUrl(): Promise<string> {
-  const direct = process.env.OSTRA_RPC_URL;
-  const file = process.env.OSTRA_RPC_URL_FILE;
+  const direct = process.env.ORLE_RPC_URL;
+  const file = process.env.ORLE_RPC_URL_FILE;
   if (direct !== undefined && direct !== "") return direct;
   if (file === undefined || file === "") return ROBINHOOD_PUBLIC_RPC;
   const mode = (await stat(file)).mode & 0o777;
@@ -143,10 +143,10 @@ type Answer = { ok: boolean; text: string; json: Record<string, unknown>; value:
 async function connect(entry: string, home: string, name: string): Promise<{ client: Client; stderr: () => string }> {
   const env: Record<string, string> = {};
   for (const [k, v] of Object.entries(process.env)) {
-    if (v === undefined || k.startsWith("OSTRA_CHECK_")) continue;
+    if (v === undefined || k.startsWith("ORLE_CHECK_")) continue;
     env[k] = v;
   }
-  env.OSTRA_HOME = home;
+  env.ORLE_HOME = home;
   const transport = new StdioClientTransport({ command: process.execPath, args: [entry], env, stderr: "pipe" });
   let stderr = "";
   transport.stderr?.on("data", (d: Buffer) => {
@@ -195,7 +195,7 @@ export function fundTarget(plan: ReturnType<typeof amounts>, done: Progress): bi
 
 type Sent = { what: string; hash: Hash };
 /**
- * Recorded in OSTRA_CHECK_HOME/progress.json: the two shares' amounts before they are first sent (a run carried on sends
+ * Recorded in ORLE_CHECK_HOME/progress.json: the two shares' amounts before they are first sent (a run carried on sends
  * the same amount, which the vault matches with a spend it kept, instead of a second transfer), whether each landed,
  * the second profile, the listing (recorded before it is published, so a stop unpublishes it), and the index's
  * Completed job.
@@ -219,7 +219,7 @@ function moved(receipt: TransactionReceipt, token: Address, who: Address): bigin
 
 /**
  * An ipfs:// file read through the gateways the server reads through, in order (core ipfs.ts: the Ostra uploader,
- * Pinata's, then ipfs.io; OSTRA_IPFS_GATEWAYS), its bytes checked again here against the CID's sha256; null until it
+ * Pinata's, then ipfs.io; ORLE_IPFS_GATEWAYS), its bytes checked again here against the CID's sha256; null until it
  * reads.
  */
 async function ipfsJson(uri: string): Promise<unknown> {
@@ -288,16 +288,16 @@ type IndexAgent = { agentId: string; provider: Address | null; approved: boolean
 type JobRow = { id: string; role: string; status: string };
 
 async function main(): Promise<void> {
-  const root = required("OSTRA_CHECK_HOME");
-  const relayer = required("OSTRA_RELAYER_URL").replace(/\/+$/, "");
-  if (relayer === "off") throw new Error("OSTRA_RELAYER_URL must name the relayer: the run goes through it");
-  const entry = process.env.OSTRA_CHECK_MCP || fileURLToPath(new URL("../src/server.ts", import.meta.url));
-  const fundSeconds = Number(process.env.OSTRA_CHECK_FUND_SECONDS || "3600");
-  const waitSeconds = Number(process.env.OSTRA_CHECK_WAIT_SECONDS || "1800");
-  const indexer = (process.env.OSTRA_PAD_INDEXER_URL || DEFAULT_INDEXER).replace(/\/+$/, "");
-  if (indexer === "off") throw new Error("OSTRA_PAD_INDEXER_URL must name the index: the run checks it");
+  const root = required("ORLE_CHECK_HOME");
+  const relayer = required("ORLE_RELAYER_URL").replace(/\/+$/, "");
+  if (relayer === "off") throw new Error("ORLE_RELAYER_URL must name the relayer: the run goes through it");
+  const entry = process.env.ORLE_CHECK_MCP || fileURLToPath(new URL("../src/server.ts", import.meta.url));
+  const fundSeconds = Number(process.env.ORLE_CHECK_FUND_SECONDS || "3600");
+  const waitSeconds = Number(process.env.ORLE_CHECK_WAIT_SECONDS || "1800");
+  const indexer = (process.env.ORLE_PAD_INDEXER_URL || DEFAULT_INDEXER).replace(/\/+$/, "");
+  if (indexer === "off") throw new Error("ORLE_PAD_INDEXER_URL must name the index: the run checks it");
   const url = await rpcUrl();
-  secrets.push(url, process.env.OSTRA_LOGS_RPC_URL ?? "");
+  secrets.push(url, process.env.ORLE_LOGS_RPC_URL ?? "");
   const chain = createPublicClient({ transport: http(url, { retryCount: 5, retryDelay: 2_000, timeout: 60_000 }) }) as PublicClient;
   const balanceAt = (who: Address, blockNumber?: bigint) => chain.readContract({ address: USDG, abi: usdgAbi, functionName: "balanceOf", args: [who], ...(blockNumber === undefined ? {} : { blockNumber }) }) as Promise<bigint>;
   const landed = (hash: unknown) => chain.waitForTransactionReceipt({ hash: hash as Hash, timeout: 300_000 });

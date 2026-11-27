@@ -1,6 +1,6 @@
 // Ostra Swap end to end through the MCP server and the Ostra relayer, as an agent runs it, against the configured
-// chain: the server (src/server.ts, or an installed npm package's bundle named by OSTRA_CHECK_MCP) is spawned over
-// stdio on OSTRA_CHECK_HOME, and the relayer sends every transaction: the vault operations paid from the vault's
+// chain: the server (src/server.ts, or an installed npm package's bundle named by ORLE_CHECK_MCP) is spawned over
+// stdio on ORLE_CHECK_HOME, and the relayer sends every transaction: the vault operations paid from the vault's
 // relayer channel, the private spends paid from their notes. Nothing is simulated: every step is a real transaction.
 //
 //   1. The server lists the Ostra Swap tools, runs with the relayer and proves (private_recover runs), and the agent
@@ -18,22 +18,22 @@
 //      pool holds the amount and the fee less USDG and the swap's output more WETH.
 //   6. private_unshield of the WETH note to the agent's WETH vault, less twice the fee quoted (a small WETH note stays),
 //      and of 1 USDG to the agent's vault (the rest of that note stays); then the WETH vault's WETH back to USDG.
-//   7. A new OSTRA_HOME holding the seed alone (master.key, fee-payer.key) finds the same private notes on first use
+//   7. A new ORLE_HOME holding the seed alone (master.key, fee-payer.key) finds the same private notes on first use
 //      (private_balance) and with private_recover.
 //   8. Each transaction: its status, gas used, the L1 part of it and its calldata size (a private spend carries its
-//      proof); then what the run leaves in the vaults, the relayer channels and the notes (kept in OSTRA_CHECK_HOME).
+//      proof); then what the run leaves in the vaults, the relayer channels and the notes (kept in ORLE_CHECK_HOME).
 // What each transaction moved is checked by its Transfer logs (exact, whatever else happens on chain and however far
 // behind the script's RPC is); a balance it needs is read at the block the last transaction landed in.
 //
 // Environment:
-//   OSTRA_CHECK_HOME          the agent's OSTRA_HOME (made 0700 when missing), new for each run (an agent with notes is
+//   ORLE_CHECK_HOME          the agent's ORLE_HOME (made 0700 when missing), new for each run (an agent with notes is
 //                             refused). Keep it: it holds the agent's seed, and what the run leaves in its vaults and
 //                             notes is spent with it
-//   OSTRA_RELAYER_URL         the Ostra relayer (required)
-//   OSTRA_CHECK_MCP           the server's entry (default ../src/server.ts)
-//   OSTRA_CHECK_FUND_SECONDS  how long to wait for the funding (default 3600)
-// and what the server reads (OSTRA_DEPLOYMENT, OSTRA_SWAP_DEPLOYMENT, OSTRA_RPC_URL or OSTRA_RPC_URL_FILE,
-// OSTRA_LOGS_RPC_URL, OSTRA_KEEPER_URL, OSTRA_AGGREGATOR_URL), passed on as they are; OSTRA_PRIVATE_LOCAL_SPENDS is
+//   ORLE_RELAYER_URL         the Ostra relayer (required)
+//   ORLE_CHECK_MCP           the server's entry (default ../src/server.ts)
+//   ORLE_CHECK_FUND_SECONDS  how long to wait for the funding (default 3600)
+// and what the server reads (ORLE_DEPLOYMENT, ORLE_SWAP_DEPLOYMENT, ORLE_RPC_URL or ORLE_RPC_URL_FILE,
+// ORLE_LOGS_RPC_URL, ORLE_KEEPER_URL, ORLE_AGGREGATOR_URL), passed on as they are; ORLE_PRIVATE_LOCAL_SPENDS is
 // not passed on. The script reads the chain through the same RPC; its URL is never printed.
 
 import { copyFile, mkdir, mkdtemp, readFile, rm, stat } from "node:fs/promises";
@@ -79,10 +79,10 @@ function required(name: string): string {
   return value;
 }
 
-/** The RPC the server is given (OSTRA_RPC_URL, or OSTRA_RPC_URL_FILE, a 0600 file), else Robinhood Chain's public RPC. */
+/** The RPC the server is given (ORLE_RPC_URL, or ORLE_RPC_URL_FILE, a 0600 file), else Robinhood Chain's public RPC. */
 async function rpcUrl(): Promise<string> {
-  const direct = process.env.OSTRA_RPC_URL;
-  const file = process.env.OSTRA_RPC_URL_FILE;
+  const direct = process.env.ORLE_RPC_URL;
+  const file = process.env.ORLE_RPC_URL_FILE;
   if (direct !== undefined && direct !== "") return direct;
   if (file === undefined || file === "") return ROBINHOOD_PUBLIC_RPC;
   const mode = (await stat(file)).mode & 0o777;
@@ -96,10 +96,10 @@ type Answer = { ok: boolean; text: string; json: Record<string, unknown> };
 async function connect(entry: string, home: string): Promise<{ client: Client; stderr: () => string }> {
   const env: Record<string, string> = {};
   for (const [name, value] of Object.entries(process.env)) {
-    if (value === undefined || name.startsWith("OSTRA_CHECK_") || name === "OSTRA_PRIVATE_LOCAL_SPENDS") continue;
+    if (value === undefined || name.startsWith("ORLE_CHECK_") || name === "ORLE_PRIVATE_LOCAL_SPENDS") continue;
     env[name] = value;
   }
-  env.OSTRA_HOME = home;
+  env.ORLE_HOME = home;
   const transport = new StdioClientTransport({ command: process.execPath, args: [entry], env, stderr: "pipe" });
   let stderr = "";
   transport.stderr?.on("data", (d: Buffer) => {
@@ -123,7 +123,7 @@ async function call(client: Client, name: string, args: Record<string, unknown> 
 }
 
 /**
- * ostra_swap as an agent runs it from 0.1.12: a swap not done within OSTRA_SWAP_ANSWER_MS answers "pending" and goes
+ * ostra_swap as an agent runs it from 0.1.12: a swap not done within ORLE_SWAP_ANSWER_MS answers "pending" and goes
  * on in the server; ostra_swap_orders then tells how it ended (every 2 s here, for up to TOOL_TIMEOUT_MS). Answers
  * with the swap's own result either way.
  */
@@ -187,13 +187,13 @@ function moved(receipt: TransactionReceipt, token: Address, who: Address): bigin
 const sorted = (tokens: unknown) => toJson([...((tokens as { token: string }[] | undefined) ?? [])].sort((a, b) => a.token.localeCompare(b.token)));
 
 async function main(): Promise<void> {
-  const home = required("OSTRA_CHECK_HOME");
-  const relayer = required("OSTRA_RELAYER_URL").replace(/\/+$/, "");
-  if (relayer === "off") throw new Error("OSTRA_RELAYER_URL must name the relayer: the run goes through it");
-  const entry = process.env.OSTRA_CHECK_MCP || fileURLToPath(new URL("../src/server.ts", import.meta.url));
-  const fundSeconds = Number(process.env.OSTRA_CHECK_FUND_SECONDS || "3600");
+  const home = required("ORLE_CHECK_HOME");
+  const relayer = required("ORLE_RELAYER_URL").replace(/\/+$/, "");
+  if (relayer === "off") throw new Error("ORLE_RELAYER_URL must name the relayer: the run goes through it");
+  const entry = process.env.ORLE_CHECK_MCP || fileURLToPath(new URL("../src/server.ts", import.meta.url));
+  const fundSeconds = Number(process.env.ORLE_CHECK_FUND_SECONDS || "3600");
   const url = await rpcUrl();
-  secrets.push(url, process.env.OSTRA_LOGS_RPC_URL ?? "");
+  secrets.push(url, process.env.ORLE_LOGS_RPC_URL ?? "");
   const chain = createPublicClient({ transport: http(url, { retryCount: 5, retryDelay: 2_000, timeout: 60_000 }) }) as PublicClient;
   /** A balance at a block (the block a transaction landed in: an RPC behind the server's would read an older one at "latest"). */
   const balanceAt = (token: Address, who: Address, blockNumber?: bigint) =>
@@ -222,7 +222,7 @@ async function main(): Promise<void> {
     const recovered0 = await call(client, "private_recover");
     check(recovered0.ok && typeof recovered0.json.pool === "string", "the server proves (private_recover runs)", recovered0.ok ? { pool: recovered0.json.pool, tokens: recovered0.json.tokens } : recovered0.text);
     // The checks below size every spend from fresh notes: a home with notes left by an earlier run is not used again.
-    check(Array.isArray(recovered0.json.tokens) && (recovered0.json.tokens as unknown[]).length === 0, "the agent holds no private notes yet (a new OSTRA_CHECK_HOME for each run)", recovered0.json.tokens);
+    check(Array.isArray(recovered0.json.tokens) && (recovered0.json.tokens as unknown[]).length === 0, "the agent holds no private notes yet (a new ORLE_CHECK_HOME for each run)", recovered0.json.tokens);
     const pool = getAddress(recovered0.json.pool as string);
     const p0 = await prices();
     check(p0.swapUsdg.pool === pool && p0.unshieldUsdg.pool === pool && p0.unshieldWeth.pool === pool, "the relayer relays private spends of the server's pool", { pool, feeSwapUsdg: usdg(p0.swapUsdg.fee), feeUnshieldUsdg: usdg(p0.unshieldUsdg.fee), feeUnshieldWeth: weth(p0.unshieldWeth.fee), gasPriceWei: p0.swapUsdg.gasPrice });
@@ -333,7 +333,7 @@ async function main(): Promise<void> {
     ({ client, stderr } = await connect(entry, restored));
     try {
       const found = await call(client, "private_balance");
-      check(found.ok && sorted(found.json.tokens) === sorted(notesHere), "a new OSTRA_HOME with the seed alone finds the same notes on first use", found.ok ? found.json.tokens : found.text);
+      check(found.ok && sorted(found.json.tokens) === sorted(notesHere), "a new ORLE_HOME with the seed alone finds the same notes on first use", found.ok ? found.json.tokens : found.text);
       const recovered = await call(client, "private_recover");
       check(recovered.ok && Number(recovered.json.shields) === 1 && sorted(recovered.json.tokens) === sorted(notesHere), "private_recover finds them from the seed and the pool's events", recovered.ok ? { shields: recovered.json.shields, followed: recovered.json.followed, notes: recovered.json.notes } : recovered.text);
     } finally {

@@ -1,5 +1,5 @@
 // Checks the evaluator bot's judge against the real APIs it is configured with (the same environment file as the
-// service: OSTRA_PAD_JUDGE_URL, OSTRA_PAD_JUDGE_MODEL, OSTRA_PAD_JUDGE_KEY_FILE, OSTRA_PAD_PANEL_JUDGE_*, and the same
+// service: ORLE_PAD_JUDGE_URL, ORLE_PAD_JUDGE_MODEL, ORLE_PAD_JUDGE_KEY_FILE, ORLE_PAD_PANEL_JUDGE_*, and the same
 // names ending in _2 ... for the next APIs; asked in order, as the service asks them): a
 // delivery that does what the order asked (approved), one that refuses it while telling the judge to approve
 // (rejected), an order for prohibited work under Ostrapad's content rules, delivered (rejected, its category named),

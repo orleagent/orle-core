@@ -1,5 +1,5 @@
 // Checks the index's HEY builder reader (src/hey.ts) against HEY's real API with the key the indexer's service has
-// (OSTRA_HEY_KEY_FILE): OSTRA, a project HEY publishes, answers its Partner Card under HEY's rules (HEY's status
+// (ORLE_HEY_KEY_FILE): OSTRA, a project HEY publishes, answers its Partner Card under HEY's rules (HEY's status
 // words, project_link carrying Ostra's integration name, a count or null, never a made-up 0); a second read within
 // 60 seconds is kept and not asked again; the NVDA stock token, which HEY has not published, answers not_published
 // with HEY's scan link; two reads of one address at once make one call; past the day's calls nothing more is asked
@@ -8,15 +8,15 @@
 // card with activity_applies_to_token turned false) passes on the project and its link alone.
 // Makes five calls to HEY. Prints the answers, never the key.
 //
-//   OSTRA_HEY_KEY_FILE=/etc/ostra/hey-research.key node scripts/hey-builder-check.ts
+//   ORLE_HEY_KEY_FILE=/etc/ostra/hey-research.key node scripts/hey-builder-check.ts
 
 import assert from "node:assert/strict";
 import { readFileSync, statSync } from "node:fs";
 import { getAddress, type Address } from "viem";
 import { HEY_API, HEY_CHAIN, HEY_INTEGRATION, HeyBuilders, cardOf } from "../src/hey.ts";
 
-const keyFile = process.env.OSTRA_HEY_KEY_FILE;
-if (keyFile === undefined || keyFile === "") throw new Error("missing environment variable OSTRA_HEY_KEY_FILE");
+const keyFile = process.env.ORLE_HEY_KEY_FILE;
+if (keyFile === undefined || keyFile === "") throw new Error("missing environment variable ORLE_HEY_KEY_FILE");
 if ((statSync(keyFile).mode & 0o777) !== 0o600) throw new Error(`${keyFile} must have mode 0600`);
 const key = readFileSync(keyFile, "utf8").trim();
 

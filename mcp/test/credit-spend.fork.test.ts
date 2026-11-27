@@ -132,7 +132,7 @@ test("a kept spend no channel can pay is sent on credit, its debt paid by the ne
   };
   start(KEEPER, "keeper.env", logs.keeper);
   await waitFor(`http://${listen.keeper}/v1/health`).catch((err: unknown) => assert.fail(`${String(err)}\n${tails()}`));
-  start(RELAYER, "relayer.env", logs.relayer, { OSTRA_RELAYER_CLIENT_IP: "socket" });
+  start(RELAYER, "relayer.env", logs.relayer, { ORLE_RELAYER_CLIENT_IP: "socket" });
   await waitFor(`http://${listen.relayer}/v1/relayer`).catch((err: unknown) => assert.fail(`${String(err)}\n${tails()}`));
   const p = await relayerProxy(`http://${listen.relayer}`);
 
@@ -141,16 +141,16 @@ test("a kept spend no channel can pay is sent on credit, its debt paid by the ne
   const open = async () =>
     Agent.open(
       await loadConfig({
-        OSTRA_HOME: home,
-        OSTRA_DEPLOYMENT: LIVE_DEPLOYMENT,
-        OSTRA_RPC_URL: fork.url,
-        OSTRA_LOGS_RPC_URL: fork.url,
-        OSTRA_RELAYER_URL: p.url,
-        OSTRA_KEEPER_URL: "off",
-        OSTRA_AGGREGATOR_URL: "off",
-        OSTRA_ETH_RPC_URL: "off",
-        OSTRA_RAETO_URL: "off",
-        OSTRA_PAD_INDEXER_URL: "off",
+        ORLE_HOME: home,
+        ORLE_DEPLOYMENT: LIVE_DEPLOYMENT,
+        ORLE_RPC_URL: fork.url,
+        ORLE_LOGS_RPC_URL: fork.url,
+        ORLE_RELAYER_URL: p.url,
+        ORLE_KEEPER_URL: "off",
+        ORLE_AGGREGATOR_URL: "off",
+        ORLE_ETH_RPC_URL: "off",
+        ORLE_RAETO_URL: "off",
+        ORLE_PAD_INDEXER_URL: "off",
       }),
       () => {},
     );

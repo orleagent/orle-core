@@ -4,22 +4,22 @@
 //
 //   1. The keys of the keeper (crank master, fee payer), the relayer (merchant,
 //      facilitator, relayer account) and the aggregator, each created on first
-//      use in its own 0700 directory under OSTRA_BASE, as the services would.
+//      use in its own 0700 directory under ORLE_BASE, as the services would.
 //   2. The operator vault (the keeper fee recipient) and the relayer's seller
 //      vault, each an Ostra vault on USDG with its own WOTS keychain under
-//      OSTRA_BASE; the relayer vault installs the keeper crank of the relayer's
+//      ORLE_BASE; the relayer vault installs the keeper crank of the relayer's
 //      merchant key (SetCrankKey). A spend a crashed run signed and did not
 //      land is landed first, so no WOTS key ever signs two messages.
 //   3. ETH from the deployer to the keeper fee payer, the relayer account and
 //      the aggregator account, topped up to their targets (never taken back).
-//   4. The services' environment files (0600) under OSTRA_BASE.
+//   4. The services' environment files (0600) under ORLE_BASE.
 //
 // Environment:
-//   OSTRA_BASE               directory (0700) of the services' keys and state
+//   ORLE_BASE               directory (0700) of the services' keys and state
 //                            (default /etc/ostra/robinhood)
-//   OSTRA_DEPLOYMENT         the deployment record (default /etc/ostra/robinhood-deployment.json)
-//   OSTRA_DEPLOYER_KEY_FILE  the deployer's key (0600; default /etc/ostra/deployer.key)
-//   OSTRA_RPC_URL_FILE       the RPC URL (0600; default /etc/ostra/robinhood-rpc.url)
+//   ORLE_DEPLOYMENT         the deployment record (default /etc/ostra/robinhood-deployment.json)
+//   ORLE_DEPLOYER_KEY_FILE  the deployer's key (0600; default /etc/ostra/deployer.key)
+//   ORLE_RPC_URL_FILE       the RPC URL (0600; default /etc/ostra/robinhood-rpc.url)
 //
 // Nothing secret is printed: the keys stay in their files, and the RPC URL
 // is written only to the 0600 environment files.
@@ -71,7 +71,7 @@ export const LISTEN = { keeper: "127.0.0.1:4100", relayer: "127.0.0.1:4300", agg
 export const ETH_TARGETS = { keeperFeePayer: parseEther("0.002"), relayer: parseEther("0.007"), aggregator: parseEther("0.002") } as const;
 
 /**
- * The RPC proxy's rates (OSTRA_RPC_PROXY_PER_IP, OSTRA_RPC_PROXY_TOTAL): first values under Alchemy Free's 15
+ * The RPC proxy's rates (ORLE_RPC_PROXY_PER_IP, ORLE_RPC_PROXY_TOTAL): first values under Alchemy Free's 15
  * requests a second, which the keeper, the relayer and the aggregator share; set again from measured use.
  */
 export const RPC_PROXY_RATES = { perIp: 5, total: 10 } as const;
@@ -211,24 +211,24 @@ export async function setupMainnet(o: {
   }
 
   // --- 4. the services' environment files ------------------------------------------------------
-  const common = { OSTRA_RPC_URL: o.rpcUrl, OSTRA_DEPLOYMENT: o.deploymentPath };
-  await writePrivate(join(o.base, "keeper.env"), envFile({ ...common, OSTRA_KEEPER_SECRETS: dirs.keeperSecrets, OSTRA_KEEPER_DATA: dirs.keeperData, OSTRA_KEEPER_LISTEN: listen.keeper, OSTRA_KEEPER_FEE_RECIPIENT: operator.address }));
+  const common = { ORLE_RPC_URL: o.rpcUrl, ORLE_DEPLOYMENT: o.deploymentPath };
+  await writePrivate(join(o.base, "keeper.env"), envFile({ ...common, ORLE_KEEPER_SECRETS: dirs.keeperSecrets, ORLE_KEEPER_DATA: dirs.keeperData, ORLE_KEEPER_LISTEN: listen.keeper, ORLE_KEEPER_FEE_RECIPIENT: operator.address }));
   await writePrivate(
     join(o.base, "relayer.env"),
     envFile({
       ...common,
-      OSTRA_KEEPER_URL: `http://${listen.keeper}`,
-      OSTRA_RELAYER_VAULT: relayerVault.address,
-      OSTRA_RELAYER_SECRETS: dirs.relayerSecrets,
-      OSTRA_RELAYER_DATA: dirs.relayerData,
-      OSTRA_RELAYER_LISTEN: listen.relayer,
-      OSTRA_RELAYER_CLIENT_IP: "cf-connecting-ip",
+      ORLE_KEEPER_URL: `http://${listen.keeper}`,
+      ORLE_RELAYER_VAULT: relayerVault.address,
+      ORLE_RELAYER_SECRETS: dirs.relayerSecrets,
+      ORLE_RELAYER_DATA: dirs.relayerData,
+      ORLE_RELAYER_LISTEN: listen.relayer,
+      ORLE_RELAYER_CLIENT_IP: "cf-connecting-ip",
     }),
   );
-  await writePrivate(join(o.base, "aggregator.env"), envFile({ ...common, OSTRA_AGGREGATOR_SECRETS: dirs.aggregatorSecrets, OSTRA_AGGREGATOR_DATA: dirs.aggregatorData, OSTRA_AGGREGATOR_LISTEN: listen.aggregator }));
+  await writePrivate(join(o.base, "aggregator.env"), envFile({ ...common, ORLE_AGGREGATOR_SECRETS: dirs.aggregatorSecrets, ORLE_AGGREGATOR_DATA: dirs.aggregatorData, ORLE_AGGREGATOR_LISTEN: listen.aggregator }));
   await writePrivate(
     join(o.base, "rpc-proxy.env"),
-    envFile({ OSTRA_RPC_URL: o.rpcUrl, OSTRA_RPC_PROXY_LISTEN: listen.rpcProxy, OSTRA_RPC_PROXY_PER_IP: String(RPC_PROXY_RATES.perIp), OSTRA_RPC_PROXY_TOTAL: String(RPC_PROXY_RATES.total), OSTRA_RPC_PROXY_CLIENT_IP: "cf-connecting-ip" }),
+    envFile({ ORLE_RPC_URL: o.rpcUrl, ORLE_RPC_PROXY_LISTEN: listen.rpcProxy, ORLE_RPC_PROXY_PER_IP: String(RPC_PROXY_RATES.perIp), ORLE_RPC_PROXY_TOTAL: String(RPC_PROXY_RATES.total), ORLE_RPC_PROXY_CLIENT_IP: "cf-connecting-ip" }),
   );
   const balances: Record<string, string> = {};
   for (const [name, address] of [
@@ -243,10 +243,10 @@ export async function setupMainnet(o: {
 }
 
 async function main(): Promise<void> {
-  const base = process.env.OSTRA_BASE || "/etc/ostra/robinhood";
-  const deploymentPath = process.env.OSTRA_DEPLOYMENT || "/etc/ostra/robinhood-deployment.json";
-  const rpcUrl = privateFile(process.env.OSTRA_RPC_URL_FILE || "/etc/ostra/robinhood-rpc.url", "the RPC URL file");
-  const keyFile = process.env.OSTRA_DEPLOYER_KEY_FILE || "/etc/ostra/deployer.key";
+  const base = process.env.ORLE_BASE || "/etc/ostra/robinhood";
+  const deploymentPath = process.env.ORLE_DEPLOYMENT || "/etc/ostra/robinhood-deployment.json";
+  const rpcUrl = privateFile(process.env.ORLE_RPC_URL_FILE || "/etc/ostra/robinhood-rpc.url", "the RPC URL file");
+  const keyFile = process.env.ORLE_DEPLOYER_KEY_FILE || "/etc/ostra/deployer.key";
   const key = privateFile(keyFile, "the deployer key file");
   if (!/^0x[0-9a-fA-F]{64}$/.test(key)) throw new Error(`${keyFile} does not hold a 32-byte hex private key`);
   const log = (event: string, fields: Record<string, unknown> = {}) =>

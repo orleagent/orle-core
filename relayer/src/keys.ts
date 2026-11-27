@@ -1,4 +1,4 @@
-// Relayer secrets, in OSTRA_RELAYER_SECRETS (mode 0700):
+// Relayer secrets, in ORLE_RELAYER_SECRETS (mode 0700):
 //
 //   merchant.key     the relayer's merchant key, and
 //   facilitator.key  its x402 facilitator's account (merchant/src/keys.ts):
@@ -24,7 +24,7 @@ async function checkPrivate(path: string): Promise<void> {
   if ((mode & 0o077) !== 0) throw new Error(`${path} is accessible by other users (mode ${mode.toString(8)}); chmod 600 it`);
 }
 
-/** The relayer's sending account from OSTRA_RELAYER_SECRETS/relayer.key, created (0600) on first use. */
+/** The relayer's sending account from ORLE_RELAYER_SECRETS/relayer.key, created (0600) on first use. */
 export async function openRelayerAccount(dir: string): Promise<PrivateKeyAccount> {
   await ensurePrivateDir(dir);
   const path = join(dir, RELAYER_KEY_FILE);

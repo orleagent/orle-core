@@ -6,12 +6,12 @@
 // dispatcher. The beacons were then handed to OstraUpgradeOwner
 // (scripts/upgrade-owner.ts).
 //
-//   OSTRA_DEPLOYER_KEY_FILE   file (0600) with the deployer's 32-byte hex private
+//   ORLE_DEPLOYER_KEY_FILE   file (0600) with the deployer's 32-byte hex private
 //                             key (default /etc/ostra/deployer.key); never printed
-//   OSTRA_RPC_URL_FILE        file (0600) with the RPC URL (default
+//   ORLE_RPC_URL_FILE        file (0600) with the RPC URL (default
 //                             /etc/ostra/robinhood-rpc.url); never printed
-//   OSTRA_DEPLOYMENT          where the deployment record is written (0644)
-//   OSTRA_OUT_DIR             the Foundry build (default ../../out)
+//   ORLE_DEPLOYMENT          where the deployment record is written (0644)
+//   ORLE_OUT_DIR             the Foundry build (default ../../out)
 //
 // Run again, it resumes: a record without the launchpad gets the launchpad;
 // a complete record is only checked on chain. Every contract is checked on
@@ -44,11 +44,11 @@ function writeRecord(path: string, d: Deployment): void {
 }
 
 async function main(): Promise<void> {
-  const keyFile = process.env.OSTRA_DEPLOYER_KEY_FILE || "/etc/ostra/deployer.key";
-  const rpcFile = process.env.OSTRA_RPC_URL_FILE || "/etc/ostra/robinhood-rpc.url";
-  const out = process.env.OSTRA_DEPLOYMENT;
-  if (out === undefined || out === "") throw new Error("missing environment variable OSTRA_DEPLOYMENT");
-  const outDir = process.env.OSTRA_OUT_DIR || fileURLToPath(new URL("../../out", import.meta.url));
+  const keyFile = process.env.ORLE_DEPLOYER_KEY_FILE || "/etc/ostra/deployer.key";
+  const rpcFile = process.env.ORLE_RPC_URL_FILE || "/etc/ostra/robinhood-rpc.url";
+  const out = process.env.ORLE_DEPLOYMENT;
+  if (out === undefined || out === "") throw new Error("missing environment variable ORLE_DEPLOYMENT");
+  const outDir = process.env.ORLE_OUT_DIR || fileURLToPath(new URL("../../out", import.meta.url));
   const rpcUrl = privateFile(rpcFile, "the RPC URL file");
   const key = privateFile(keyFile, "the deployer key file");
   if (!/^0x[0-9a-fA-F]{64}$/.test(key)) throw new Error(`${keyFile} does not hold a 32-byte hex private key`);

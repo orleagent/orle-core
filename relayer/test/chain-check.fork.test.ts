@@ -72,15 +72,15 @@ test("scripts/chain-check.ts passes against the keeper and relayer processes", a
   const env = {
     PATH: process.env.PATH ?? "",
     HOME: process.env.HOME ?? root,
-    OSTRA_RPC_URL: fork.url,
-    OSTRA_DEPLOYMENT: join(root, "deployment.json"),
-    OSTRA_KEEPER_SECRETS: secrets,
-    OSTRA_KEEPER_DATA: join(root, "keeper-data"),
-    OSTRA_KEEPER_LISTEN: `127.0.0.1:${await freePort()}`,
-    OSTRA_KEEPER_FEE_RECIPIENT: feeRecipient,
-    OSTRA_RELAYER_LISTEN: `127.0.0.1:${await freePort()}`,
-    OSTRA_CHECK_FUNDER: join(root, "funder.key"),
-    OSTRA_CHECK_STATE: join(root, "check"),
+    ORLE_RPC_URL: fork.url,
+    ORLE_DEPLOYMENT: join(root, "deployment.json"),
+    ORLE_KEEPER_SECRETS: secrets,
+    ORLE_KEEPER_DATA: join(root, "keeper-data"),
+    ORLE_KEEPER_LISTEN: `127.0.0.1:${await freePort()}`,
+    ORLE_KEEPER_FEE_RECIPIENT: feeRecipient,
+    ORLE_RELAYER_LISTEN: `127.0.0.1:${await freePort()}`,
+    ORLE_CHECK_FUNDER: join(root, "funder.key"),
+    ORLE_CHECK_STATE: join(root, "check"),
   };
   const script = fileURLToPath(new URL("../scripts/chain-check.ts", import.meta.url));
   const child = spawn(process.execPath, [script], { env, stdio: ["ignore", "pipe", "pipe"] });

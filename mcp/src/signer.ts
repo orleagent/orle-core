@@ -6,19 +6,19 @@
 // agents' WOTS records (every one-time signature, written before it is used) on its own volume, and never hands out
 // a seed, a secret key or a raw signature of the caller's choosing. The agents' fee payer keys stay with the agents.
 //
-//   OSTRA_SIGNER_SOCKETS         the directory of the signer's Unix sockets, at most 32 bytes long (a socket path has at
+//   ORLE_SIGNER_SOCKETS         the directory of the signer's Unix sockets, at most 32 bytes long (a socket path has at
 //                                most 107): admin/sock, whose directory only the gateway is given, and agent-<agent
 //                                id>/sock, whose directory only that agent's sandbox is given (a directory, so that a
 //                                socket made again on a restart is the one the sandbox sees); each socket 0660, and a
 //                                socket serves only its own principal, so no process can take another's connections
-//   OSTRA_SIGNER_ROOT            the signer's data (0700): agents/<agent id>/{seed.sealed,epoch,wots/}
-//   OSTRA_SIGNER_ADMIN_KEY_FILE  32 bytes, hex (0600): the admin key the agent and admin tokens derive from
-//   OSTRA_SIGNER_ADMIN_KEY_CREATE  "yes": the signer makes that file (32 random bytes) when it is missing, so that the
+//   ORLE_SIGNER_ROOT            the signer's data (0700): agents/<agent id>/{seed.sealed,epoch,wots/}
+//   ORLE_SIGNER_ADMIN_KEY_FILE  32 bytes, hex (0600): the admin key the agent and admin tokens derive from
+//   ORLE_SIGNER_ADMIN_KEY_CREATE  "yes": the signer makes that file (32 random bytes) when it is missing, so that the
 //                                key is born in the enclave (Ostra Cloud's compose shares it with the gateway only)
-//   OSTRA_SIGNER_SEAL            "dstack" (the seal key from the dstack guest agent's GetKey, bound to the app) or
+//   ORLE_SIGNER_SEAL            "dstack" (the seal key from the dstack guest agent's GetKey, bound to the app) or
 //                                "file:<path>" (32 bytes, hex, 0600: outside a TEE, for the operator's tests)
-//   OSTRA_SIGNER_RATE            the signing operations one agent may make per minute (default 120)
-//   OSTRA_SIGNER_WORK_RATE       the key roots (and record reads, 8 to a unit) one agent may ask for per minute (default 1024)
+//   ORLE_SIGNER_RATE            the signing operations one agent may make per minute (default 120)
+//   ORLE_SIGNER_WORK_RATE       the key roots (and record reads, 8 to a unit) one agent may ask for per minute (default 1024)
 //   DSTACK_SOCK                  the dstack guest agent's socket (default /var/run/dstack.sock)
 //
 // The dstack socket is mounted into the signer's container only: GetKey derives from the app key and the path alone,
@@ -1120,19 +1120,19 @@ function padPost(m: Record<string, unknown>): PadPostMessage {
 
 async function main(): Promise<void> {
   const env = process.env;
-  const sockets = env.OSTRA_SIGNER_SOCKETS;
-  const root = env.OSTRA_SIGNER_ROOT;
-  const adminFile = env.OSTRA_SIGNER_ADMIN_KEY_FILE;
-  const sealMode = env.OSTRA_SIGNER_SEAL;
-  if (!sockets || !root || !adminFile || !sealMode) throw new Error("OSTRA_SIGNER_SOCKETS, OSTRA_SIGNER_ROOT, OSTRA_SIGNER_ADMIN_KEY_FILE and OSTRA_SIGNER_SEAL are required");
+  const sockets = env.ORLE_SIGNER_SOCKETS;
+  const root = env.ORLE_SIGNER_ROOT;
+  const adminFile = env.ORLE_SIGNER_ADMIN_KEY_FILE;
+  const sealMode = env.ORLE_SIGNER_SEAL;
+  if (!sockets || !root || !adminFile || !sealMode) throw new Error("ORLE_SIGNER_SOCKETS, ORLE_SIGNER_ROOT, ORLE_SIGNER_ADMIN_KEY_FILE and ORLE_SIGNER_SEAL are required");
   const perMinute = (name: string, fallback: string) => {
     const n = Number(env[name] ?? fallback);
     if (!Number.isInteger(n) || n < 1 || n > 100_000) throw new Error(`${name} must be an integer from 1 to 100000`);
     return n;
   };
-  const rate = perMinute("OSTRA_SIGNER_RATE", "120");
-  const workRate = perMinute("OSTRA_SIGNER_WORK_RATE", "1024");
-  if (env.OSTRA_SIGNER_ADMIN_KEY_CREATE === "yes" && !existsSync(adminFile)) {
+  const rate = perMinute("ORLE_SIGNER_RATE", "120");
+  const workRate = perMinute("ORLE_SIGNER_WORK_RATE", "1024");
+  if (env.ORLE_SIGNER_ADMIN_KEY_CREATE === "yes" && !existsSync(adminFile)) {
     const key = randomBytes(32);
     try {
       // Made whole and exclusively: another start that made it first keeps its key.
@@ -1146,7 +1146,7 @@ async function main(): Promise<void> {
   let sealKey: Uint8Array;
   if (sealMode === "dstack") sealKey = await dstackKey(dstackSock);
   else if (sealMode.startsWith("file:")) sealKey = await hexFile(sealMode.slice(5), "the seal key");
-  else throw new Error('OSTRA_SIGNER_SEAL must be "dstack" or "file:<path>"');
+  else throw new Error('ORLE_SIGNER_SEAL must be "dstack" or "file:<path>"');
   const attest = sealMode === "dstack" ? (reportData: string) => dstackAttest(dstackSock, reportData) : undefined;
   const signer = new Signer({ sockets, root, adminKey, sealKey, rate, workRate, attest, onLeaseLost: () => (process.exitCode = 1) });
   await signer.listen();

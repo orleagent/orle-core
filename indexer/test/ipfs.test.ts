@@ -1,8 +1,8 @@
 // Reading IPFS files through gateways (src/ipfs.ts): raw CIDs checked against the bytes, gateways tried in order,
 // sizes capped, images kept only when their first bytes are an image. The gateways here are local HTTP servers
 // serving fixed bytes by path, as a gateway serves /ipfs/<cid>; the live test at the end reads a token's real
-// metadata and image from mainnet IPFS (OSTRA_IPFS_LIVE=1: a network that can reach the gateways;
-// OSTRA_INDEXER_IPFS_GATEWAYS, when set, names the ones read through, as the service reads it).
+// metadata and image from mainnet IPFS (ORLE_IPFS_LIVE=1: a network that can reach the gateways;
+// ORLE_INDEXER_IPFS_GATEWAYS, when set, names the ones read through, as the service reads it).
 
 import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -132,8 +132,8 @@ test("images: kept once, by CID, only when the bytes are the CID's and an image"
   assert.equal(store.get("../etc"), null);
 });
 
-test("live: token P's metadata and image through the default gateways", { skip: process.env.OSTRA_IPFS_LIVE !== "1" ? "OSTRA_IPFS_LIVE=1 reads mainnet IPFS" : false, timeout: 120_000 }, async () => {
-  const named = process.env.OSTRA_INDEXER_IPFS_GATEWAYS;
+test("live: token P's metadata and image through the default gateways", { skip: process.env.ORLE_IPFS_LIVE !== "1" ? "ORLE_IPFS_LIVE=1 reads mainnet IPFS" : false, timeout: 120_000 }, async () => {
+  const named = process.env.ORLE_INDEXER_IPFS_GATEWAYS;
   const reader = new IpfsReader(named === undefined || named === "" ? {} : { gateways: named.split(",").map((g) => g.trim()) });
   const meta = (await reader.json("ipfs://bafkreibtzfkodmlca65podpd7fctlbx6h2wwyktgu2utz63so3j6a2qcea")) as Record<string, unknown> | null;
   assert.ok(meta !== null, "the metadata of token P is read");

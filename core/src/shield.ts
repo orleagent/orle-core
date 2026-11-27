@@ -41,7 +41,7 @@
 // the vault as refund owner a refund lands in the vault directly, where the
 // depositor key, which holds no ETH, could not move it on its own.
 //
-// Entries, in the agent's `shield` folder (on disk OSTRA_HOME/shield, 0700):
+// Entries, in the agent's `shield` folder (on disk ORLE_HOME/shield, 0700):
 // <chain>-<token>-<index>.json, records without secrets. Every vault of the
 // agent in that token (the buyer vault, the creator vault) shields through its
 // own ShieldService into the same records: a record names the vault it
@@ -359,7 +359,7 @@ export class ShieldService {
   // ---------------------------------------------------------------------------
 
   #aggregatorUrl(): string {
-    if (this.#config.aggregatorUrl === null) throw new Error("shield needs the Ostra aggregator: set OSTRA_AGGREGATOR_URL");
+    if (this.#config.aggregatorUrl === null) throw new Error("shield needs the Ostra aggregator: set ORLE_AGGREGATOR_URL");
     return this.#config.aggregatorUrl;
   }
 

@@ -17,7 +17,7 @@
 // this agent pays for it. The sweep (every 5 minutes) spends the leaves whose
 // time has come, so a leaf goes out at most one sweep after its time.
 //
-// Entries, in the agent's `unshield` folder (on disk OSTRA_HOME/unshield,
+// Entries, in the agent's `unshield` folder (on disk ORLE_HOME/unshield,
 // 0700): <chain>-<token>-<vault index>.json, records without secrets.
 
 import { encodeFunctionData, getAddress, type Address, type Hash, type PublicClient } from "viem";

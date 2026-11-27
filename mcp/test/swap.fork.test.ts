@@ -1,21 +1,21 @@
 // Ostra Swap through the MCP server as an agent runs it: spawned over stdio, on a fork of Robinhood Chain mainnet
 // with Ostra and the launchpad deployed and Ostra Swap's contracts (OstraStake, OstraBuyback, OstraRouter,
 // SpendVerifier, OstraPrivatePool) deployed from the ostra-swap Foundry build, without a relayer (the fee payer in
-// OSTRA_HOME pays gas; private spends then carry no fee), proving with the WebAssembly prover the server loads by
+// ORLE_HOME pays gas; private spends then carry no fee), proving with the WebAssembly prover the server loads by
 // default (ostra-swap privacy/wasm/pkg). Swaps between the agent's vaults as escrow orders (USDG to
 // WETH and back, tokens named by symbol), a private note shielded from the vault, a private swap into a WETH note,
 // an unshield of that note to a fresh address, an unshield of USDG to a new private vault and a private_withdraw that
 // creates it, refusals, and the notes found again by a second server on the same
-// OSTRA_HOME, one with OSTRA_PROVER=off refusing to spend, and one without OSTRA_PRIVATE_LOCAL_SPENDS refusing to spend
+// ORLE_HOME, one with ORLE_PROVER=off refusing to spend, and one without ORLE_PRIVATE_LOCAL_SPENDS refusing to spend
 // without a relayer, where private_recover finds the same notes from the seed and the pool's events. The seed alone
-// in a new OSTRA_HOME (as a restored backup) finds its notes again (the shield, its swap's change; the swap's output
+// in a new ORLE_HOME (as a restored backup) finds its notes again (the shield, its swap's change; the swap's output
 // was unshielded) and shields again the amount it first shielded: the shield count is past its last shield nonce, so
 // the note is new (a nonce used again would be refused as the same commitment); it finds the private vault again from
 // the unshields' recipients and withdraws from it, gives its next unshield a new private vault, and moves an
 // auto-shield of the creator vault kept from before 0.1.6 (the shielded pool's leaves) to the private notes, which the
 // sweep then shields the creator vault's payout into. The pool index (Uniswap pools per pair) is searched once from Robinhood Chain's public RPC, as
-// an agent's first swap does, and kept in OSTRA_HOME; the server searches the private pool's events on the fork
-// (OSTRA_LOGS_RPC_URL). Needs ../../ostra-swap built (forge build; privacy/wasm/build.sh) and anvil on PATH.
+// an agent's first swap does, and kept in ORLE_HOME; the server searches the private pool's events on the fork
+// (ORLE_LOGS_RPC_URL). Needs ../../ostra-swap built (forge build; privacy/wasm/build.sh) and anvil on PATH.
 
 import assert from "node:assert/strict";
 import { copyFile, mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
@@ -79,24 +79,24 @@ async function connect(home: string, o: { prover?: boolean; localSpends?: boolea
   const prover = o.prover !== false;
   const transport = new StdioClientTransport({
     command: process.execPath,
-    args: [process.env.OSTRA_MCP_ENTRY ?? fileURLToPath(new URL("../src/server.ts", import.meta.url))],
+    args: [process.env.ORLE_MCP_ENTRY ?? fileURLToPath(new URL("../src/server.ts", import.meta.url))],
     env: {
       PATH: process.env.PATH ?? "",
       HOME: root,
-      OSTRA_HOME: home,
-      OSTRA_DEPLOYMENT: join(root, "deployment.json"),
-      OSTRA_SWAP_DEPLOYMENT: join(root, "swap.json"),
-      OSTRA_RPC_URL: fork.url,
-      OSTRA_LOGS_RPC_URL: fork.url,
-      OSTRA_RELAYER_URL: "off",
-      OSTRA_KEEPER_URL: "off",
-      OSTRA_AGGREGATOR_URL: "off",
+      ORLE_HOME: home,
+      ORLE_DEPLOYMENT: join(root, "deployment.json"),
+      ORLE_SWAP_DEPLOYMENT: join(root, "swap.json"),
+      ORLE_RPC_URL: fork.url,
+      ORLE_LOGS_RPC_URL: fork.url,
+      ORLE_RELAYER_URL: "off",
+      ORLE_KEEPER_URL: "off",
+      ORLE_AGGREGATOR_URL: "off",
       // No relayer here: the fee payer sends the private spends too (which links them to the agent).
-      ...(o.localSpends !== false ? { OSTRA_PRIVATE_LOCAL_SPENDS: "yes" } : {}),
-      ...(prover ? {} : { OSTRA_PROVER: "off" }),
+      ...(o.localSpends !== false ? { ORLE_PRIVATE_LOCAL_SPENDS: "yes" } : {}),
+      ...(prover ? {} : { ORLE_PROVER: "off" }),
       // A swap on a fork can take longer than the default 40 s: these servers wait for it (the calls wait up to 300 s);
       // the pending answer is tested with its own short wait.
-      OSTRA_SWAP_ANSWER_MS: o.answerMs ?? "290000",
+      ORLE_SWAP_ANSWER_MS: o.answerMs ?? "290000",
     },
     stderr: "pipe",
   });
@@ -259,7 +259,7 @@ test("Ostra Swap over MCP: vault swaps by escrow order, a private note shielded,
     await client.close();
   }
 
-  // The same OSTRA_HOME with OSTRA_PROVER=off: the notes are there; a spend is refused before anything is signed.
+  // The same ORLE_HOME with ORLE_PROVER=off: the notes are there; a spend is refused before anything is signed.
   const again = await connect(home, { prover: false });
   try {
     const b = await call(again, "private_balance");
@@ -271,7 +271,7 @@ test("Ostra Swap over MCP: vault swaps by escrow order, a private note shielded,
     await again.close();
   }
 
-  // Without a relayer and without OSTRA_PRIVATE_LOCAL_SPENDS: a spend is refused, a shield is not.
+  // Without a relayer and without ORLE_PRIVATE_LOCAL_SPENDS: a spend is refused, a shield is not.
   const linked = await connect(home, { localSpends: false });
   try {
     const refused = await call(linked, "private_swap", { tokenIn: "USDG", tokenOut: "ETH", amount: "1" });
@@ -290,7 +290,7 @@ test("Ostra Swap over MCP: vault swaps by escrow order, a private note shielded,
     await linked.close();
   }
 
-  // The seed alone in a new OSTRA_HOME: the same vault; a shield of the same 200 USDG takes the next nonce.
+  // The seed alone in a new ORLE_HOME: the same vault; a shield of the same 200 USDG takes the next nonce.
   const restored = join(root, "restored");
   await mkdir(restored, { mode: 0o700 });
   for (const f of ["master.key", "fee-payer.key"]) await copyFile(join(home, f), join(restored, f));
@@ -350,7 +350,7 @@ test("Ostra Swap over MCP: vault swaps by escrow order, a private note shielded,
   }
 });
 
-test("ostra_swap answers pending when its swap takes longer than OSTRA_SWAP_ANSWER_MS, refuses a second from that vault meanwhile, and ostra_swap_orders tells how it ended", { timeout: 900_000 }, async () => {
+test("ostra_swap answers pending when its swap takes longer than ORLE_SWAP_ANSWER_MS, refuses a second from that vault meanwhile, and ostra_swap_orders tells how it ended", { timeout: 900_000 }, async () => {
   const home = join(root, "home-pending");
   // 1 ms: every swap answers pending.
   const client = await connect(home, { answerMs: "1" });

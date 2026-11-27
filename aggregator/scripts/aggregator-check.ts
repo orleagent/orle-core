@@ -38,17 +38,17 @@
 // run prints when to recover it), tokens a depositor key still holds go back
 // to the funder, and an open batch this aggregator left is closed.
 //
-// Environment: the aggregator's variables (OSTRA_RPC_URL, OSTRA_DEPLOYMENT,
-// OSTRA_AGGREGATOR_SECRETS, OSTRA_AGGREGATOR_DATA, OSTRA_AGGREGATOR_LISTEN),
+// Environment: the aggregator's variables (ORLE_RPC_URL, ORLE_DEPLOYMENT,
+// ORLE_AGGREGATOR_SECRETS, ORLE_AGGREGATOR_DATA, ORLE_AGGREGATOR_LISTEN),
 // plus
-//   OSTRA_CHECK_FUNDER   file (0600) with the 32-byte hex private key of an
+//   ORLE_CHECK_FUNDER   file (0600) with the 32-byte hex private key of an
 //                        account holding ETH and at least sixteen deposits'
 //                        worth of the pool's token (sixteen leaves of 10 USDG
 //                        plus the pool fee); all of it comes back at the end
 //                        but the pool fees and the gas
-//   OSTRA_CHECK_STATE    directory (0700) for this check's runs; each run keeps
+//   ORLE_CHECK_STATE    directory (0700) for this check's runs; each run keeps
 //                        the seed its depositor keys and WOTS keys come from
-//   OSTRA_CHECK_RECOVER  optional: the name of a run directory (run-...) whose
+//   ORLE_CHECK_RECOVER  optional: the name of a run directory (run-...) whose
 //                        cleanup did not finish; only that cleanup runs
 
 import { spawn, type ChildProcess } from "node:child_process";
@@ -216,10 +216,10 @@ async function main(): Promise<void> {
   const d = config.deployment;
   const listen = `${config.listen.host}:${config.listen.port}`;
   const base = `http://${listen}`;
-  const funder = await readFunder(required("OSTRA_CHECK_FUNDER"));
-  const stateDir = required("OSTRA_CHECK_STATE");
-  const recoverRun = process.env.OSTRA_CHECK_RECOVER === undefined || process.env.OSTRA_CHECK_RECOVER === "" ? undefined : process.env.OSTRA_CHECK_RECOVER;
-  if (recoverRun !== undefined && !/^run-[0-9]+$/.test(recoverRun)) throw new Error("OSTRA_CHECK_RECOVER must be a run directory name (run-<number>)");
+  const funder = await readFunder(required("ORLE_CHECK_FUNDER"));
+  const stateDir = required("ORLE_CHECK_STATE");
+  const recoverRun = process.env.ORLE_CHECK_RECOVER === undefined || process.env.ORLE_CHECK_RECOVER === "" ? undefined : process.env.ORLE_CHECK_RECOVER;
+  if (recoverRun !== undefined && !/^run-[0-9]+$/.test(recoverRun)) throw new Error("ORLE_CHECK_RECOVER must be a run directory name (run-<number>)");
   const transport = retryingHttp(config.rpcUrl);
   const client = createPublicClient({ chain: robinhoodChain, transport }) as PublicClient;
   await assertRobinhoodChain(client);
@@ -331,7 +331,7 @@ async function main(): Promise<void> {
         if ((await client.waitForTransactionReceipt({ hash })).status !== "success") throw new Error(`the aggregator top-up ${hash} reverted`);
       }
       const env: Record<string, string> = {};
-      for (const name of ["PATH", "HOME", "OSTRA_RPC_URL", "OSTRA_DEPLOYMENT", "OSTRA_AGGREGATOR_SECRETS", "OSTRA_AGGREGATOR_DATA", "OSTRA_AGGREGATOR_LISTEN"]) {
+      for (const name of ["PATH", "HOME", "ORLE_RPC_URL", "ORLE_DEPLOYMENT", "ORLE_AGGREGATOR_SECRETS", "ORLE_AGGREGATOR_DATA", "ORLE_AGGREGATOR_LISTEN"]) {
         const value = process.env[name];
         if (value !== undefined && value !== "") env[name] = value;
       }
@@ -564,7 +564,7 @@ async function main(): Promise<void> {
       }
     }
     if (left > 0) {
-      console.log(`cleanup: ${left} deposit(s) are still pending; run again with OSTRA_CHECK_RECOVER=${runDir.split("/").pop() ?? ""} once they can be cancelled`);
+      console.log(`cleanup: ${left} deposit(s) are still pending; run again with ORLE_CHECK_RECOVER=${runDir.split("/").pop() ?? ""} once they can be cancelled`);
       check(false, "cleanup: every deposit is closed");
     } else {
       check(true, "cleanup: every deposit is closed and every depositor key emptied");
@@ -585,7 +585,7 @@ async function main(): Promise<void> {
 }
 
 main().catch((err: unknown) => {
-  const url = process.env.OSTRA_RPC_URL;
+  const url = process.env.ORLE_RPC_URL;
   const message = err instanceof Error ? err.message : String(err);
   console.error(`aggregator-check failed: ${url === undefined || url === "" ? message : message.split(url).join("<rpc>")}`);
   process.exit(1);

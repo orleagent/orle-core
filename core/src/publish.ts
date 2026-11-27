@@ -66,7 +66,7 @@ async function post(url: string, body: string | Blob, type: string): Promise<str
 
 /** The uploader's base URL: the relayer's, which serves it under /v1/ipfs/. */
 export function uploaderUrl(relayerUrl: string | null): string {
-  if (relayerUrl === null) throw new Error("publishing to IPFS goes through the Ostra relayer's uploader: set OSTRA_RELAYER_URL, or give an ipfs:// URI you published yourself");
+  if (relayerUrl === null) throw new Error("publishing to IPFS goes through the Ostra relayer's uploader: set ORLE_RELAYER_URL, or give an ipfs:// URI you published yourself");
   return `${relayerUrl.replace(/\/+$/, "")}/v1/ipfs`;
 }
 

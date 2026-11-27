@@ -1,12 +1,12 @@
 // Starts the venue breaker keeper (venue-breaker.ts), apart from the other keepers: its own fee payer, data and service.
 //
-//   OSTRA_RPC_URL                    RPC endpoint of Robinhood Chain (chain 4663); never printed
-//   OSTRA_LOGS_RPC_URL               RPC for the Entered events over long windows (default Robinhood Chain's public RPC)
-//   OSTRA_DEPLOYMENT                 the deployment record: one whose vaults run version 4 (its vaultModuleV4)
-//   OSTRA_VENUE_BREAKER_FROM_BLOCK   the first block to read Entered events from (the version 4 upgrade's block)
-//   OSTRA_VENUE_BREAKER_SECRETS      directory (0700) of the fee payer key (fee-payer.key, 0600, created on first start,
+//   ORLE_RPC_URL                    RPC endpoint of Robinhood Chain (chain 4663); never printed
+//   ORLE_LOGS_RPC_URL               RPC for the Entered events over long windows (default Robinhood Chain's public RPC)
+//   ORLE_DEPLOYMENT                 the deployment record: one whose vaults run version 4 (its vaultModuleV4)
+//   ORLE_VENUE_BREAKER_FROM_BLOCK   the first block to read Entered events from (the version 4 upgrade's block)
+//   ORLE_VENUE_BREAKER_SECRETS      directory (0700) of the fee payer key (fee-payer.key, 0600, created on first start,
 //                                    never printed); its address is logged at start, to be funded with ETH
-//   OSTRA_VENUE_BREAKER_DATA         directory (0700) of the event cursor and the positions found
+//   ORLE_VENUE_BREAKER_DATA         directory (0700) of the event cursor and the positions found
 //
 //   node src/venue-breaker-main.ts         the service: reads and trips until SIGINT or SIGTERM
 //   node src/venue-breaker-main.ts once    one read of the events and one tick, then exits; the last line is
@@ -28,12 +28,12 @@ function required(name: string): string {
 async function main(): Promise<void> {
   const once = process.argv[2] === "once";
   if (process.argv[2] !== undefined && !once) throw new Error("usage: node src/venue-breaker-main.ts [once]");
-  const rpcUrl = required("OSTRA_RPC_URL");
-  const logsUrl = process.env.OSTRA_LOGS_RPC_URL !== undefined && process.env.OSTRA_LOGS_RPC_URL !== "" ? process.env.OSTRA_LOGS_RPC_URL : ROBINHOOD_PUBLIC_RPC;
-  const deployment = parseDeployment(JSON.parse(readFileSync(required("OSTRA_DEPLOYMENT"), "utf8")));
+  const rpcUrl = required("ORLE_RPC_URL");
+  const logsUrl = process.env.ORLE_LOGS_RPC_URL !== undefined && process.env.ORLE_LOGS_RPC_URL !== "" ? process.env.ORLE_LOGS_RPC_URL : ROBINHOOD_PUBLIC_RPC;
+  const deployment = parseDeployment(JSON.parse(readFileSync(required("ORLE_DEPLOYMENT"), "utf8")));
   if (deployment.vaultModuleV4 === undefined) throw new Error("the deployment record names no vaultModuleV4: the venue breaker runs once the vaults run version 4 (sdk scripts/upgrade-vault.ts finalize)");
-  const fromText = required("OSTRA_VENUE_BREAKER_FROM_BLOCK");
-  if (!/^[0-9]+$/.test(fromText)) throw new Error("OSTRA_VENUE_BREAKER_FROM_BLOCK is a block number");
+  const fromText = required("ORLE_VENUE_BREAKER_FROM_BLOCK");
+  if (!/^[0-9]+$/.test(fromText)) throw new Error("ORLE_VENUE_BREAKER_FROM_BLOCK is a block number");
   const scrub = (text: string) => redact(redact(text, rpcUrl), logsUrl);
   const log = (event: string, fields: Record<string, unknown>) => console.log(scrub(JSON.stringify({ at: new Date().toISOString(), event, ...fields })));
   const transport = retryingHttp(rpcUrl);
@@ -41,7 +41,7 @@ async function main(): Promise<void> {
   await assertRobinhoodChain(client);
   await checkDeployment(client, deployment);
   const logsClient = createPublicClient({ chain: robinhoodChain, transport: http(logsUrl, { retryCount: 6, retryDelay: 2_000 }) }) as PublicClient;
-  const feePayer = await openFeePayer(required("OSTRA_VENUE_BREAKER_SECRETS"));
+  const feePayer = await openFeePayer(required("ORLE_VENUE_BREAKER_SECRETS"));
   const sender = new Sender(client, transport, feePayer, log);
   // The module's errors (Healthy, InLoss, NotEnabled) name a trip the vault refuses.
   const tripAbi = [...ostraVaultAbi, ...ostraVaultModuleV4Abi.filter((x) => x.type === "error")] as Abi;
@@ -52,7 +52,7 @@ async function main(): Promise<void> {
     fromBlock: BigInt(fromText),
     feePayer: feePayer.address,
     trip: (p, amount) => sender.fromFeePayer({ address: p.vault, abi: tripAbi, functionName: "tripVenue", args: [p.kind, p.venue, amount] }, TRIP_GAS_CAP[p.kind]),
-    dataDir: required("OSTRA_VENUE_BREAKER_DATA"),
+    dataDir: required("ORLE_VENUE_BREAKER_DATA"),
     log,
   });
   log("started", { chainId: deployment.chainId, feePayer: feePayer.address, eth: (await client.getBalance({ address: feePayer.address })).toString(), positions: keeper.positions.length, once });
@@ -73,7 +73,7 @@ async function main(): Promise<void> {
 }
 
 main().catch((err: unknown) => {
-  const url = process.env.OSTRA_RPC_URL;
+  const url = process.env.ORLE_RPC_URL;
   const message = err instanceof Error ? err.message : String(err);
   console.error(`venue breaker keeper failed: ${url === undefined || url === "" ? message : redact(message, url)}`);
   process.exit(1);

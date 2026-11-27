@@ -1,4 +1,4 @@
-// Adds a user to the remote MCP gateway's users file (remote.ts, OSTRA_REMOTE_USERS), stage 1 of the remote MCP:
+// Adds a user to the remote MCP gateway's users file (remote.ts, ORLE_REMOTE_USERS), stage 1 of the remote MCP:
 //
 //   node scripts/remote-user.ts <users file> add <id> <vault>
 //

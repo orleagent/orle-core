@@ -1,4 +1,4 @@
-// The relayer's records, one JSON file in OSTRA_RELAYER_DATA (0700), written
+// The relayer's records, one JSON file in ORLE_RELAYER_DATA (0700), written
 // atomically (temporary file, fsync, rename) and changed under one lock:
 //
 //   quotes   per request hash (sdk relayRequestHash): the price, the

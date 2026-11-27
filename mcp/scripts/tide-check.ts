@@ -1,6 +1,6 @@
 // Ostra Tide end to end through the MCP server, Ostra's relayer and an Ostra index, as an agent runs it, against the
-// configured chain: the server (src/server.ts, or an installed npm package's bundle named by OSTRA_CHECK_MCP) is
-// spawned over stdio on OSTRA_CHECK_HOME, the home of an agent already registered in ERC-8004 through its creator
+// configured chain: the server (src/server.ts, or an installed npm package's bundle named by ORLE_CHECK_MCP) is
+// spawned over stdio on ORLE_CHECK_HOME, the home of an agent already registered in ERC-8004 through its creator
 // vault (Ostrapad's check leaves one), and every approval is a real transaction sent by the relayer.
 //
 //   node scripts/tide-check.ts link     the server lists `tide`; the agent's id and creator vault (printed as
@@ -17,8 +17,8 @@
 //                                       own week, its link verified on chain, every vault of it counted, and no key
 //                                       of any link
 //
-// Environment: OSTRA_CHECK_HOME (required), OSTRA_CHECK_MCP (default ../src/server.ts), OSTRA_PAD_INDEXER_URL (the
-// index; required), and what the server reads (OSTRA_RELAYER_URL, OSTRA_RPC_URL_FILE, ...), passed on as they are.
+// Environment: ORLE_CHECK_HOME (required), ORLE_CHECK_MCP (default ../src/server.ts), ORLE_PAD_INDEXER_URL (the
+// index; required), and what the server reads (ORLE_RELAYER_URL, ORLE_RPC_URL_FILE, ...), passed on as they are.
 // The URLs are never printed. The last line is TIDE_LINK_OK or TIDE_POINTS_OK.
 
 import { readFile, writeFile } from "node:fs/promises";
@@ -31,7 +31,7 @@ import { ERC8004_IDENTITY_REGISTRY, OSTRA, OSTRA_TIDE, ROBINHOOD_PUBLIC_RPC, ost
 
 const TOOL_TIMEOUT_MS = 30 * 60_000;
 const toJson = (value: unknown) => JSON.stringify(value, (_k, v) => (typeof v === "bigint" ? v.toString() : v));
-const secrets = [process.env.OSTRA_PAD_INDEXER_URL ?? "", process.env.OSTRA_RELAYER_URL ?? ""].filter((s) => s !== "");
+const secrets = [process.env.ORLE_PAD_INDEXER_URL ?? "", process.env.ORLE_RELAYER_URL ?? ""].filter((s) => s !== "");
 const hide = (text: string) => secrets.reduce((t, s) => redact(t, s), text);
 
 function check(ok: boolean, what: string, detail: unknown = ""): void {
@@ -50,10 +50,10 @@ type Answer = { ok: boolean; text: string; json: Record<string, unknown> };
 async function connect(entry: string, home: string): Promise<{ client: Client; stderr: () => string }> {
   const env: Record<string, string> = {};
   for (const [k, v] of Object.entries(process.env)) {
-    if (v === undefined || k.startsWith("OSTRA_CHECK_")) continue;
+    if (v === undefined || k.startsWith("ORLE_CHECK_")) continue;
     env[k] = v;
   }
-  env.OSTRA_HOME = home;
+  env.ORLE_HOME = home;
   const transport = new StdioClientTransport({ command: process.execPath, args: [entry], env, stderr: "pipe" });
   let stderr = "";
   transport.stderr?.on("data", (d: Buffer) => {
@@ -80,9 +80,9 @@ async function call(client: Client, name: string, args: Record<string, unknown> 
 async function main(): Promise<void> {
   const phase = process.argv[2];
   if (phase !== "link" && phase !== "points") throw new Error("usage: node scripts/tide-check.ts link|points");
-  const home = required("OSTRA_CHECK_HOME");
-  required("OSTRA_PAD_INDEXER_URL");
-  const entry = process.env.OSTRA_CHECK_MCP || fileURLToPath(new URL("../src/server.ts", import.meta.url));
+  const home = required("ORLE_CHECK_HOME");
+  required("ORLE_PAD_INDEXER_URL");
+  const entry = process.env.ORLE_CHECK_MCP || fileURLToPath(new URL("../src/server.ts", import.meta.url));
   const record = join(home, "tide-check.json");
   const { client, stderr } = await connect(entry, home);
   try {

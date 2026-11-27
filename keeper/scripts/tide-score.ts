@@ -10,15 +10,15 @@
 //                                       The week before the running one, the same: past its link deadline, it is
 //                                       scored once more until that score is written
 //
-//   OSTRA_RPC_URL_FILE      file (0600) with the RPC URL for state reads: an archive node (state at past blocks);
+//   ORLE_RPC_URL_FILE      file (0600) with the RPC URL for state reads: an archive node (state at past blocks);
 //                           default /etc/ostra/robinhood-rpc.url; never printed
-//   OSTRA_LOGS_RPC_URL      the RPC for event searches (default Robinhood Chain's public RPC: wide windows)
-//   OSTRA_DEPLOYMENT        ostra-robinhood's record (default /srv/apps/ostra-robinhood/deployments/robinhood-mainnet.json)
-//   OSTRA_SWAP_DEPLOYMENT   ostra-swap's record, for OstraRouter and OstraPrivatePool (default /srv/apps/ostra-swap/deployments/robinhood-mainnet.json)
-//   OSTRA_TIDE_LINKS        the links the index keeps (default /var/lib/ostra-indexer/tide-links.json; missing: none)
-//   OSTRA_STATS_OWN         Ostra's own vaults, one address at the start of each line (default /var/lib/ostra-stats/own.tsv)
-//   OSTRA_TIDE_RESULTS      where week-<n>.json is written (default /var/lib/ostra-tide)
-//   OSTRA_TIDE_RESCORE      1: score again a week whose score read after its link deadline is written (kept otherwise)
+//   ORLE_LOGS_RPC_URL      the RPC for event searches (default Robinhood Chain's public RPC: wide windows)
+//   ORLE_DEPLOYMENT        ostra-robinhood's record (default /srv/apps/ostra-robinhood/deployments/robinhood-mainnet.json)
+//   ORLE_SWAP_DEPLOYMENT   ostra-swap's record, for OstraRouter and OstraPrivatePool (default /srv/apps/ostra-swap/deployments/robinhood-mainnet.json)
+//   ORLE_TIDE_LINKS        the links the index keeps (default /var/lib/ostra-indexer/tide-links.json; missing: none)
+//   ORLE_STATS_OWN         Ostra's own vaults, one address at the start of each line (default /var/lib/ostra-stats/own.tsv)
+//   ORLE_TIDE_RESULTS      where week-<n>.json is written (default /var/lib/ostra-tide)
+//   ORLE_TIDE_RESCORE      1: score again a week whose score read after its link deadline is written (kept otherwise)
 //
 // The last line is TIDE_SCORED.
 
@@ -42,14 +42,14 @@ async function privateText(path: string, what: string): Promise<string> {
 async function main(): Promise<void> {
   const weekText = process.argv[2] ?? "";
   if (weekText !== "auto" && !/^[1-9][0-9]{0,3}$/.test(weekText)) throw new Error("usage: node scripts/tide-score.ts <week> | auto");
-  const rpcUrl = await privateText(process.env.OSTRA_RPC_URL_FILE || "/etc/ostra/robinhood-rpc.url", "the RPC URL file");
-  const logsUrl = process.env.OSTRA_LOGS_RPC_URL || ROBINHOOD_PUBLIC_RPC;
+  const rpcUrl = await privateText(process.env.ORLE_RPC_URL_FILE || "/etc/ostra/robinhood-rpc.url", "the RPC URL file");
+  const logsUrl = process.env.ORLE_LOGS_RPC_URL || ROBINHOOD_PUBLIC_RPC;
   secrets.push(rpcUrl, logsUrl === ROBINHOOD_PUBLIC_RPC ? "" : logsUrl);
   const client = robinhoodClient(rpcUrl);
   const logsClient = robinhoodClient(logsUrl);
   await assertRobinhoodChain(client);
   await assertRobinhoodChain(logsClient);
-  const dir = process.env.OSTRA_TIDE_RESULTS || "/var/lib/ostra-tide";
+  const dir = process.env.ORLE_TIDE_RESULTS || "/var/lib/ostra-tide";
   // Whether week-<n>.json holds a score read after its link deadline: the one its root is set from.
   const scoredAfterDeadline = async (n: number): Promise<boolean> => {
     try {
@@ -88,16 +88,16 @@ async function main(): Promise<void> {
   const out = join(dir, `week-${week}.json`);
   try {
     const kept = JSON.parse(await readFile(out, "utf8")) as { final: boolean; at: number };
-    if (kept.final === true && kept.at > tideLinkDeadline(week) && process.env.OSTRA_TIDE_RESCORE !== "1") {
-      throw new Error(`${out} holds week ${week}'s score read after its link deadline, which its root is set from: it is kept (OSTRA_TIDE_RESCORE=1 scores it again; tide-pay check then compares it with the root on chain)`);
+    if (kept.final === true && kept.at > tideLinkDeadline(week) && process.env.ORLE_TIDE_RESCORE !== "1") {
+      throw new Error(`${out} holds week ${week}'s score read after its link deadline, which its root is set from: it is kept (ORLE_TIDE_RESCORE=1 scores it again; tide-pay check then compares it with the root on chain)`);
     }
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== "ENOENT" && !(err instanceof SyntaxError)) throw err;
   }
-  const d = parseDeployment(JSON.parse(await readFile(process.env.OSTRA_DEPLOYMENT || "/srv/apps/ostra-robinhood/deployments/robinhood-mainnet.json", "utf8")));
-  const sw = JSON.parse(await readFile(process.env.OSTRA_SWAP_DEPLOYMENT || "/srv/apps/ostra-swap/deployments/robinhood-mainnet.json", "utf8")) as { chainId: number; router: Address; privatePool?: Address };
+  const d = parseDeployment(JSON.parse(await readFile(process.env.ORLE_DEPLOYMENT || "/srv/apps/ostra-robinhood/deployments/robinhood-mainnet.json", "utf8")));
+  const sw = JSON.parse(await readFile(process.env.ORLE_SWAP_DEPLOYMENT || "/srv/apps/ostra-swap/deployments/robinhood-mainnet.json", "utf8")) as { chainId: number; router: Address; privatePool?: Address };
   if (d.chainId !== ROBINHOOD_CHAIN_ID || sw.chainId !== ROBINHOOD_CHAIN_ID) throw new Error("the records are not Robinhood Chain mainnet's");
-  const linksPath = process.env.OSTRA_TIDE_LINKS || "/var/lib/ostra-indexer/tide-links.json";
+  const linksPath = process.env.ORLE_TIDE_LINKS || "/var/lib/ostra-indexer/tide-links.json";
   let links: TideLinkRecord[] = [];
   try {
     await privateText(linksPath, "the Tide links");
@@ -106,7 +106,7 @@ async function main(): Promise<void> {
     if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
   }
   const own = new Set<Address>();
-  for (const line of (await readFile(process.env.OSTRA_STATS_OWN || "/var/lib/ostra-stats/own.tsv", "utf8")).split("\n")) {
+  for (const line of (await readFile(process.env.ORLE_STATS_OWN || "/var/lib/ostra-stats/own.tsv", "utf8")).split("\n")) {
     const m = /^\s*(0x[0-9a-fA-F]{40})\b/.exec(line);
     if (m) own.add(getAddress(m[1] as Address));
   }

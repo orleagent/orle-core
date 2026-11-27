@@ -2,8 +2,8 @@
 // reach it, on Robinhood Chain mainnet (reads only: nothing is signed, nothing sent to the chain).
 //
 //   node scripts/cloud-smoke.ts <front URL> <bearer token> <vault>
-//   node scripts/cloud-smoke.ts latest-vault     the newest USDG vault the factory made (OSTRA_DEPLOYMENT, and
-//                                                OSTRA_RPC_URL_FILE: the chain's RPC); a vault to be the agent of
+//   node scripts/cloud-smoke.ts latest-vault     the newest USDG vault the factory made (ORLE_DEPLOYMENT, and
+//                                                ORLE_RPC_URL_FILE: the chain's RPC); a vault to be the agent of
 //
 // The session's server holds no seed: its agent key's roots come from the signer (agent_key_request: a new root is
 // handed out and kept as issued, never installed), the chain and Ostra's services through the egress (v5_status,
@@ -21,8 +21,8 @@ import { listOstraVaults, parseDeployment, robinhoodChain } from "@orle-agent/sd
 import { isPublicAddress } from "../src/public-fetch.ts";
 
 if (process.argv[2] === "latest-vault") {
-  const d = parseDeployment(JSON.parse(await readFile(process.env.OSTRA_DEPLOYMENT ?? "", "utf8")));
-  const rpc = (await readFile(process.env.OSTRA_RPC_URL_FILE ?? "", "utf8")).trim();
+  const d = parseDeployment(JSON.parse(await readFile(process.env.ORLE_DEPLOYMENT ?? "", "utf8")));
+  const rpc = (await readFile(process.env.ORLE_RPC_URL_FILE ?? "", "utf8")).trim();
   const client = createPublicClient({ chain: robinhoodChain, transport: http(rpc, { retryCount: 3, timeout: 30_000 }) }) as PublicClient;
   const vaults = await listOstraVaults(client, d.vaultFactory, BigInt(d.fromBlock), await client.getBlockNumber(), d.token);
   const newest = vaults.at(-1);

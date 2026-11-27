@@ -85,10 +85,10 @@ export function openAiModerator(o: { url: string; model: string; apiKey: string;
 /** One API the moderator may ask: its base URL, model, key and, optionally, a fallback model on the same API. */
 export type ModerationProvider = { url: string; model: string; apiKey: string; fallbackModel?: string };
 
-const MODERATION_SETTINGS = ["OSTRA_PAD_MODERATION_URL", "OSTRA_PAD_MODERATION_MODEL", "OSTRA_PAD_MODERATION_KEY_FILE"] as const;
+const MODERATION_SETTINGS = ["ORLE_PAD_MODERATION_URL", "ORLE_PAD_MODERATION_MODEL", "ORLE_PAD_MODERATION_KEY_FILE"] as const;
 
 /**
- * The moderation APIs the environment names, in the order they are asked: OSTRA_PAD_MODERATION_URL, _MODEL,
+ * The moderation APIs the environment names, in the order they are asked: ORLE_PAD_MODERATION_URL, _MODEL,
  * _KEY_FILE (all three) and _FALLBACK_MODEL (optional) for the first, the same names ending in _2, _3 ... for the next
  * ones (sdk numberedSettings, over the first three: a fallback model alone names no API and is ignored, as it was).
  * None: an empty list (listings are served unchecked). `readKey` reads a key file (refusing one others can read).
@@ -96,14 +96,14 @@ const MODERATION_SETTINGS = ["OSTRA_PAD_MODERATION_URL", "OSTRA_PAD_MODERATION_M
 export function moderationProviders(env: Record<string, string | undefined>, readKey: (path: string) => string): ModerationProvider[] {
   return numberedSettings(env, MODERATION_SETTINGS).map((s, i) => {
     const n = i === 0 ? "" : `_${i + 1}`;
-    const url = s.OSTRA_PAD_MODERATION_URL;
-    const model = s.OSTRA_PAD_MODERATION_MODEL;
-    const keyFile = s.OSTRA_PAD_MODERATION_KEY_FILE;
-    if (url === undefined || model === undefined || keyFile === undefined) throw new Error(`OSTRA_PAD_MODERATION_URL${n}, OSTRA_PAD_MODERATION_MODEL${n} and OSTRA_PAD_MODERATION_KEY_FILE${n} go together`);
-    if (!/^https?:\/\//i.test(url)) throw new Error(`OSTRA_PAD_MODERATION_URL${n} must be an http(s) URL`);
+    const url = s.ORLE_PAD_MODERATION_URL;
+    const model = s.ORLE_PAD_MODERATION_MODEL;
+    const keyFile = s.ORLE_PAD_MODERATION_KEY_FILE;
+    if (url === undefined || model === undefined || keyFile === undefined) throw new Error(`ORLE_PAD_MODERATION_URL${n}, ORLE_PAD_MODERATION_MODEL${n} and ORLE_PAD_MODERATION_KEY_FILE${n} go together`);
+    if (!/^https?:\/\//i.test(url)) throw new Error(`ORLE_PAD_MODERATION_URL${n} must be an http(s) URL`);
     const apiKey = readKey(keyFile);
-    if (apiKey === "") throw new Error(`${keyFile} (OSTRA_PAD_MODERATION_KEY_FILE${n}) is empty`);
-    const fallbackModel = env[`OSTRA_PAD_MODERATION_FALLBACK_MODEL${n}`] || undefined;
+    if (apiKey === "") throw new Error(`${keyFile} (ORLE_PAD_MODERATION_KEY_FILE${n}) is empty`);
+    const fallbackModel = env[`ORLE_PAD_MODERATION_FALLBACK_MODEL${n}`] || undefined;
     return { url, model, apiKey, ...(fallbackModel === undefined ? {} : { fallbackModel }) };
   });
 }

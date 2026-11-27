@@ -47,7 +47,7 @@ test("the prover adapter passes every command through; a build without the reput
 // The keyring: the secret in force, a rotation's waiting one, and the atomic switch (native ostra-prove)
 // ---------------------------------------------------------------------------------------------
 
-const PROVER = process.env.OSTRA_TEST_PROVER ?? new URL("../../../orle-swap/privacy/target/release/ostra-prove", import.meta.url).pathname;
+const PROVER = process.env.ORLE_TEST_PROVER ?? new URL("../../../orle-swap/privacy/target/release/ostra-prove", import.meta.url).pathname;
 
 test("the keyring: drawn once, a rotation kept beside the secret in force, switched only when the new idc is in force", async (t) => {
   const { existsSync } = await import("node:fs");

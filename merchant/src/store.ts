@@ -1,5 +1,5 @@
 // Durable channel store of the seller's server: one JSON file per channel in
-// OSTRA_MERCHANT_DATA/channels (0700, files 0600), so the channels this server
+// ORLE_MERCHANT_DATA/channels (0700, files 0600), so the channels this server
 // charges on, their latest vouchers and their idle-close state survive a
 // restart.
 //

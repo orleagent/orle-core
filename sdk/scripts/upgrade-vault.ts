@@ -24,18 +24,18 @@
 // prepare also runs on a record whose vaults run version 5 already: it deploys a new OstraVaultModuleV5 and
 // implementation the same way (a fix of version 5, same storage), and finalize records them once the upgrade ran.
 //
-//   OSTRA_DEPLOYER_KEY_FILE   file (0600) with the deployer's 32-byte hex private key (default
+//   ORLE_DEPLOYER_KEY_FILE   file (0600) with the deployer's 32-byte hex private key (default
 //                             /etc/ostra/deployer.key); never printed
-//   OSTRA_RPC_URL_FILE        file (0600) with the RPC URL (default /etc/ostra/robinhood-rpc.url); never printed
-//   OSTRA_LOGS_RPC_URL        RPC the scan reads the factory's VaultCreated logs from (default the public RPC, which
+//   ORLE_RPC_URL_FILE        file (0600) with the RPC URL (default /etc/ostra/robinhood-rpc.url); never printed
+//   ORLE_LOGS_RPC_URL        RPC the scan reads the factory's VaultCreated logs from (default the public RPC, which
 //                             serves wide block ranges)
-//   OSTRA_DEPLOYMENT          the deployment record; finalize rewrites it
-//   OSTRA_OUT_DIR             the Foundry build (default ../../out)
+//   ORLE_DEPLOYMENT          the deployment record; finalize rewrites it
+//   ORLE_OUT_DIR             the Foundry build (default ../../out)
 //
 // Why the scan: version 5 refuses a new withdrawal address with no code (an Ostra vault not created yet at such an
 // address could be created later, unlocked, by whoever holds the seed), but a lock chosen under version 4 stays. Before
 // the upgrade, every such lock is listed, so that its owner can be told; upgrade-owner.ts execute refuses to run the
-// upgrade while one exists unless OSTRA_ACCEPT_CODELESS_LOCKS names each such vault (comma separated), once checked.
+// upgrade while one exists unless ORLE_ACCEPT_CODELESS_LOCKS names each such vault (comma separated), once checked.
 //
 // What prepare deploys is kept next to the record (<record>.vault-v5.json) until finalize: each deployment's name, the
 // deployer, its nonce and the address that nonce creates, written before the transaction is sent, so a run that stops
@@ -317,24 +317,24 @@ export async function scanCodelessLocks(client: PublicClient, logsClient: Public
   return { vaults: vaults.length, locked, codeless };
 }
 
-/** The client the scan reads logs through: OSTRA_LOGS_RPC_URL, else the public RPC (wide block ranges). */
+/** The client the scan reads logs through: ORLE_LOGS_RPC_URL, else the public RPC (wide block ranges). */
 export function logsClientFromEnv(): PublicClient {
-  const url = process.env.OSTRA_LOGS_RPC_URL || ROBINHOOD_PUBLIC_RPC;
+  const url = process.env.ORLE_LOGS_RPC_URL || ROBINHOOD_PUBLIC_RPC;
   return createPublicClient({ chain: robinhoodChain, transport: http(url) }) as PublicClient;
 }
 
 async function main(): Promise<void> {
   const command = process.argv[2];
   if (command !== "prepare" && command !== "finalize" && command !== "scan-locks") throw new Error("usage: upgrade-vault.ts prepare | scan-locks | finalize");
-  const keyFile = process.env.OSTRA_DEPLOYER_KEY_FILE || "/etc/ostra/deployer.key";
-  const rpcFile = process.env.OSTRA_RPC_URL_FILE || "/etc/ostra/robinhood-rpc.url";
-  const recordPath = process.env.OSTRA_DEPLOYMENT;
-  if (recordPath === undefined || recordPath === "") throw new Error("missing environment variable OSTRA_DEPLOYMENT");
+  const keyFile = process.env.ORLE_DEPLOYER_KEY_FILE || "/etc/ostra/deployer.key";
+  const rpcFile = process.env.ORLE_RPC_URL_FILE || "/etc/ostra/robinhood-rpc.url";
+  const recordPath = process.env.ORLE_DEPLOYMENT;
+  if (recordPath === undefined || recordPath === "") throw new Error("missing environment variable ORLE_DEPLOYMENT");
   const statePath = preparedPath(recordPath);
-  const outDir = process.env.OSTRA_OUT_DIR || fileURLToPath(new URL("../../out", import.meta.url));
+  const outDir = process.env.ORLE_OUT_DIR || fileURLToPath(new URL("../../out", import.meta.url));
   const rpcUrl = privateFile(rpcFile, "the RPC URL file");
   // Both RPC URLs may carry an API key in their path: neither is ever printed.
-  const hide = (text: string) => redact(redact(text, rpcUrl), process.env.OSTRA_LOGS_RPC_URL ?? "");
+  const hide = (text: string) => redact(redact(text, rpcUrl), process.env.ORLE_LOGS_RPC_URL ?? "");
   const log = (event: string, fields: Record<string, unknown> = {}) =>
     console.log(hide(JSON.stringify({ event, ...fields }, (_, v) => (typeof v === "bigint" ? v.toString() : v))));
   try {

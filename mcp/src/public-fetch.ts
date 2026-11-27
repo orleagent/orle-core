@@ -12,10 +12,10 @@
 // proxy would make its own connection, outside this check). An address list cannot tell a network's own public
 // addresses (a VPC's global IPv6 range, an operator's NAT64 prefix) from the Internet's.
 //
-// OSTRA_PAY_PRIVATE_HOSTS=yes turns the check off (a seller on the user's own network, local tests); never on a
-// hosted server (OSTRA_HOSTED=yes).
+// ORLE_PAY_PRIVATE_HOSTS=yes turns the check off (a seller on the user's own network, local tests); never on a
+// hosted server (ORLE_HOSTED=yes).
 //
-// On Ostra Cloud (OSTRA_PAY_PROXY, hosted only) the agent's server has no way out but the enclave's egress proxy
+// On Ostra Cloud (ORLE_PAY_PROXY, hosted only) the agent's server has no way out but the enclave's egress proxy
 // (egress.ts), and pay goes through it instead (proxiedFetch): HTTPS on port 443 only, a CONNECT tunnel to the host by
 // name, which the egress resolves, checks with the same rule (isPublicAddress) and connects to the addresses it
 // checked; TLS runs end to end through the tunnel and checks the certificate against the host name here. The check is

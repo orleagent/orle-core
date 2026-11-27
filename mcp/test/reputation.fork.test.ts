@@ -5,7 +5,7 @@
 // OstraPad and factory; the proofs are made by ostra-prove (ostra-swap privacy/target/release, native) and verified by
 // RepVerifier on chain.
 //
-//   * The agent under test is the MCP server's own Agent (src/agent.ts) on an OSTRA_HOME, first through the Ostra
+//   * The agent under test is the MCP server's own Agent (src/agent.ts) on an ORLE_HOME, first through the Ostra
 //     relayer and keeper processes set up as on mainnet (relayer/scripts/setup-mainnet.ts) with the deployment record
 //     holding OstraReputation: its first snapshot goes through the relayer (the ApproveHash spend and the snapshot in
 //     one request, priced and paid in USDG from the vault's relayer channel), and the relayer refuses a snapshot whose
@@ -15,8 +15,8 @@
 //     the pool beside the live ones and the drawn evaluator decides (impersonated on the fork, whoever is drawn), and
 //     each job settles after the appeal window. The agent under test does two jobs, the five others one each.
 //   * The relayer prices with Chainlink ETH/USD, which stops being fresh once the fork's clock moves days ahead, so
-//     after the first snapshot the agent under test runs on the same OSTRA_HOME without the relayer (its fee payer in
-//     OSTRA_HOME pays gas), as an agent without OSTRA_RELAYER_URL does; the five others run core's services with a
+//     after the first snapshot the agent under test runs on the same ORLE_HOME without the relayer (its fee payer in
+//     ORLE_HOME pays gas), as an agent without ORLE_RELAYER_URL does; the five others run core's services with a
 //     local fee payer.
 //   * Snapshots in epoch 0, then in epoch 5 (35 days on, so the default 30-day record age holds); one provider puts
 //     its vault under the withdrawal lock first, so its approval is given for the epoch it holds in and its snapshot
@@ -24,7 +24,7 @@
 //   * Proofs: the agent under test proves the default statement for a verifier's scope (anonymity set 6), the
 //     verifier checks it by eth_call; refused: before any record is 30 days old, a statement only it meets (k = 5),
 //     one its record misses, and a statement whose scope already holds one that leaves fewer than 5 vaults.
-//   * The MCP server over stdio on the agent's OSTRA_HOME: the three reputation tools.
+//   * The MCP server over stdio on the agent's ORLE_HOME: the three reputation tools.
 //   * Ostrapad: a provider lists offers with a reputation proof made for the listing; Ostra's index (indexer pad.ts)
 //     verifies it on chain and serves its statements with the listing; another listing carrying a copy of that proof
 //     is served without any.
@@ -89,7 +89,7 @@ import { loadConfig } from "../src/config.ts";
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const LIVE_DEPLOYMENT = here("../../deployments/robinhood-mainnet.json");
 const SWAP_OUT = here("../../../orle-swap/out");
-const PROVER = process.env.OSTRA_TEST_PROVER ?? here("../../../orle-swap/privacy/target/release/ostra-prove");
+const PROVER = process.env.ORLE_TEST_PROVER ?? here("../../../orle-swap/privacy/target/release/ostra-prove");
 const RELAYER = here("../../relayer/src/server.ts");
 const KEEPER = here("../../keeper/src/main.ts");
 const DAY = 86_400;
@@ -196,7 +196,7 @@ before(async () => {
   };
   start(KEEPER, "keeper.env", logs.keeper);
   await waitFor(`http://${listen.keeper}/v1/health`).catch((err: unknown) => assert.fail(`${String(err)}\n${tails()}`));
-  start(RELAYER, "relayer.env", logs.relayer, { OSTRA_RELAYER_CLIENT_IP: "socket" });
+  start(RELAYER, "relayer.env", logs.relayer, { ORLE_RELAYER_CLIENT_IP: "socket" });
   relayerUrl = `http://${listen.relayer}`;
   await waitFor(`${relayerUrl}/v1/relayer`).catch((err: unknown) => assert.fail(`${String(err)}\n${tails()}`));
 });
@@ -215,17 +215,17 @@ const home = () => join(dir, "agent");
 async function openAgent(relayer: boolean): Promise<Agent> {
   return Agent.open(
     await loadConfig({
-      OSTRA_HOME: home(),
-      OSTRA_DEPLOYMENT: join(dir, "deployment.json"),
-      OSTRA_RPC_URL: fork.url,
-      OSTRA_LOGS_RPC_URL: fork.url,
-      OSTRA_RELAYER_URL: relayer ? relayerUrl : "off",
-      OSTRA_KEEPER_URL: "off",
-      OSTRA_AGGREGATOR_URL: "off",
-      OSTRA_ETH_RPC_URL: "off",
-      OSTRA_RAETO_URL: "off",
-      OSTRA_PAD_INDEXER_URL: "off",
-      OSTRA_PROVER: PROVER,
+      ORLE_HOME: home(),
+      ORLE_DEPLOYMENT: join(dir, "deployment.json"),
+      ORLE_RPC_URL: fork.url,
+      ORLE_LOGS_RPC_URL: fork.url,
+      ORLE_RELAYER_URL: relayer ? relayerUrl : "off",
+      ORLE_KEEPER_URL: "off",
+      ORLE_AGGREGATOR_URL: "off",
+      ORLE_ETH_RPC_URL: "off",
+      ORLE_RAETO_URL: "off",
+      ORLE_PAD_INDEXER_URL: "off",
+      ORLE_PROVER: PROVER,
     }),
     () => {},
   );
@@ -359,7 +359,7 @@ test("the agent's first snapshot goes through the relayer, paid in USDG; the rel
   const elsewhere = await ask(repSnapshotCall(USDG, agentVault, idc));
   assert.equal(elsewhere.status, 422);
   assert.match(elsewhere.body.message, /not this relayer's OstraReputation/);
-  // The reputation secret is a 0600 file in OSTRA_HOME, and no answer carries it.
+  // The reputation secret is a 0600 file in ORLE_HOME, and no answer carries it.
   const { statSync } = await import("node:fs");
   assert.equal((statSync(join(home(), "reputation", "sk")).mode & 0o777).toString(8), "600");
   const secretHex = readFileSync(join(home(), "reputation", "sk"), "utf8").trim();
@@ -517,7 +517,7 @@ test("refused before proving: a statement only the agent meets (k = 5), one its 
   await assert.rejects(local.reputation.prove({ scope: "ostra:test:twice", recipient, challenge, thresholds: { minClients: 2 } }), /only 1 vault .* and the 2 proven before under this scope/);
 });
 
-test("the MCP tools over stdio on the agent's OSTRA_HOME: reputation_snapshot status, reputation_prove and reputation_verify", { timeout: 1_200_000 }, async () => {
+test("the MCP tools over stdio on the agent's ORLE_HOME: reputation_snapshot status, reputation_prove and reputation_verify", { timeout: 1_200_000 }, async () => {
   const { Client } = await import("@modelcontextprotocol/sdk/client/index.js");
   const { StdioClientTransport } = await import("@modelcontextprotocol/sdk/client/stdio.js");
   const transport = new StdioClientTransport({
@@ -526,17 +526,17 @@ test("the MCP tools over stdio on the agent's OSTRA_HOME: reputation_snapshot st
     env: {
       PATH: process.env.PATH ?? "",
       HOME: dir,
-      OSTRA_HOME: home(),
-      OSTRA_DEPLOYMENT: join(dir, "deployment.json"),
-      OSTRA_RPC_URL: fork.url,
-      OSTRA_LOGS_RPC_URL: fork.url,
-      OSTRA_RELAYER_URL: "off",
-      OSTRA_KEEPER_URL: "off",
-      OSTRA_AGGREGATOR_URL: "off",
-      OSTRA_ETH_RPC_URL: "off",
-      OSTRA_RAETO_URL: "off",
-      OSTRA_PAD_INDEXER_URL: "off",
-      OSTRA_PROVER: PROVER,
+      ORLE_HOME: home(),
+      ORLE_DEPLOYMENT: join(dir, "deployment.json"),
+      ORLE_RPC_URL: fork.url,
+      ORLE_LOGS_RPC_URL: fork.url,
+      ORLE_RELAYER_URL: "off",
+      ORLE_KEEPER_URL: "off",
+      ORLE_AGGREGATOR_URL: "off",
+      ORLE_ETH_RPC_URL: "off",
+      ORLE_RAETO_URL: "off",
+      ORLE_PAD_INDEXER_URL: "off",
+      ORLE_PROVER: PROVER,
     },
     stderr: "pipe",
   });

@@ -2,7 +2,7 @@
 // contract's Foundry build asked by eth_call, and ostra-swap's RepVectors.sol), and its pure parts on their own: the
 // epoch math, the approval plan under a withdrawal lock, the record and threshold checks, the trees rebuilt from logs
 // and the anonymity set. With ostra-prove built (ostra-swap privacy/target/release/ostra-prove, or
-// OSTRA_TEST_PROVER), the prover's commands too: idc, record and leaf, path, and a real proof whose public values are
+// ORLE_TEST_PROVER), the prover's commands too: idc, record and leaf, path, and a real proof whose public values are
 // the contract's.
 
 import assert from "node:assert/strict";
@@ -253,8 +253,8 @@ test("the anonymity set: the vaults meeting the statement, intersected with ever
 // The prover (ostra-prove, native)
 // ---------------------------------------------------------------------------------------------
 
-const PROVER = process.env.OSTRA_TEST_PROVER ?? fileURLToPath(new URL("../../../orle-swap/privacy/target/release/ostra-prove", import.meta.url));
-const noProver = existsSync(PROVER) ? false : `no ostra-prove at ${PROVER} (build ostra-swap privacy with cargo, or set OSTRA_TEST_PROVER)`;
+const PROVER = process.env.ORLE_TEST_PROVER ?? fileURLToPath(new URL("../../../orle-swap/privacy/target/release/ostra-prove", import.meta.url));
+const noProver = existsSync(PROVER) ? false : `no ostra-prove at ${PROVER} (build ostra-swap privacy with cargo, or set ORLE_TEST_PROVER)`;
 
 /** ostra-prove as a child process, one per command (as @orle-agent/swap cli-prover.ts runs it). */
 const cli: RepProver = (command, request) =>

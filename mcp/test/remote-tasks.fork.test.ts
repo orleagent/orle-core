@@ -123,13 +123,13 @@ test("Ostra Bot's tasks: made in the Mini App or proposed and approved there, ru
   };
   start(KEEPER, readEnv(join(base, "keeper.env")), logs.keeper);
   await waitFor(`http://${listen.keeper}/v1/health`).catch((err: unknown) => assert.fail(`${String(err)}\n${tails()}`));
-  start(RELAYER, { ...readEnv(join(base, "relayer.env")), OSTRA_RELAYER_CLIENT_IP: "socket" }, logs.relayer);
+  start(RELAYER, { ...readEnv(join(base, "relayer.env")), ORLE_RELAYER_CLIENT_IP: "socket" }, logs.relayer);
   await waitFor(`http://${listen.relayer}/v1/relayer`).catch((err: unknown) => assert.fail(`${String(err)}\n${tails()}`));
-  const services = { OSTRA_DEPLOYMENT: record, OSTRA_RPC_URL: fork.url, OSTRA_LOGS_RPC_URL: fork.url, OSTRA_RELAYER_URL: `http://${listen.relayer}`, OSTRA_KEEPER_URL: "off", OSTRA_AGGREGATOR_URL: "off", OSTRA_ETH_RPC_URL: "off", OSTRA_RAETO_URL: "off", OSTRA_PAD_INDEXER_URL: "off" };
+  const services = { ORLE_DEPLOYMENT: record, ORLE_RPC_URL: fork.url, ORLE_LOGS_RPC_URL: fork.url, ORLE_RELAYER_URL: `http://${listen.relayer}`, ORLE_KEEPER_URL: "off", ORLE_AGGREGATOR_URL: "off", ORLE_ETH_RPC_URL: "off", ORLE_RAETO_URL: "off", ORLE_PAD_INDEXER_URL: "off" };
 
   const ownerHome = join(dir, "owner");
   await mkdir(ownerHome, { recursive: true, mode: 0o700 });
-  const owner = await Agent.open(await loadConfig({ OSTRA_HOME: ownerHome, ...services }), () => {});
+  const owner = await Agent.open(await loadConfig({ ORLE_HOME: ownerHome, ...services }), () => {});
   const vault = getAddress((await owner.buyer.open()).vault);
   await fork.dealUsdg(vault, parseUnits("40", 6));
 
@@ -140,19 +140,19 @@ test("Ostra Bot's tasks: made in the Mini App or proposed and approved there, ru
     GATEWAY,
     {
       ...services,
-      OSTRA_SWAP_DEPLOYMENT: SWAP_DEPLOYMENT,
-      OSTRA_AI_URL: "off",
-      OSTRA_REMOTE_APP_URL: APP,
-      OSTRA_REMOTE_ROOT: root,
-      OSTRA_REMOTE_LISTEN: gw,
-      OSTRA_REMOTE_SANDBOX: "bwrap",
-      OSTRA_REMOTE_TELEGRAM_TOKEN_FILE: tokenFile,
-      OSTRA_REMOTE_TELEGRAM_QUOTA: "2",
-      OSTRA_REMOTE_TELEGRAM_BUDGET: "0.05",
-      OSTRA_REMOTE_TELEGRAM_POLL: "off",
-      OSTRA_REMOTE_TELEGRAM_TICK_SECONDS: "2",
-      OSTRA_REMOTE_TELEGRAM_PRICE_SECONDS: "30",
-      OSTRA_PROVER: "off",
+      ORLE_SWAP_DEPLOYMENT: SWAP_DEPLOYMENT,
+      ORLE_AI_URL: "off",
+      ORLE_REMOTE_APP_URL: APP,
+      ORLE_REMOTE_ROOT: root,
+      ORLE_REMOTE_LISTEN: gw,
+      ORLE_REMOTE_SANDBOX: "bwrap",
+      ORLE_REMOTE_TELEGRAM_TOKEN_FILE: tokenFile,
+      ORLE_REMOTE_TELEGRAM_QUOTA: "2",
+      ORLE_REMOTE_TELEGRAM_BUDGET: "0.05",
+      ORLE_REMOTE_TELEGRAM_POLL: "off",
+      ORLE_REMOTE_TELEGRAM_TICK_SECONDS: "2",
+      ORLE_REMOTE_TELEGRAM_PRICE_SECONDS: "30",
+      ORLE_PROVER: "off",
     },
     logs.gateway,
   );

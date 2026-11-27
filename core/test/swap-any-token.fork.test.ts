@@ -1,5 +1,5 @@
 // Ostra Swap of any ERC-20 from an agent's vaults (MCP 0.1.20) through the core services, on a fork of Robinhood
-// Chain mainnet pinned at FORK_BLOCK (an archive RPC as OSTRA_FORK_RPC), against the live OstraRouter (ostra-swap's
+// Chain mainnet pinned at FORK_BLOCK (an archive RPC as ORLE_FORK_RPC), against the live OstraRouter (ostra-swap's
 // deployments/robinhood-mainnet.json) and real tokens, with Ostra deployed fresh and the agent's own fee payer
 // sending (LocalSender):
 //   * a token that is not USDG, WETH, OSTRA, a listed stock token or a launched one, whose only pool is a hookless

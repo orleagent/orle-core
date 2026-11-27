@@ -86,12 +86,12 @@ test("setup-breaker makes the breaker keeper's key, environment and ETH once, an
   const funder = fork.accounts[2]!;
   assert.equal(funder.address, getAddress("0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC"));
   await fork.setBalance(funder.address, 10n ** 18n);
-  const env = { OSTRA_SERVICES_DIR: services, OSTRA_DEPLOYMENT: deploymentPath, OSTRA_RPC_URL_FILE: rpcFile, OSTRA_DEPLOYER_KEY_FILE: keyFile };
+  const env = { ORLE_SERVICES_DIR: services, ORLE_DEPLOYMENT: deploymentPath, ORLE_RPC_URL_FILE: rpcFile, ORLE_DEPLOYER_KEY_FILE: keyFile };
 
   // A key file other users can read is refused before anything is made or sent.
   const loose = join(root, "deployer-loose.key");
   await writeFile(loose, `${FUNDER_KEY}\n`, { mode: 0o644 });
-  const refused = await run(script, { ...env, OSTRA_DEPLOYER_KEY_FILE: loose });
+  const refused = await run(script, { ...env, ORLE_DEPLOYER_KEY_FILE: loose });
   assert.equal(refused.code, 1, refused.out);
   assert.match(refused.out, /must have mode 0600/);
   await assert.rejects(stat(join(services, "breaker.env")));
@@ -117,11 +117,11 @@ test("setup-breaker makes the breaker keeper's key, environment and ETH once, an
   assert.equal((await stat(join(services, "breaker.env"))).mode & 0o777, 0o600);
   const vars = readEnv(await readFile(join(services, "breaker.env"), "utf8"));
   assert.deepEqual(vars, {
-    OSTRA_RPC_URL: fork.url,
-    OSTRA_DEPLOYMENT: deploymentPath,
-    OSTRA_BREAKER_FROM_BLOCK: d.fromBlock,
-    OSTRA_BREAKER_SECRETS: join(services, "breaker", "secrets"),
-    OSTRA_BREAKER_DATA: join(services, "breaker", "data"),
+    ORLE_RPC_URL: fork.url,
+    ORLE_DEPLOYMENT: deploymentPath,
+    ORLE_BREAKER_FROM_BLOCK: d.fromBlock,
+    ORLE_BREAKER_SECRETS: join(services, "breaker", "secrets"),
+    ORLE_BREAKER_DATA: join(services, "breaker", "data"),
   });
 
   // Run again: the same key, nothing rewritten, nothing sent.

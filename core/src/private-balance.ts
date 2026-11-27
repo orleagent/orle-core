@@ -16,7 +16,7 @@
 // seed and the chain say whose every note is. recover() rebuilds the notes from them alone: the shields of shield
 // nonces 1, 2, ... in the pool's Shielded events (until SHIELD_SCAN_GAP nonces in a row have none), then each note's
 // spend, if its nullifier was spent (Unshielded or PrivateSwapped), to its change note and a swap's output note, until
-// every note found is unspent. It runs by itself on first use in an OSTRA_HOME without the shield count (a new agent,
+// every note found is unspent. It runs by itself on first use in an ORLE_HOME without the shield count (a new agent,
 // or a seed restored elsewhere), so the shield count starts past every nonce used and no nonce is used twice. It reads
 // all of the pool's events, never ones filtered by the agent's tags or nullifiers, up to the block the trees are
 // checked at, once the logs RPC has reached the agent's own RPC, and refuses events that do not add up to the notes the
@@ -39,7 +39,7 @@
 // Private vaults (decided 23 Oct 2026, when the OstraPool leaves of shield.ts and unshield.ts left the MCP tools): an
 // unshield of USDG may pay a new private vault of the agent instead of an address, private vault n with keychain
 // privateVaultKeychainId(chain, USDG, n), the number counted up and kept (PRIVATE_VAULTS) before the proof names it,
-// never one unshield.ts took, nor one whose address has code or USDG already (an OSTRA_HOME restored from an older
+// never one unshield.ts took, nor one whose address has code or USDG already (an ORLE_HOME restored from an older
 // copy). Its tokens wait at its address until it is used: withdrawPrivate creates it then and sends from it, through
 // the relayer (sent by the agent's own fee payer it would show the account that sends its vaults' transactions). recover() finds them again: every unshield of the agent's notes pays a recipient, and the recipients
 // that are private vaults of this seed (numbers 0 up to past the last one found, PRIVATE_VAULT_SCAN_GAP on) are
@@ -395,7 +395,7 @@ export class PrivateBalanceService {
     }
     if (trees === null || failure !== null) throw failure ?? new Error("the pool's trees could not be read");
     const head = BigInt(trees.data().searchedTo);
-    if (head < own) throw new Error(`the logs RPC (OSTRA_LOGS_RPC_URL) is at block ${head}, behind block ${own}: recover again in a minute`);
+    if (head < own) throw new Error(`the logs RPC (ORLE_LOGS_RPC_URL) is at block ${head}, behind block ${own}: recover again in a minute`);
     const events = await this.#poolEvents(head);
     const held = trees.data().trees.reduce((n, t) => n + t.leaves.length, 0);
     if (events.notes !== held) throw new Error(`the pool's events up to block ${head} add ${events.notes} notes, its trees hold ${held}: the logs RPC answered incompletely, recover again`);
@@ -560,7 +560,7 @@ export class PrivateBalanceService {
 
   /**
    * A new private vault, kept before it is used: the first number past every one kept here or taken by unshield.ts
-   * whose address has no code and no USDG yet. A number used from another copy of this OSTRA_HOME is passed over and
+   * whose address has no code and no USDG yet. A number used from another copy of this ORLE_HOME is passed over and
    * kept too (it is this seed's private vault), so private_balance and private_withdraw see it.
    */
   async #newPrivateVault(): Promise<PrivateVaultRecord> {
@@ -922,7 +922,7 @@ export class PrivateBalanceService {
     return this.#serial(() => this.#privateVaultViews());
   }
 
-  /** The number of the private vault at `vault` kept here (found again from the seed first in a new OSTRA_HOME), or null. */
+  /** The number of the private vault at `vault` kept here (found again from the seed first in a new ORLE_HOME), or null. */
   async privateVaultIndex(vault: string): Promise<bigint | null> {
     const found = (
       await this.#serial(async () => {

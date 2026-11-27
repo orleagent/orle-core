@@ -1,4 +1,4 @@
-// Keeper keys, in OSTRA_KEEPER_SECRETS (mode 0700):
+// Keeper keys, in ORLE_KEEPER_SECRETS (mode 0700):
 //
 //   crank-master.key  32-byte seed (hex, mode 0600). Every seller gets its own
 //                     crank key, derived from this seed, the chain and the
@@ -115,7 +115,7 @@ export class KeeperKeys {
     this.feePayer = feePayer;
   }
 
-  /** Opens OSTRA_KEEPER_SECRETS, creating the keys on first use. */
+  /** Opens ORLE_KEEPER_SECRETS, creating the keys on first use. */
   static async open(dir: string, chainId: number): Promise<KeeperKeys> {
     await ensurePrivateDir(dir);
     const crankMaster = await readOrCreateSecret(join(dir, CRANK_MASTER_FILE), (s) => s.length === 32);

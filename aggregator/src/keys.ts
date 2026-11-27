@@ -1,4 +1,4 @@
-// The aggregator key, in OSTRA_AGGREGATOR_SECRETS (mode 0700):
+// The aggregator key, in ORLE_AGGREGATOR_SECRETS (mode 0700):
 //
 //   aggregator.key  32-byte secp256k1 private key (hex, mode 0600). Its
 //                   account is the batch aggregator on-chain (the only one
@@ -68,7 +68,7 @@ async function readOrCreateSecret(path: string): Promise<Uint8Array> {
   return secret;
 }
 
-/** Opens OSTRA_AGGREGATOR_SECRETS, creating the aggregator key on first use. */
+/** Opens ORLE_AGGREGATOR_SECRETS, creating the aggregator key on first use. */
 export async function openAggregatorKey(dir: string): Promise<PrivateKeyAccount> {
   await ensurePrivateDir(dir);
   const secret = await readOrCreateSecret(join(dir, AGGREGATOR_KEY_FILE));

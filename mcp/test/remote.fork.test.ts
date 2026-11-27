@@ -98,7 +98,7 @@ test("the remote gateway: an agent reached over Streamable HTTP, held to the own
   };
   start(KEEPER, readEnv(join(base, "keeper.env")), logs.keeper);
   await waitFor(`http://${listen.keeper}/v1/health`).catch((err: unknown) => assert.fail(`${String(err)}\n${tails()}`));
-  start(RELAYER, { ...readEnv(join(base, "relayer.env")), OSTRA_RELAYER_CLIENT_IP: "socket" }, logs.relayer);
+  start(RELAYER, { ...readEnv(join(base, "relayer.env")), ORLE_RELAYER_CLIENT_IP: "socket" }, logs.relayer);
   await waitFor(`http://${listen.relayer}/v1/relayer`).catch((err: unknown) => assert.fail(`${String(err)}\n${tails()}`));
 
   // The owner, in this process, with its vault.
@@ -106,16 +106,16 @@ test("the remote gateway: an agent reached over Streamable HTTP, held to the own
   await mkdir(ownerHome, { recursive: true, mode: 0o700 });
   const owner = await Agent.open(
     await loadConfig({
-      OSTRA_HOME: ownerHome,
-      OSTRA_DEPLOYMENT: record,
-      OSTRA_RPC_URL: fork.url,
-      OSTRA_LOGS_RPC_URL: fork.url,
-      OSTRA_RELAYER_URL: `http://${listen.relayer}`,
-      OSTRA_KEEPER_URL: "off",
-      OSTRA_AGGREGATOR_URL: "off",
-      OSTRA_ETH_RPC_URL: "off",
-      OSTRA_RAETO_URL: "off",
-      OSTRA_PAD_INDEXER_URL: "off",
+      ORLE_HOME: ownerHome,
+      ORLE_DEPLOYMENT: record,
+      ORLE_RPC_URL: fork.url,
+      ORLE_LOGS_RPC_URL: fork.url,
+      ORLE_RELAYER_URL: `http://${listen.relayer}`,
+      ORLE_KEEPER_URL: "off",
+      ORLE_AGGREGATOR_URL: "off",
+      ORLE_ETH_RPC_URL: "off",
+      ORLE_RAETO_URL: "off",
+      ORLE_PAD_INDEXER_URL: "off",
     }),
     () => {},
   );
@@ -133,19 +133,19 @@ test("the remote gateway: an agent reached over Streamable HTTP, held to the own
   start(
     GATEWAY,
     {
-      OSTRA_REMOTE_USERS: usersFile,
-      OSTRA_REMOTE_ROOT: root,
-      OSTRA_REMOTE_LISTEN: gatewayListen,
-      OSTRA_DEPLOYMENT: record,
-      OSTRA_RPC_URL: fork.url,
-      OSTRA_LOGS_RPC_URL: fork.url,
-      OSTRA_RELAYER_URL: `http://${listen.relayer}`,
-      OSTRA_KEEPER_URL: "off",
-      OSTRA_AGGREGATOR_URL: "off",
-      OSTRA_ETH_RPC_URL: "off",
-      OSTRA_RAETO_URL: "off",
-      OSTRA_PAD_INDEXER_URL: "off",
-      OSTRA_PROVER: "off",
+      ORLE_REMOTE_USERS: usersFile,
+      ORLE_REMOTE_ROOT: root,
+      ORLE_REMOTE_LISTEN: gatewayListen,
+      ORLE_DEPLOYMENT: record,
+      ORLE_RPC_URL: fork.url,
+      ORLE_LOGS_RPC_URL: fork.url,
+      ORLE_RELAYER_URL: `http://${listen.relayer}`,
+      ORLE_KEEPER_URL: "off",
+      ORLE_AGGREGATOR_URL: "off",
+      ORLE_ETH_RPC_URL: "off",
+      ORLE_RAETO_URL: "off",
+      ORLE_PAD_INDEXER_URL: "off",
+      ORLE_PROVER: "off",
     },
     logs.gateway,
   );
@@ -350,7 +350,7 @@ test("the remote gateway: an agent reached over Streamable HTTP, held to the own
   }
 });
 
-/** The pids of server.ts processes whose OSTRA_HOME is `home` (read from /proc). */
+/** The pids of server.ts processes whose ORLE_HOME is `home` (read from /proc). */
 function homeProcs(home: string): string[] {
   const out: string[] = [];
   for (const d of readdirSync("/proc")) {
@@ -359,7 +359,7 @@ function homeProcs(home: string): string[] {
       const cmd = readFileSync(`/proc/${d}/cmdline`, "latin1");
       // The server itself, not the flock(1) that holds its home for it.
       if (!cmd.includes("server.ts") || cmd.startsWith("/usr/bin/flock")) continue;
-      if (readFileSync(`/proc/${d}/environ`, "latin1").split("\0").includes(`OSTRA_HOME=${home}`)) out.push(d);
+      if (readFileSync(`/proc/${d}/environ`, "latin1").split("\0").includes(`ORLE_HOME=${home}`)) out.push(d);
     } catch {
       // gone, or not ours
     }

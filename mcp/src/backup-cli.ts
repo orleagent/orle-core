@@ -2,10 +2,10 @@
 // (never by the agent: the passphrase is typed, hidden, and never passes
 // through the MCP server).
 //
-//   node src/backup-cli.ts export <file>   writes the seed of OSTRA_HOME to
+//   node src/backup-cli.ts export <file>   writes the seed of ORLE_HOME to
 //                                           <file>, encrypted under a passphrase
 //   node src/backup-cli.ts import <file>   writes the seed in <file> to a new
-//                                           OSTRA_HOME (one without a seed)
+//                                           ORLE_HOME (one without a seed)
 //
 // From the npm package: `npx -y @orle-agent/mcp backup export <file>` (bin.ts).
 //
@@ -83,9 +83,9 @@ function hidden(prompt: string): Promise<string> {
 
 export async function runBackup(args: string[]): Promise<void> {
   const [command, file] = args;
-  const home = process.env.OSTRA_HOME !== undefined && process.env.OSTRA_HOME !== "" ? process.env.OSTRA_HOME : join(homedir(), ".orle-agent");
+  const home = process.env.ORLE_HOME !== undefined && process.env.ORLE_HOME !== "" ? process.env.ORLE_HOME : join(homedir(), ".orle-agent");
   if ((command !== "export" && command !== "import") || file === undefined) {
-    throw new Error(`usage: ${packaged === null ? "node src/backup-cli.ts" : "npx -y @orle-agent/mcp backup"} export <file> | import <file>   (OSTRA_HOME: the agent's directory)`);
+    throw new Error(`usage: ${packaged === null ? "node src/backup-cli.ts" : "npx -y @orle-agent/mcp backup"} export <file> | import <file>   (ORLE_HOME: the agent's directory)`);
   }
   if (command === "export") {
     const folder = new DiskFolder(home);
@@ -101,7 +101,7 @@ export async function runBackup(args: string[]): Promise<void> {
   await ensurePrivateDir(home);
   try {
     await stat(join(home, MASTER_FILE));
-    throw new Error(`${home} already holds a seed; import into a new OSTRA_HOME`);
+    throw new Error(`${home} already holds a seed; import into a new ORLE_HOME`);
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
   }

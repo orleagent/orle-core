@@ -1,6 +1,6 @@
 // Pays an Ostra Tide week (design "Ostra Tide", decided by Edu on 26 and 31 Oct 2026: the root of a week's shares is
 // posted, then the shares paid, every Thursday 00:00 UTC; week 1 on 5 Nov 2026) from the week's result that
-// scripts/tide-score.ts wrote (week-<n>.json in OSTRA_TIDE_RESULTS):
+// scripts/tide-score.ts wrote (week-<n>.json in ORLE_TIDE_RESULTS):
 //
 //   check   sends nothing: the result is final, read after the week's link deadline (its end + 23 hours: links
 //           approved until then count), and holds a tree; every leaf is OstraTide's own leaf (read from the
@@ -11,12 +11,12 @@
 //           payout) must have its params in the result, in OSTRA, and OstraTide's factory must compute exactly that
 //           address from them; the check says how many vaults pay will create and about how much gas that takes.
 //           Exit 1 on any problem.
-//   root    after the checks: OstraTide.setRoot(week, root, total) from OSTRA_DEPLOYER_KEY_FILE's account, which must be
+//   root    after the checks: OstraTide.setRoot(week, root, total) from ORLE_DEPLOYER_KEY_FILE's account, which must be
 //           OstraTide's owner. A root set already to this root and total is left as it is.
 //   pay     after the checks, with this root on chain: first, for every share not paid yet whose payee has no code,
-//           OstraVaultFactory.createVault with its params from OSTRA_DEPLOYER_KEY_FILE's account (createVault is open
+//           OstraVaultFactory.createVault with its params from ORLE_DEPLOYER_KEY_FILE's account (createVault is open
 //           to anyone and gives the vault to the keys its params name: the agent's), and then the vault there must be
-//           the payee, in OSTRA; then OstraTide.payMany in batches of OSTRA_TIDE_PAY_BATCH (default 20) for every
+//           the payee, in OSTRA; then OstraTide.payMany in batches of ORLE_TIDE_PAY_BATCH (default 20) for every
 //           share whose payee is an OSTRA vault and that is not paid yet (paid(week, agentId)). A share without a
 //           payee (a link without one, made before MCP 0.1.16) is listed, and only the owner can pay it once the
 //           vault exists (manual), within HOLD of the root.
@@ -27,7 +27,7 @@
 //           created first when it has no code; a share whose agent did not is listed with the time the owner can pay
 //           it until, and left alone. `check manual` sends nothing and says what manual would do.
 //
-// Each transaction is signed here and recorded (its hash and its signed bytes, in OSTRA_TIDE_RESULTS/tide-pay.json)
+// Each transaction is signed here and recorded (its hash and its signed bytes, in ORLE_TIDE_RESULTS/tide-pay.json)
 // before it is sent; a step recorded is never signed again, and a run stopped at any point is run again to finish.
 // Before root or pay sends anything, the owner's account must hold what the run's transactions can cost (each at its
 // gas limit and the current maximum fee; one recorded and not mined at its own): otherwise it stops and says how much
@@ -38,14 +38,14 @@
 // paid on chain that the file still lacks, OstraTide's Paid event of it since the root. Nothing secret is printed: the
 // RPC URL is redacted.
 //
-//   OSTRA_RPC_URL_FILE        file (0600) with the RPC URL (default /etc/ostra/robinhood-rpc.url); never printed
-//   OSTRA_DEPLOYER_KEY_FILE   file (0600) of OstraTide's owner (default /etc/ostra/deployer.key)
-//   OSTRA_TIDE_RESULTS        the scorer's directory (default /var/lib/ostra-tide)
-//   OSTRA_TIDE_PAY_BATCH      shares per payMany (default 20)
-//   OSTRA_TIDE_LINKS          manual: the links the index keeps (default /var/lib/ostra-indexer/tide-links.json)
-//   OSTRA_STATS_OWN           manual: Ostra's own vaults, one address at the start of each line (default
+//   ORLE_RPC_URL_FILE        file (0600) with the RPC URL (default /etc/ostra/robinhood-rpc.url); never printed
+//   ORLE_DEPLOYER_KEY_FILE   file (0600) of OstraTide's owner (default /etc/ostra/deployer.key)
+//   ORLE_TIDE_RESULTS        the scorer's directory (default /var/lib/ostra-tide)
+//   ORLE_TIDE_PAY_BATCH      shares per payMany (default 20)
+//   ORLE_TIDE_LINKS          manual: the links the index keeps (default /var/lib/ostra-indexer/tide-links.json)
+//   ORLE_STATS_OWN           manual: Ostra's own vaults, one address at the start of each line (default
 //                             /var/lib/ostra-stats/own.tsv)
-//   OSTRA_TIDE_TEST_STOP      tests only: "<step>:signed" or "<step>:mined" ends the run (exit 3) there
+//   ORLE_TIDE_TEST_STOP      tests only: "<step>:signed" or "<step>:mined" ends the run (exit 3) there
 //
 //   node scripts/tide-pay.ts check|root|pay|manual <week>
 //   node scripts/tide-pay.ts check manual <week>
@@ -112,7 +112,7 @@ type TidePaidFile = { week: number; root: Hex; rootTx: Hex | null; paid: Record<
 
 const secretsSeen: string[] = [];
 const testStop = (at: string) => {
-  if (process.env.OSTRA_TIDE_TEST_STOP === at) {
+  if (process.env.ORLE_TIDE_TEST_STOP === at) {
     console.log(`TEST STOP at ${at}`);
     process.exit(3);
   }
@@ -146,11 +146,11 @@ async function main(): Promise<void> {
   const weekText = (phase === "check" && manual ? process.argv[4] : process.argv[3]) ?? "";
   if ((phase !== "check" && phase !== "root" && phase !== "pay" && phase !== "manual") || !/^[1-9][0-9]{0,3}$/.test(weekText)) throw new Error("usage: node scripts/tide-pay.ts check|root|pay|manual <week>, or check manual <week>");
   const week = Number(weekText);
-  const rpcUrl = await privateText(process.env.OSTRA_RPC_URL_FILE || "/etc/ostra/robinhood-rpc.url", "the RPC URL file");
+  const rpcUrl = await privateText(process.env.ORLE_RPC_URL_FILE || "/etc/ostra/robinhood-rpc.url", "the RPC URL file");
   secretsSeen.push(rpcUrl);
-  const dir = process.env.OSTRA_TIDE_RESULTS || "/var/lib/ostra-tide";
-  const batchSize = Number(process.env.OSTRA_TIDE_PAY_BATCH || 20);
-  if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 100) throw new Error("OSTRA_TIDE_PAY_BATCH must be a whole number from 1 to 100");
+  const dir = process.env.ORLE_TIDE_RESULTS || "/var/lib/ostra-tide";
+  const batchSize = Number(process.env.ORLE_TIDE_PAY_BATCH || 20);
+  if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 100) throw new Error("ORLE_TIDE_PAY_BATCH must be a whole number from 1 to 100");
 
   const transport: Transport = retryingHttp(rpcUrl);
   const client = createPublicClient({ chain: robinhoodChain, transport }) as PublicClient;
@@ -250,7 +250,7 @@ async function main(): Promise<void> {
     const until = Number((await tide("rolloverAt", [BigInt(week)])) as bigint);
     const untilText = new Date(until * 1000).toISOString();
     if (Number(now) >= until) throw new Error(`week ${week} may roll over since ${untilText}: the owner can no longer pay its shares without a payee; nothing was sent`);
-    const linksPath = process.env.OSTRA_TIDE_LINKS || "/var/lib/ostra-indexer/tide-links.json";
+    const linksPath = process.env.ORLE_TIDE_LINKS || "/var/lib/ostra-indexer/tide-links.json";
     let links: TideLinkRecord[] = [];
     try {
       await privateText(linksPath, "the Tide links");
@@ -259,7 +259,7 @@ async function main(): Promise<void> {
       if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
     }
     const own = new Set<Address>();
-    for (const line of (await readFile(process.env.OSTRA_STATS_OWN || "/var/lib/ostra-stats/own.tsv", "utf8")).split("\n")) {
+    for (const line of (await readFile(process.env.ORLE_STATS_OWN || "/var/lib/ostra-stats/own.tsv", "utf8")).split("\n")) {
       const m = /^\s*(0x[0-9a-fA-F]{40})\b/.exec(line);
       if (m) own.add(getAddress(m[1] as Address));
     }
@@ -280,7 +280,7 @@ async function main(): Promise<void> {
   }
 
   // --- the owner's transactions ---------------------------------------------------------------------------------------
-  const key = await privateText(process.env.OSTRA_DEPLOYER_KEY_FILE || "/etc/ostra/deployer.key", "the owner key");
+  const key = await privateText(process.env.ORLE_DEPLOYER_KEY_FILE || "/etc/ostra/deployer.key", "the owner key");
   if (!/^0x[0-9a-fA-F]{64}$/.test(key)) throw new Error("the owner key file does not hold a 0x-prefixed private key");
   const owner: PrivateKeyAccount = privateKeyToAccount(key as Hex);
   const onChainOwner = getAddress((await tide("owner")) as Address);

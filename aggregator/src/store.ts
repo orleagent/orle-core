@@ -1,4 +1,4 @@
-// The aggregator state, one JSON file (state.json) in OSTRA_AGGREGATOR_DATA
+// The aggregator state, one JSON file (state.json) in ORLE_AGGREGATOR_DATA
 // (0700). No secrets, but it does hold which leaves belong to which deposit
 // until their batch is sealed; a sealed batch's deposits are deleted from it
 // at once (design v0.3: the aggregator forgets that mapping after the seal).

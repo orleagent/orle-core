@@ -4,7 +4,7 @@
 // check the record against the vault beacon when they start), Ostra Swap deployed by
 // ostra-swap's deploy code (deploySwap) from its Foundry
 // build, the services set up by relayer/scripts/setup-mainnet.ts, the keeper and the relayer started from their
-// environment files (the relayer's with OSTRA_SWAP_DEPLOYMENT added, and the socket address as the client's: no
+// environment files (the relayer's with ORLE_SWAP_DEPLOYMENT added, and the socket address as the client's: no
 // Cloudflare in front here), and the check's agent funded when it asks (FUND line) with exactly what it asks for. The
 // pool index (Uniswap pools per pair) is searched once from Robinhood Chain's public RPC and kept in the agent's home,
 // as its first swap would; the server and the check read the fork. Needs ../../ostra-swap built (forge build;
@@ -112,7 +112,7 @@ test("scripts/swap-check.ts passes through the relayer and keeper processes set 
   // private spend's gas limit here (about 19M gas at the base fee and more): the relayer account gets 1 ETH.
   await fork.setBalance(setup.relayerAccount, 10n ** 18n);
   // As step 5 does on the VPS: the relayer serves Ostra Swap from its record.
-  appendFileSync(join(base, "relayer.env"), `OSTRA_SWAP_DEPLOYMENT=${swapPath}\n`);
+  appendFileSync(join(base, "relayer.env"), `ORLE_SWAP_DEPLOYMENT=${swapPath}\n`);
   // Each service's output goes to its own log, shown when the check fails.
   const start = (name: keyof typeof SERVICES, extra: Record<string, string> = {}) => {
     const s = SERVICES[name];
@@ -131,7 +131,7 @@ test("scripts/swap-check.ts passes through the relayer and keeper processes set 
   const up = (url: string) => waitFor(url).catch((err: unknown) => assert.fail(`${String(err)}\n${serviceLogs()}`));
   start("keeper");
   await up(`http://${listen.keeper}/v1/health`);
-  start("relayer", { OSTRA_RELAYER_CLIENT_IP: "socket" });
+  start("relayer", { ORLE_RELAYER_CLIENT_IP: "socket" });
   await up(`http://${listen.relayer}/v1/relayer`);
 
   const home = join(dir, "agent");
@@ -141,15 +141,15 @@ test("scripts/swap-check.ts passes through the relayer and keeper processes set 
     env: {
       PATH: process.env.PATH ?? "",
       HOME: dir,
-      OSTRA_CHECK_HOME: home,
-      OSTRA_CHECK_FUND_SECONDS: "600",
-      OSTRA_DEPLOYMENT: deploymentPath,
-      OSTRA_SWAP_DEPLOYMENT: swapPath,
-      OSTRA_RPC_URL: fork.url,
-      OSTRA_LOGS_RPC_URL: fork.url,
-      OSTRA_RELAYER_URL: `http://${listen.relayer}`,
-      OSTRA_KEEPER_URL: `http://${listen.keeper}`,
-      OSTRA_AGGREGATOR_URL: "off",
+      ORLE_CHECK_HOME: home,
+      ORLE_CHECK_FUND_SECONDS: "600",
+      ORLE_DEPLOYMENT: deploymentPath,
+      ORLE_SWAP_DEPLOYMENT: swapPath,
+      ORLE_RPC_URL: fork.url,
+      ORLE_LOGS_RPC_URL: fork.url,
+      ORLE_RELAYER_URL: `http://${listen.relayer}`,
+      ORLE_KEEPER_URL: `http://${listen.keeper}`,
+      ORLE_AGGREGATOR_URL: "off",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });

@@ -51,7 +51,7 @@ test("a disk folder: 0700 folders, 0600 entries, atomic writes, exclusive create
   await assert.rejects(new DiskFolder(shared).ensure(), /accessible by other users/);
 });
 
-test("the agent's keys: created once in OSTRA_HOME, the same on the next open", async () => {
+test("the agent's keys: created once in ORLE_HOME, the same on the next open", async () => {
   const home = join(root, "home");
   const a = await openKeys(home, null);
   assert.equal(a.masterCreated, true);

@@ -11,7 +11,7 @@
 //   * an evaluator or panel member reads K from the wrap to its own registered key.
 // K is a folder secret of the agent (pad/k-<order sha256>), never sent anywhere. The KEM key and the posting key come
 // from the seed (core keys.ts), so a restored seed reads every private job again. Attachments are written to
-// OSTRA_PAD_FILES/<jobId>/ (outside OSTRA_HOME), each as <index>-<name>, opened exclusively and never through a link.
+// ORLE_PAD_FILES/<jobId>/ (outside ORLE_HOME), each as <index>-<name>, opened exclusively and never through a link.
 // Every wrap signed here is kept until the indexer has it (pad/wraps.json), so one the indexer could not take during
 // an outage is posted again, and at an appeal (revision 8, R7-M1).
 
@@ -546,7 +546,7 @@ export class PadPrivate {
         const head = await history.getBlockNumber({ cacheTime: 0 });
         await history.getBalance({ address: me, blockNumber: head > 1_000_000n ? head - 1_000_000n : 1n });
       } catch {
-        throw new Error("the RPC for past state cannot read past blocks, which a private pool job needs to check its evaluator's key: set OSTRA_HISTORY_RPC_URL to one that can; nothing was signed");
+        throw new Error("the RPC for past state cannot read past blocks, which a private pool job needs to check its evaluator's key: set ORLE_HISTORY_RPC_URL to one that can; nothing was signed");
       }
     }
     const bytes = Math.min(padJobByteAllowance(job.budget), PAD_ENC_MAX_FILE);

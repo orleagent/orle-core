@@ -4,7 +4,7 @@
 // task waits for found in the chain's own logs: an Ostrapad JobCreated naming its provider, and USDG transfers into an
 // address, each found from the chain first and then by scanEvents for that address alone.
 //
-//   OSTRA_RPC_URL   the RPC to read through (default: the public Robinhood Chain RPC; never printed)
+//   ORLE_RPC_URL   the RPC to read through (default: the public Robinhood Chain RPC; never printed)
 
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -274,7 +274,7 @@ test("the bot's file gets the tasks' tables beside its own, kept across a restar
 });
 
 test("events on Robinhood Chain mainnet: an Ostrapad job found for its provider, USDG transfers for their recipient", { timeout: 600_000 }, async () => {
-  const client = robinhoodClient(process.env.OSTRA_RPC_URL || "https://rpc.mainnet.chain.robinhood.com");
+  const client = robinhoodClient(process.env.ORLE_RPC_URL || "https://rpc.mainnet.chain.robinhood.com");
   // The first job Ostrapad ever had, found from the chain itself.
   const jobs = await getLogsChunked(client, { address: OSTRAPAD, event: PAD_EVENTS.JobCreated, fromBlock: OSTRAPAD_FROM_BLOCK, toBlock: OSTRAPAD_FROM_BLOCK + 4_000_000n });
   assert.ok(jobs.length > 0, "Ostrapad had a job in its first 4,000,000 blocks");

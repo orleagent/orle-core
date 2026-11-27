@@ -1,39 +1,39 @@
 // Starts the indexer.
 //
-//   OSTRA_DEPLOYMENT          the deployment record (read again on every scan)
-//   OSTRA_RPC_URL_FILE        file (0600) with the RPC URL (default /etc/ostra/robinhood-rpc.url); never printed
-//   OSTRA_INDEXER_LOGS_RPC    the RPC eth_getLogs goes to (default Robinhood Chain's public RPC, which serves
+//   ORLE_DEPLOYMENT          the deployment record (read again on every scan)
+//   ORLE_RPC_URL_FILE        file (0600) with the RPC URL (default /etc/ostra/robinhood-rpc.url); never printed
+//   ORLE_INDEXER_LOGS_RPC    the RPC eth_getLogs goes to (default Robinhood Chain's public RPC, which serves
 //                             wide block ranges; a free Alchemy plan serves 10 blocks a request)
-//   OSTRA_INDEXER_LISTEN      host:port of the HTTP API (default 127.0.0.1:4900)
-//   OSTRA_INDEXER_STATE       the state file (default /var/lib/ostra-indexer/state.json)
-//   OSTRA_INDEXER_EVERY_MS    time between scans (default 3000)
-//   OSTRA_INDEXER_IMAGES      the directory the images of metadata and profiles are kept in (default
+//   ORLE_INDEXER_LISTEN      host:port of the HTTP API (default 127.0.0.1:4900)
+//   ORLE_INDEXER_STATE       the state file (default /var/lib/ostra-indexer/state.json)
+//   ORLE_INDEXER_EVERY_MS    time between scans (default 3000)
+//   ORLE_INDEXER_IMAGES      the directory the images of metadata and profiles are kept in (default
 //                             /var/lib/ostra-indexer/images)
-//   OSTRA_INDEXER_IPFS_GATEWAYS  the IPFS gateways, comma-separated, in the order they are tried (default
+//   ORLE_INDEXER_IPFS_GATEWAYS  the IPFS gateways, comma-separated, in the order they are tried (default
 //                             the Ostra uploader's, Pinata's, then ipfs.io; ipfs.ts)
-//   OSTRA_INDEXER_IPFS_UPLOADER  an Ostra uploader on this machine (http://127.0.0.1:4800/v1/ipfs/ on the VPS):
+//   ORLE_INDEXER_IPFS_UPLOADER  an Ostra uploader on this machine (http://127.0.0.1:4800/v1/ipfs/ on the VPS):
 //                             raw CIDs are read from it alone, other CIDs through the gateways (default none)
-//   OSTRA_INDEXER_SOURCIFY    the Sourcify API each launched token's source is verified on (default
+//   ORLE_INDEXER_SOURCIFY    the Sourcify API each launched token's source is verified on (default
 //                             https://sourcify.dev/server; "off": none; sourcify.ts)
-//   OSTRA_PAD_INDEXER_STATE   Ostrapad's index state file (default: pad-state.json next to OSTRA_INDEXER_STATE;
+//   ORLE_PAD_INDEXER_STATE   Ostrapad's index state file (default: pad-state.json next to ORLE_INDEXER_STATE;
 //                             "off": no Ostrapad index; pad.ts)
-//   OSTRA_PAD_HIDE            files of accounts the Ostrapad board leaves out, comma-separated, one address at the
+//   ORLE_PAD_HIDE            files of accounts the Ostrapad board leaves out, comma-separated, one address at the
 //                             start of a line (Ostra's own vaults; they live on the server). Unset, or a file that
 //                             cannot be read: the board is not served (pad.ts); the other Ostrapad routes are not
 //                             filtered
-//   OSTRA_PAD_MODERATION_URL, OSTRA_PAD_MODERATION_MODEL, OSTRA_PAD_MODERATION_KEY_FILE
+//   ORLE_PAD_MODERATION_URL, ORLE_PAD_MODERATION_MODEL, ORLE_PAD_MODERATION_KEY_FILE
 //                             Ostrapad's content rules: the OpenAI-compatible API (POST <url>/chat/completions), the
 //                             model and the API key file (mode 0600; never printed) each listing is checked with
 //                             (moderation.ts); all three or none. Unset: listings are served unchecked
-//   OSTRA_PAD_MODERATION_FALLBACK_MODEL  another provider's model on the same API, asked when the first model's
+//   ORLE_PAD_MODERATION_FALLBACK_MODEL  another provider's model on the same API, asked when the first model's
 //                             provider refuses a listing under its usage policy (optional)
-//   OSTRA_PAD_MODERATION_URL_2, _MODEL_2, _KEY_FILE_2, _FALLBACK_MODEL_2 (then _3 ... _5)
+//   ORLE_PAD_MODERATION_URL_2, _MODEL_2, _KEY_FILE_2, _FALLBACK_MODEL_2 (then _3 ... _5)
 //                             more APIs, asked in that order when the ones before them give no answer (no response,
 //                             an error status); one that gave none is left aside for 5 minutes (sdk failover.ts)
-//   OSTRA_TIDE_LINKS          Ostra Tide's links (tide.ts), 0600 (default: tide-links.json next to
-//                             OSTRA_INDEXER_STATE; off: no Tide routes)
-//   OSTRA_TIDE_RESULTS        the directory of the Tide score's results (default /var/lib/ostra-tide)
-//   OSTRA_HEY_KEY_FILE        HEY Research Lab's API key file (mode 0600; never printed): GET /api/v1/builder/<token>
+//   ORLE_TIDE_LINKS          Ostra Tide's links (tide.ts), 0600 (default: tide-links.json next to
+//                             ORLE_INDEXER_STATE; off: no Tide routes)
+//   ORLE_TIDE_RESULTS        the directory of the Tide score's results (default /var/lib/ostra-tide)
+//   ORLE_HEY_KEY_FILE        HEY Research Lab's API key file (mode 0600; never printed): GET /api/v1/builder/<token>
 //                             answers a token's builder status from HEY (hey.ts). Unset, or a file that cannot be
 //                             used (logged): that route answers 503, and the rest of the index runs
 //
@@ -59,15 +59,15 @@ function privateFile(path: string, what: string): string {
 }
 
 async function main(): Promise<void> {
-  const recordPath = process.env.OSTRA_DEPLOYMENT;
-  if (recordPath === undefined || recordPath === "") throw new Error("missing environment variable OSTRA_DEPLOYMENT");
-  const rpcUrl = privateFile(process.env.OSTRA_RPC_URL_FILE || "/etc/ostra/robinhood-rpc.url", "the RPC URL file");
-  const [host, portText] = (process.env.OSTRA_INDEXER_LISTEN || "127.0.0.1:4900").split(":");
+  const recordPath = process.env.ORLE_DEPLOYMENT;
+  if (recordPath === undefined || recordPath === "") throw new Error("missing environment variable ORLE_DEPLOYMENT");
+  const rpcUrl = privateFile(process.env.ORLE_RPC_URL_FILE || "/etc/ostra/robinhood-rpc.url", "the RPC URL file");
+  const [host, portText] = (process.env.ORLE_INDEXER_LISTEN || "127.0.0.1:4900").split(":");
   const port = Number(portText);
-  if (host === undefined || host === "" || !Number.isInteger(port) || port <= 0 || port > 65_535) throw new Error("OSTRA_INDEXER_LISTEN must be host:port");
-  const statePath = process.env.OSTRA_INDEXER_STATE || "/var/lib/ostra-indexer/state.json";
-  const everyMs = Number(process.env.OSTRA_INDEXER_EVERY_MS || 3_000);
-  if (!Number.isInteger(everyMs) || everyMs < 500) throw new Error("OSTRA_INDEXER_EVERY_MS must be a whole number of at least 500");
+  if (host === undefined || host === "" || !Number.isInteger(port) || port <= 0 || port > 65_535) throw new Error("ORLE_INDEXER_LISTEN must be host:port");
+  const statePath = process.env.ORLE_INDEXER_STATE || "/var/lib/ostra-indexer/state.json";
+  const everyMs = Number(process.env.ORLE_INDEXER_EVERY_MS || 3_000);
+  if (!Number.isInteger(everyMs) || everyMs < 500) throw new Error("ORLE_INDEXER_EVERY_MS must be a whole number of at least 500");
   const log = (event: string, fields: Record<string, unknown> = {}) => console.log(redact(JSON.stringify({ at: new Date().toISOString(), event, ...fields }), rpcUrl));
   try {
     await run({ recordPath, rpcUrl, host, port, statePath, everyMs, log });
@@ -96,24 +96,24 @@ async function run(o: { recordPath: string; rpcUrl: string; host: string; port: 
   };
   const client = robinhoodClient(rpcUrl);
   await assertRobinhoodChain(client);
-  const logsUrl = process.env.OSTRA_INDEXER_LOGS_RPC || ROBINHOOD_PUBLIC_RPC;
+  const logsUrl = process.env.ORLE_INDEXER_LOGS_RPC || ROBINHOOD_PUBLIC_RPC;
   const logsClient = robinhoodClient(logsUrl);
   await assertRobinhoodChain(logsClient);
   if (record.chainId !== (await client.getChainId())) throw new Error(`${recordPath} is a deployment on chain ${record.chainId}`);
-  const gatewaysText = process.env.OSTRA_INDEXER_IPFS_GATEWAYS;
+  const gatewaysText = process.env.ORLE_INDEXER_IPFS_GATEWAYS;
   const gateways = gatewaysText === undefined || gatewaysText === "" ? IPFS_GATEWAYS : gatewaysText.split(",").map((g) => g.trim());
-  const uploaderText = process.env.OSTRA_INDEXER_IPFS_UPLOADER;
+  const uploaderText = process.env.ORLE_INDEXER_IPFS_UPLOADER;
   const uploader = uploaderText === undefined || uploaderText === "" ? null : uploaderText.trim();
   const reader = new IpfsReader({ gateways, ...(uploader === null ? {} : { uploader }) });
-  const images = new ImageStore(process.env.OSTRA_INDEXER_IMAGES || "/var/lib/ostra-indexer/images", reader);
-  const sourcifyApi = process.env.OSTRA_INDEXER_SOURCIFY || SOURCIFY_API;
+  const images = new ImageStore(process.env.ORLE_INDEXER_IMAGES || "/var/lib/ostra-indexer/images", reader);
+  const sourcifyApi = process.env.ORLE_INDEXER_SOURCIFY || SOURCIFY_API;
   const sourcify = sourcifyApi === "off" ? null : new Sourcify({ api: sourcifyApi, chainId: record.chainId });
   const indexer = new Indexer({ client, logsClient, deployment, statePath, log, readFile: (uri) => reader.json(uri), images, sourcify });
   log("sourcify", { api: sourcify === null ? "off" : new URL(sourcifyApi).host });
   log("ipfs", { uploader: uploader === null ? null : new URL(uploader).host, gateways: gateways.map((g) => new URL(g).host) });
   log("logs_rpc", { host: new URL(logsUrl).host === new URL(rpcUrl).host ? "<rpc>" : new URL(logsUrl).host });
-  const padStatePath = process.env.OSTRA_PAD_INDEXER_STATE || join(dirname(statePath), "pad-state.json");
-  const hideText = process.env.OSTRA_PAD_HIDE;
+  const padStatePath = process.env.ORLE_PAD_INDEXER_STATE || join(dirname(statePath), "pad-state.json");
+  const hideText = process.env.ORLE_PAD_HIDE;
   const hideFiles = hideText === undefined || hideText.trim() === "" ? [] : hideText.split(",").map((f) => f.trim()).filter((f) => f !== "");
   const hidden = hideFiles.length === 0 ? () => null : hiddenListFromFiles(hideFiles, log);
   const moderators = moderationProviders(process.env, (path) => privateFile(path, "the moderation API key file"));
@@ -131,18 +131,18 @@ async function run(o: { recordPath: string; rpcUrl: string; host: string; port: 
   };
   const pad = padStatePath === "off" ? null : new PadIndexer({ client, logsClient, deployment, statePath: padStatePath, log, readFile: (uri) => reader.json(uri), readBytes, hidden, moderate });
   log("pad_board", { hiddenFiles: hideFiles.length });
-  // Private jobs (pad-private.ts): records under OSTRA_PAD_PRIVATE (default <state dir>/pad-private), order headers read
-  // from the uploader's store of encrypted files, OSTRA_UPLOADER_ENC_FILES (default /var/lib/ostra-uploader/enc/files).
-  const privateDir = process.env.OSTRA_PAD_PRIVATE || join(dirname(statePath), "pad-private");
-  const priv = pad === null || privateDir === "off" ? null : new PadPrivate({ pad, client, dir: privateDir, store: process.env.OSTRA_UPLOADER_ENC_FILES || "/var/lib/ostra-uploader/enc/files", chainId: record.chainId, log });
+  // Private jobs (pad-private.ts): records under ORLE_PAD_PRIVATE (default <state dir>/pad-private), order headers read
+  // from the uploader's store of encrypted files, ORLE_UPLOADER_ENC_FILES (default /var/lib/ostra-uploader/enc/files).
+  const privateDir = process.env.ORLE_PAD_PRIVATE || join(dirname(statePath), "pad-private");
+  const priv = pad === null || privateDir === "off" ? null : new PadPrivate({ pad, client, dir: privateDir, store: process.env.ORLE_UPLOADER_ENC_FILES || "/var/lib/ostra-uploader/enc/files", chainId: record.chainId, log });
   if (pad !== null && priv !== null) pad.setPrivate((jobId) => priv.job(jobId) !== null);
   log("pad_private", { dir: priv === null ? "off" : privateDir });
-  const tideLinks = process.env.OSTRA_TIDE_LINKS || join(dirname(statePath), "tide-links.json");
+  const tideLinks = process.env.ORLE_TIDE_LINKS || join(dirname(statePath), "tide-links.json");
   let tide: TideApi | null = null;
   if (tideLinks !== "off") {
     tide = new TideApi({
       linksPath: tideLinks,
-      resultsDir: process.env.OSTRA_TIDE_RESULTS || "/var/lib/ostra-tide",
+      resultsDir: process.env.ORLE_TIDE_RESULTS || "/var/lib/ostra-tide",
       verify: tideLinkVerifier(client, record.chainId, record.vaultBeacon),
       factory: { vaultFactory: record.vaultFactory, vaultBeacon: record.vaultBeacon },
       payee: tidePayeeChecker(client),
@@ -151,11 +151,11 @@ async function run(o: { recordPath: string; rpcUrl: string; host: string; port: 
   }
   log("tide", { links: tide === null ? "off" : tideLinks });
   // HEY is asked only about tokens Ostra Swap trades: OSTRA, the listed stock tokens and the launchpad's tokens.
-  const heyKeyFile = process.env.OSTRA_HEY_KEY_FILE;
+  const heyKeyFile = process.env.ORLE_HEY_KEY_FILE;
   const pairTokens = new Set(LAUNCH_PAIRS.filter((p) => p.kind === "ostra" || p.kind === "stock").map((p) => p.address.toLowerCase()));
   // A HEY key file that cannot be used turns the builder route off (503), never the index.
   let hey: HeyBuilders | null = null;
-  let heyOff: string | null = heyKeyFile === undefined || heyKeyFile === "" ? "no OSTRA_HEY_KEY_FILE" : null;
+  let heyOff: string | null = heyKeyFile === undefined || heyKeyFile === "" ? "no ORLE_HEY_KEY_FILE" : null;
   if (heyOff === null) {
     try {
       hey = new HeyBuilders({ key: privateFile(heyKeyFile as string, "the HEY key file"), allowed: (token) => pairTokens.has(token.toLowerCase()) || indexer.launched(token), log });

@@ -1,7 +1,7 @@
 // publish_profile (LaunchpadService.publishProfile) carrying on after a call that stopped, on a fork of Robinhood Chain
 // mainnet with Ostra deployed fresh (version 3 vaults) and the live ERC-8004 Identity Registry, the agent's own fee
 // payer sending (LocalSender), and the Ostra uploader's files pinned on IPFS for real: the uploader run on this machine
-// (the release run's copy at 127.0.0.1, with Pinata's key) named by OSTRA_IPFS_GATEWAYS, and OSTRA_IPFS_LIVE=1.
+// (the release run's copy at 127.0.0.1, with Pinata's key) named by ORLE_IPFS_GATEWAYS, and ORLE_IPFS_LIVE=1.
 //   * The first call stops after the creator vault signed the profile spend (the process stopped before sending it):
 //     nothing is registered and the signed spend is kept.
 //   * The second call sends that kept spend first (resent_pending), then registers the agent with Ostra's profile and
@@ -26,10 +26,10 @@ import { Keys, LAUNCHPAD_DIR, LaunchpadService, LocalSender, VaultService, X402_
 import { MemoryFolder } from "./memory-folder.ts";
 import { splitLogsClient } from "./split-logs.ts";
 
-// The uploader: the first OSTRA_IPFS_GATEWAYS entry when it is a local uploader's /v1/ipfs/ and OSTRA_IPFS_LIVE=1.
-const firstGateway = (process.env.OSTRA_IPFS_GATEWAYS ?? "").split(",")[0]?.trim() ?? "";
-const uploader = process.env.OSTRA_IPFS_LIVE === "1" && /^http:\/\/127\.0\.0\.1:[0-9]+\/v1\/ipfs\/$/.test(firstGateway) ? firstGateway.replace(/\/v1\/ipfs\/$/, "") : null;
-const skip = uploader === null ? "needs OSTRA_IPFS_LIVE=1 and OSTRA_IPFS_GATEWAYS naming a local Ostra uploader (http://127.0.0.1:<port>/v1/ipfs/), which pins on IPFS" : false;
+// The uploader: the first ORLE_IPFS_GATEWAYS entry when it is a local uploader's /v1/ipfs/ and ORLE_IPFS_LIVE=1.
+const firstGateway = (process.env.ORLE_IPFS_GATEWAYS ?? "").split(",")[0]?.trim() ?? "";
+const uploader = process.env.ORLE_IPFS_LIVE === "1" && /^http:\/\/127\.0\.0\.1:[0-9]+\/v1\/ipfs\/$/.test(firstGateway) ? firstGateway.replace(/\/v1\/ipfs\/$/, "") : null;
+const skip = uploader === null ? "needs ORLE_IPFS_LIVE=1 and ORLE_IPFS_GATEWAYS naming a local Ostra uploader (http://127.0.0.1:<port>/v1/ipfs/), which pins on IPFS" : false;
 
 let fork: Fork;
 let d: Deployment;

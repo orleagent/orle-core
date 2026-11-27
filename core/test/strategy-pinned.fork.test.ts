@@ -2,9 +2,9 @@
 // 2026 15:50:00 UTC: the NYSE open, so a carry may open; the SPY oracle's feeds answered at 07:10:53 (RHSPY / USD) and
 // 15:45:23 (USDG / USD, once a day), so they stay fresh through the test's delays; and before Steakhouse USDG's curator
 // submitted, on 23 Oct 08:20:55 UTC, the caps of a new mGLO market whose oracle is not accepted). A fork of an older block needs an archive
-// RPC as OSTRA_FORK_RPC. Ostra and its launchpad are deployed fresh; Borro's live SPY market, Steakhouse USDG, Morpho
+// RPC as ORLE_FORK_RPC. Ostra and its launchpad are deployed fresh; Borro's live SPY market, Steakhouse USDG, Morpho
 // Blue and the ERC-8004 Identity Registry are the deployed ones; USDe's price is Chainlink's on Ethereum as it was at the
-// fork block's time (OSTRA_ETH_RPC, which must serve Ethereum's old state: eth-at.ts):
+// fork block's time (ORLE_ETH_RPC, which must serve Ethereum's old state: eth-at.ts):
 //   * a SPY carry: a registered agent holding SPY gets a balanced plan (lend the SPY, post the shares, link the SPY
 //     vault, borrow the target: 50% of the LLTV, within the vault's half-LLTV cap and the market's room under 90% use,
 //     each read here independently; then lend to Steakhouse what is over the buffer and the 70% step's idle reserve),
@@ -63,13 +63,13 @@ import { ethClientAt } from "./eth-at.ts";
 import { splitLogsClient } from "./split-logs.ts";
 
 const PINNED_BLOCK = 95_228_009n;
-const forkRpc = process.env.OSTRA_FORK_RPC;
-const ethRpc = process.env.OSTRA_ETH_RPC;
+const forkRpc = process.env.ORLE_FORK_RPC;
+const ethRpc = process.env.ORLE_ETH_RPC;
 const skip =
   forkRpc === undefined || forkRpc === ""
-    ? "needs an archive RPC as OSTRA_FORK_RPC (the fork is at block 95,228,009)"
+    ? "needs an archive RPC as ORLE_FORK_RPC (the fork is at block 95,228,009)"
     : ethRpc === undefined || ethRpc === ""
-      ? "needs OSTRA_ETH_RPC (Chainlink USDe / USD on Ethereum, with its old state)"
+      ? "needs ORLE_ETH_RPC (Chainlink USDe / USD on Ethereum, with its old state)"
       : false;
 
 let fork: Fork;

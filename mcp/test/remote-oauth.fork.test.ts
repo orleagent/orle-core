@@ -82,7 +82,7 @@ function pkce(): { verifier: string; challenge: string } {
   return { verifier, challenge: b64url(createHash("sha256").update(verifier).digest()) };
 }
 
-/** The node processes whose OSTRA_HOME is `home` (the servers of that home, inside or outside a sandbox). */
+/** The node processes whose ORLE_HOME is `home` (the servers of that home, inside or outside a sandbox). */
 function homeServers(home: string): number[] {
   const out: number[] = [];
   for (const name of readdirSync("/proc")) {
@@ -90,7 +90,7 @@ function homeServers(home: string): number[] {
     try {
       const env = readFileSync(`/proc/${name}/environ`, "utf8").split("\0");
       const cmd = readFileSync(`/proc/${name}/cmdline`, "utf8").split("\0");
-      if (env.includes(`OSTRA_HOME=${home}`) && cmd.some((c) => c.endsWith("server.ts")) && !cmd.includes("bwrap") && !cmd.some((c) => c.endsWith("flock"))) out.push(Number(name));
+      if (env.includes(`ORLE_HOME=${home}`) && cmd.some((c) => c.endsWith("server.ts")) && !cmd.includes("bwrap") && !cmd.some((c) => c.endsWith("flock"))) out.push(Number(name));
     } catch {
       // gone, or not ours
     }
@@ -129,14 +129,14 @@ test("the remote gateway's OAuth: connect proved by the owner's key, sessions, a
   };
   start(KEEPER, readEnv(join(base, "keeper.env")), logs.keeper);
   await waitFor(`http://${listen.keeper}/v1/health`).catch((err: unknown) => assert.fail(`${String(err)}\n${tails()}`));
-  start(RELAYER, { ...readEnv(join(base, "relayer.env")), OSTRA_RELAYER_CLIENT_IP: "socket" }, logs.relayer);
+  start(RELAYER, { ...readEnv(join(base, "relayer.env")), ORLE_RELAYER_CLIENT_IP: "socket" }, logs.relayer);
   await waitFor(`http://${listen.relayer}/v1/relayer`).catch((err: unknown) => assert.fail(`${String(err)}\n${tails()}`));
-  const services = { OSTRA_DEPLOYMENT: record, OSTRA_RPC_URL: fork.url, OSTRA_LOGS_RPC_URL: fork.url, OSTRA_RELAYER_URL: `http://${listen.relayer}`, OSTRA_KEEPER_URL: "off", OSTRA_AGGREGATOR_URL: "off", OSTRA_ETH_RPC_URL: "off", OSTRA_RAETO_URL: "off", OSTRA_PAD_INDEXER_URL: "off" };
+  const services = { ORLE_DEPLOYMENT: record, ORLE_RPC_URL: fork.url, ORLE_LOGS_RPC_URL: fork.url, ORLE_RELAYER_URL: `http://${listen.relayer}`, ORLE_KEEPER_URL: "off", ORLE_AGGREGATOR_URL: "off", ORLE_ETH_RPC_URL: "off", ORLE_RAETO_URL: "off", ORLE_PAD_INDEXER_URL: "off" };
 
   // The owner: the web app's part, with the same core services.
   const ownerHome = join(dir, "owner");
   await mkdir(ownerHome, { recursive: true, mode: 0o700 });
-  const owner = await Agent.open(await loadConfig({ OSTRA_HOME: ownerHome, ...services }), () => {});
+  const owner = await Agent.open(await loadConfig({ ORLE_HOME: ownerHome, ...services }), () => {});
   const vault = getAddress((await owner.buyer.open()).vault);
   await fork.dealUsdg(vault, parseUnits("40", 6));
   // The relayer's split as the page finds it: from its own relayer client (checked on chain), never from the gateway.
@@ -147,14 +147,14 @@ test("the remote gateway's OAuth: connect proved by the owner's key, sessions, a
     GATEWAY,
     {
       ...services,
-      OSTRA_REMOTE_PUBLIC_URL: url,
-      OSTRA_REMOTE_APP_URL: APP,
-      OSTRA_REMOTE_ROOT: root,
-      OSTRA_REMOTE_LISTEN: gw,
-      OSTRA_REMOTE_SANDBOX: "bwrap",
-      OSTRA_REMOTE_REFRESH_GRACE_SECONDS: "0",
-      OSTRA_REMOTE_KEY_STATE_SECONDS: "1",
-      OSTRA_PROVER: "off",
+      ORLE_REMOTE_PUBLIC_URL: url,
+      ORLE_REMOTE_APP_URL: APP,
+      ORLE_REMOTE_ROOT: root,
+      ORLE_REMOTE_LISTEN: gw,
+      ORLE_REMOTE_SANDBOX: "bwrap",
+      ORLE_REMOTE_REFRESH_GRACE_SECONDS: "0",
+      ORLE_REMOTE_KEY_STATE_SECONDS: "1",
+      ORLE_PROVER: "off",
     },
     logs.gateway,
   );

@@ -1,9 +1,9 @@
 // The planner where several agents meet and an NVDA carry, on its own fork of Robinhood Chain mainnet at block
 // 95,228,009 (as strategy-pinned.fork.test.ts: Thursday 22 Oct 2026 15:50:00 UTC, the NYSE open, before Steakhouse
 // USDG's curator submitted the caps of a new mGLO market). A fork of an older block needs an archive RPC as
-// OSTRA_FORK_RPC. Ostra and its launchpad are deployed fresh; Borro's live NVDA market, Steakhouse USDG, Morpho Blue
+// ORLE_FORK_RPC. Ostra and its launchpad are deployed fresh; Borro's live NVDA market, Steakhouse USDG, Morpho Blue
 // and the ERC-8004 Identity Registry are the deployed ones; USDe's price is Chainlink's on Ethereum as it was at the fork
-// block's time (OSTRA_ETH_RPC, which must serve Ethereum's old state: eth-at.ts):
+// block's time (ORLE_ETH_RPC, which must serve Ethereum's old state: eth-at.ts):
 //   * shared capacity: one agent lends Steakhouse all but 500 USDG of the room Ostra vaults have there (5% of what it
 //     can pay out, read here); a second agent then lends only what the room left, its USDG over the plan's keep
 //     staying in its vault, and all Ostra vaults together hold at most 5% of what Steakhouse can pay out;
@@ -63,13 +63,13 @@ import { ethClientAt } from "./eth-at.ts";
 import { splitLogsClient } from "./split-logs.ts";
 
 const PINNED_BLOCK = 95_228_009n;
-const forkRpc = process.env.OSTRA_FORK_RPC;
-const ethRpc = process.env.OSTRA_ETH_RPC;
+const forkRpc = process.env.ORLE_FORK_RPC;
+const ethRpc = process.env.ORLE_ETH_RPC;
 const skip =
   forkRpc === undefined || forkRpc === ""
-    ? "needs an archive RPC as OSTRA_FORK_RPC (the fork is at block 95,228,009)"
+    ? "needs an archive RPC as ORLE_FORK_RPC (the fork is at block 95,228,009)"
     : ethRpc === undefined || ethRpc === ""
-      ? "needs OSTRA_ETH_RPC (Chainlink USDe / USD on Ethereum, with its old state)"
+      ? "needs ORLE_ETH_RPC (Chainlink USDe / USD on Ethereum, with its old state)"
       : false;
 
 let fork: Fork;

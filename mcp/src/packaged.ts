@@ -9,6 +9,6 @@ export type Packaged = {
   prover: ProverHashes;
 };
 
-declare const OSTRA_PACKAGED: Packaged | undefined;
+declare const ORLE_PACKAGED: Packaged | undefined;
 
-export const packaged: Packaged | null = typeof OSTRA_PACKAGED === "undefined" ? null : OSTRA_PACKAGED;
+export const packaged: Packaged | null = typeof ORLE_PACKAGED === "undefined" ? null : ORLE_PACKAGED;

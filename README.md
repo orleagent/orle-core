@@ -25,7 +25,7 @@ npm --prefix mcp run typecheck
 
 ## Configure an installation
 
-The MCP server requires an operator's deployment record in `OSTRA_DEPLOYMENT` and RPC access in `OSTRA_RPC_URL` or `OSTRA_RPC_URL_FILE`. Set `OSTRA_SWAP_DEPLOYMENT` to enable Swap. Set the relayer, keeper, aggregator, AI and Pad index URLs for the services you operate. The package build carries only version and prover metadata. `OSTRA_*` configuration keys and signed message domains keep their protocol-compatible spelling.
+The MCP server reads your deployment record from `ORLE_DEPLOYMENT` and connects using `ORLE_RPC_URL` or `ORLE_RPC_URL_FILE`. Set `ORLE_SWAP_DEPLOYMENT` to enable Swap. See the [MCP setup guide](mcp/README.md) for the service URLs.
 
 The source is being prepared for an independent Orle deployment. The remaining chain-specific settings include the settlement token, registries, Pad and Tide addresses, and routing dependencies. Deployment files and secrets belong in operator-local configuration.
 

@@ -13,11 +13,11 @@
 // that one download never holds the others up. A tunnel idle for IDLE_MS is closed; a client gone before its tunnel is
 // up frees its place at once. Logs are counts, never a host or an address: what an agent reaches is its own.
 //
-//   OSTRA_EGRESS_LISTEN              host:port (default 0.0.0.0:3128)
-//   OSTRA_EGRESS_MAX_TUNNELS         default 1024
-//   OSTRA_EGRESS_TUNNELS_PER_MINUTE  default 6000
-//   OSTRA_EGRESS_BYTES_PER_MINUTE    default 1073741824 (1 GiB)
-//   OSTRA_EGRESS_TUNNEL_BYTES_PER_MINUTE  default 67108864 (64 MiB)
+//   ORLE_EGRESS_LISTEN              host:port (default 0.0.0.0:3128)
+//   ORLE_EGRESS_MAX_TUNNELS         default 1024
+//   ORLE_EGRESS_TUNNELS_PER_MINUTE  default 6000
+//   ORLE_EGRESS_BYTES_PER_MINUTE    default 1073741824 (1 GiB)
+//   ORLE_EGRESS_TUNNEL_BYTES_PER_MINUTE  default 67108864 (64 MiB)
 
 import { ADDRCONFIG } from "node:dns";
 import { lookup } from "node:dns/promises";
@@ -288,19 +288,19 @@ function whole(name: string, fallback: number, max: number): number {
 }
 
 async function main(): Promise<void> {
-  const listen = process.env.OSTRA_EGRESS_LISTEN ?? "0.0.0.0:3128";
+  const listen = process.env.ORLE_EGRESS_LISTEN ?? "0.0.0.0:3128";
   const at = listen.lastIndexOf(":");
   const host = listen.slice(0, at);
   const port = Number(listen.slice(at + 1));
-  if (at < 1 || !Number.isInteger(port) || port < 1 || port > 65_535) throw new Error("OSTRA_EGRESS_LISTEN is host:port");
+  if (at < 1 || !Number.isInteger(port) || port < 1 || port > 65_535) throw new Error("ORLE_EGRESS_LISTEN is host:port");
   const log = (event: string, fields: Record<string, unknown> = {}) => process.stderr.write(`${JSON.stringify({ t: new Date().toISOString(), event, ...fields })}\n`);
   const server = await startEgress({
     host,
     port,
-    maxTunnels: whole("OSTRA_EGRESS_MAX_TUNNELS", 1024, 65_536),
-    tunnelsPerMinute: whole("OSTRA_EGRESS_TUNNELS_PER_MINUTE", 6000, 1_000_000),
-    bytesPerMinute: whole("OSTRA_EGRESS_BYTES_PER_MINUTE", 1 << 30, 2 ** 40),
-    tunnelBytesPerMinute: whole("OSTRA_EGRESS_TUNNEL_BYTES_PER_MINUTE", 1 << 26, 2 ** 40),
+    maxTunnels: whole("ORLE_EGRESS_MAX_TUNNELS", 1024, 65_536),
+    tunnelsPerMinute: whole("ORLE_EGRESS_TUNNELS_PER_MINUTE", 6000, 1_000_000),
+    bytesPerMinute: whole("ORLE_EGRESS_BYTES_PER_MINUTE", 1 << 30, 2 ** 40),
+    tunnelBytesPerMinute: whole("ORLE_EGRESS_TUNNEL_BYTES_PER_MINUTE", 1 << 26, 2 ** 40),
     // Refusals and tunnels are counted per minute in one line, never one line per request.
     log: (() => {
       const counts: Record<string, number> = {};

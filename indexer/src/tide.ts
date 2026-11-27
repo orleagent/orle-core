@@ -8,7 +8,7 @@
 //                             vault not created yet, which Ostra creates at payout), the address those params create
 //                             with the deployment's factory and beacon, in OSTRA; if that address has code already, it
 //                             must answer token() OSTRA. The params are kept with the link. The secret is
-//                             what makes the link private: it is written only to OSTRA_TIDE_LINKS (0600) and never
+//                             what makes the link private: it is written only to ORLE_TIDE_LINKS (0600) and never
 //                             answered back. Anyone may post a link for any agent id, so a link is only kept, never
 //                             trusted: it counts once the agent's identity vault approved its set digest on chain,
 //                             which needs that vault's own key. A link whose set digest the agent's identity vault
@@ -25,7 +25,7 @@
 //                             of theirs.
 //   GET  /api/v1/tide/summary the latest week: its span, pot, how many agents have points, its root once posted.
 //
-// The results are the score's files (OSTRA_TIDE_RESULTS/week-<n>.json, and week-<n>.paid.json once paid), read
+// The results are the score's files (ORLE_TIDE_RESULTS/week-<n>.json, and week-<n>.paid.json once paid), read
 // again when they change. Bodies are at most 8 KiB. Links are changed one at a time (each write is the whole file,
 // 0600, renamed into place).
 

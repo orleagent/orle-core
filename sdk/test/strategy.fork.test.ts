@@ -7,7 +7,7 @@
 //   * pending changes count only when they would fail the check once executed (real ones and ones built from its caps);
 //   * mGLO's limits (its share under the caps now and once the submitted increases are executed, its NAV's age) hold
 //     new deposits at their bounds, and are never a problem;
-//   * USDe's price from Chainlink's USDe / USD feed on Ethereum mainnet (OSTRA_ETH_RPC), found by its ENS name;
+//   * USDe's price from Chainlink's USDe / USD feed on Ethereum mainnet (ORLE_ETH_RPC), found by its ENS name;
 //   * ERC-8004: an id nobody holds reads as none, and an owner that registered nothing has no agent ids;
 //   * readBorroPosition reads a market accrued to its block: equal to what Morpho.accrueInterest stores at that time;
 //   * retryingHttp asks an idempotent read answered -32602 again (four times, after 1, 2, 4 and 8 s), and never a
@@ -63,7 +63,7 @@ let forkBlock: bigint;
 before(async () => {
   fork = await startFork();
   client = fork.client as PublicClient;
-  logs = robinhoodClient(process.env.OSTRA_LOGS_RPC ?? ROBINHOOD_PUBLIC_RPC);
+  logs = robinhoodClient(process.env.ORLE_LOGS_RPC ?? ROBINHOOD_PUBLIC_RPC);
   forkBlock = await client.getBlockNumber();
 });
 after(async () => {
@@ -171,9 +171,9 @@ test("pending changes count only when they would fail the check once executed", 
   assert.equal(pendingChangeProblems(v, c.caps, [{ ...change(fee), abdicated: true }]).ignored.length, 1);
 });
 
-// Ethereum mainnet is read through OSTRA_ETH_RPC (any Ethereum RPC; the VPS run sets a public one).
-const ethRpc = process.env.OSTRA_ETH_RPC;
-test("USDe's price from Chainlink's USDe / USD feed on Ethereum, found by its ENS name", { timeout: 300_000, skip: ethRpc === undefined || ethRpc === "" ? "needs OSTRA_ETH_RPC" : false }, async () => {
+// Ethereum mainnet is read through ORLE_ETH_RPC (any Ethereum RPC; the VPS run sets a public one).
+const ethRpc = process.env.ORLE_ETH_RPC;
+test("USDe's price from Chainlink's USDe / USD feed on Ethereum, found by its ENS name", { timeout: 300_000, skip: ethRpc === undefined || ethRpc === "" ? "needs ORLE_ETH_RPC" : false }, async () => {
   const eth = createPublicClient({ chain: mainnet, transport: retryingHttp(ethRpc as string) }) as PublicClient;
   const u = await readUsdeUsd(eth);
   assert.equal(u.feed, getAddress((await eth.getEnsAddress({ name: USDE_USD_FEED_ENS })) as Address));

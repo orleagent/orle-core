@@ -64,7 +64,7 @@ test("prepare deploys module V5 and version 5, finalize records the upgrade once
   if (deployer === undefined) throw new Error("no fork account 3");
   await fork.setBalance(deployer.address, 10n ** 18n);
   // The lock scan reads the factory's logs from the fork itself, so it sees what is made on the fork too.
-  const env = { PATH: process.env.PATH ?? "", OSTRA_DEPLOYER_KEY_FILE: key, OSTRA_RPC_URL_FILE: rpc, OSTRA_DEPLOYMENT: record, OSTRA_LOGS_RPC_URL: fork.url };
+  const env = { PATH: process.env.PATH ?? "", ORLE_DEPLOYER_KEY_FILE: key, ORLE_RPC_URL_FILE: rpc, ORLE_DEPLOYMENT: record, ORLE_LOGS_RPC_URL: fork.url };
   const run = (command: string, extra: Record<string, string> = {}) => spawnSync(process.execPath, [script, command], { env: { ...env, ...extra }, encoding: "utf8", timeout: 600_000 });
   const statePath = `${record}.vault-v5.json`;
   const read = async (address: Address, abi: typeof ostraVaultAbi | typeof ostraVaultModuleV5Abi, functionName: string) =>
@@ -80,7 +80,7 @@ test("prepare deploys module V5 and version 5, finalize records the upgrade once
     writeFileSync(join(stale, file, `${contract}.json`), JSON.stringify(a));
   }
   const nonce0 = await fork.client.getTransactionCount({ address: deployer.address });
-  const refusedBuild = run("prepare", { OSTRA_OUT_DIR: stale });
+  const refusedBuild = run("prepare", { ORLE_OUT_DIR: stale });
   assert.notEqual(refusedBuild.status, 0);
   assert.match(refusedBuild.stderr, /is not of the src\/OstraVaultModuleV5.sol in this checkout: run forge build/);
   assert.equal(await fork.client.getTransactionCount({ address: deployer.address }), nonce0, "a stale build sends nothing");

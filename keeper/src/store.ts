@@ -1,4 +1,4 @@
-// Channel records, one JSON file per channel in OSTRA_KEEPER_DATA/channels
+// Channel records, one JSON file per channel in ORLE_KEEPER_DATA/channels
 // (0700). No secrets: the best voucher is a signature the buyer already gave
 // the seller, and it can only add to what the seller is paid.
 //

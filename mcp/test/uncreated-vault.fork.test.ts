@@ -1,6 +1,6 @@
 // A token vault that holds tokens but was never created (MCP 0.1.22), through the MCP server as an agent's client runs
 // it: spawned over stdio, on a fork of Robinhood Chain mainnet with Ostra and the launchpad deployed, without a relayer
-// (the fee payer in OSTRA_HOME pays gas). WETH sent to the agent's WETH vault address by a plain transfer, before that
+// (the fee payer in ORLE_HOME pays gas). WETH sent to the agent's WETH vault address by a plain transfer, before that
 // vault exists: balance lists it (exists false, with a note on what creates it), token_vault shows it, and
 // transfer_token sends part of it at once, creating the vault first; balance then shows the vault created with the
 // rest. The other tools that create such a vault, and the other ways tokens arrive, run in core's
@@ -40,18 +40,18 @@ after(async () => {
 async function connect(home: string): Promise<Client> {
   const transport = new StdioClientTransport({
     command: process.execPath,
-    args: [process.env.OSTRA_MCP_ENTRY ?? fileURLToPath(new URL("../src/server.ts", import.meta.url))],
+    args: [process.env.ORLE_MCP_ENTRY ?? fileURLToPath(new URL("../src/server.ts", import.meta.url))],
     env: {
       PATH: process.env.PATH ?? "",
       HOME: root,
-      OSTRA_HOME: home,
-      OSTRA_DEPLOYMENT: join(root, "deployment.json"),
-      OSTRA_RPC_URL: fork.url,
-      OSTRA_RELAYER_URL: "off",
-      OSTRA_KEEPER_URL: "off",
-      OSTRA_AGGREGATOR_URL: "off",
-      OSTRA_ETH_RPC_URL: "off",
-      OSTRA_RAETO_URL: "off",
+      ORLE_HOME: home,
+      ORLE_DEPLOYMENT: join(root, "deployment.json"),
+      ORLE_RPC_URL: fork.url,
+      ORLE_RELAYER_URL: "off",
+      ORLE_KEEPER_URL: "off",
+      ORLE_AGGREGATOR_URL: "off",
+      ORLE_ETH_RPC_URL: "off",
+      ORLE_RAETO_URL: "off",
     },
     stderr: "pipe",
   });

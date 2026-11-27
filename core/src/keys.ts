@@ -25,7 +25,7 @@
 // is ever the key of another.
 //
 // The MCP package keeps the seed, the fee payer key and the WOTS store on
-// disk in OSTRA_HOME (mcp/src/keys.ts); the web app keeps them in the
+// disk in ORLE_HOME (mcp/src/keys.ts); the web app keeps them in the
 // browser. Nothing here is ever sent anywhere or printed.
 //
 // A seedless Keys (Ostra Cloud, design 12 Nov 2026) holds no seed at all: its
@@ -294,7 +294,7 @@ export type KeysParts<S extends WotsStore = WotsStore> = {
   masterCreated?: boolean;
   /** True once an encrypted backup of the master seed was exported. */
   backupExported: () => Promise<boolean>;
-  /** The relayer's signature escrow (with OSTRA_RELAYER_URL; the web app always has one). */
+  /** The relayer's signature escrow (with ORLE_RELAYER_URL; the web app always has one). */
   escrow?: SignatureEscrowClient | null;
 };
 

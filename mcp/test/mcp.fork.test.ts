@@ -1,18 +1,18 @@
 // The MCP server as an agent's client runs it: spawned over stdio (the stock
 // MCP client), on a fork of Robinhood Chain mainnet with Ostra and the
-// launchpad deployed, without a relayer (the fee payer in OSTRA_HOME pays gas;
+// launchpad deployed, without a relayer (the fee payer in ORLE_HOME pays gas;
 // the relayer path runs in core/scripts/chain-check.ts). The tools are
 // listed, the launchpad's closed ones absent; the vault is opened and funded;
 // a withdrawal; the creator vault is funded; its profile and ERC-8004
 // registration (against the live Identity Registry); Ostrapad's tools and
 // their refusals (the whole Ostrapad flow runs in core's pad.fork.test.ts);
-// errors for bad input. The keys stay in OSTRA_HOME (0700) and
-// a second server on the same OSTRA_HOME finds the same vault.
-// The server's event searches (OSTRA_LOGS_RPC_URL) go to a local JSON-RPC
+// errors for bad input. The keys stay in ORLE_HOME (0700) and
+// a second server on the same ORLE_HOME finds the same vault.
+// The server's event searches (ORLE_LOGS_RPC_URL) go to a local JSON-RPC
 // endpoint that sends eth_getLogs over the chain's history to Robinhood
 // Chain's public RPC and over the fork's own blocks to the fork (core's
 // split-logs.ts), as the MCP's default logs RPC is the public one: through the
-// fork they would reach OSTRA_FORK_RPC, whose plan may cap eth_getLogs at 10
+// fork they would reach ORLE_FORK_RPC, whose plan may cap eth_getLogs at 10
 // blocks (the VPS's, seen 25 Oct 2026), and never finish.
 
 import assert from "node:assert/strict";
@@ -94,22 +94,22 @@ after(async () => {
 async function connect(home: string): Promise<Client> {
   const transport = new StdioClientTransport({
     command: process.execPath,
-    // OSTRA_MCP_ENTRY runs the npm package instead: dist/ostra-mcp.js of the tarball (scripts/pack.ts)
+    // ORLE_MCP_ENTRY runs the npm package instead: dist/ostra-mcp.js of the tarball (scripts/pack.ts)
     // installed with npm, so that its dependencies resolve. The services are off either way.
-    args: [process.env.OSTRA_MCP_ENTRY ?? fileURLToPath(new URL("../src/server.ts", import.meta.url))],
+    args: [process.env.ORLE_MCP_ENTRY ?? fileURLToPath(new URL("../src/server.ts", import.meta.url))],
     env: {
       PATH: process.env.PATH ?? "",
       HOME: root,
-      OSTRA_HOME: home,
-      OSTRA_DEPLOYMENT: join(root, "deployment.json"),
-      OSTRA_RPC_URL: fork.url,
-      OSTRA_RELAYER_URL: "off",
-      OSTRA_KEEPER_URL: "off",
-      OSTRA_AGGREGATOR_URL: "off",
+      ORLE_HOME: home,
+      ORLE_DEPLOYMENT: join(root, "deployment.json"),
+      ORLE_RPC_URL: fork.url,
+      ORLE_RELAYER_URL: "off",
+      ORLE_KEEPER_URL: "off",
+      ORLE_AGGREGATOR_URL: "off",
       // The planner's event searches: the chain's history from the public RPC, the fork's blocks from the fork.
-      OSTRA_LOGS_RPC_URL: logsUrl,
-      OSTRA_ETH_RPC_URL: "off",
-      OSTRA_RAETO_URL: "off",
+      ORLE_LOGS_RPC_URL: logsUrl,
+      ORLE_ETH_RPC_URL: "off",
+      ORLE_RAETO_URL: "off",
     },
     stderr: "pipe",
   });
@@ -196,7 +196,7 @@ test("the MCP server's tools over stdio: vault, withdrawal, the agent's identity
     // The creator vault's identity: publish_profile pins Ostra's profile and card through the relayer's uploader, so
     // without a relayer it is refused before anything is signed (the pad check runs it on mainnet, uploader included).
     const unpublished = await call(client, "publish_profile");
-    assert.ok(!unpublished.ok && /OSTRA_RELAYER_URL/.test(unpublished.text), unpublished.text);
+    assert.ok(!unpublished.ok && /ORLE_RELAYER_URL/.test(unpublished.text), unpublished.text);
     const me = await call(client, "profile");
     assert.ok(me.ok && me.json.profileUri === null && me.json.agentId === null, me.text);
 
@@ -209,7 +209,7 @@ test("the MCP server's tools over stdio: vault, withdrawal, the agent's identity
     const noListing = await call(client, "pad_search", { agentId: "20025" });
     assert.ok(noListing.ok && noListing.text === "null", noListing.text);
     const noIndex = await call(client, "pad_search", { q: "report" });
-    assert.ok(!noIndex.ok && /OSTRA_PAD_INDEXER_URL/.test(noIndex.text), noIndex.text);
+    assert.ok(!noIndex.ok && /ORLE_PAD_INDEXER_URL/.test(noIndex.text), noIndex.text);
     const noOrder = await call(client, "pad_order", { action: "order", agentId: "20025", offer: "report", input: "x" });
     assert.ok(!noOrder.ok && /no Ostrapad listing/.test(noOrder.text), noOrder.text);
     // Reputation proofs on a deployment without OstraReputation: said plainly, nothing signed.
@@ -231,7 +231,7 @@ test("the MCP server's tools over stdio: vault, withdrawal, the agent's identity
     await client.close();
   }
 
-  // The same OSTRA_HOME again: the same vault, found, not created.
+  // The same ORLE_HOME again: the same vault, found, not created.
   const again = await connect(home);
   try {
     const opened = await call(again, "open_vault");
@@ -289,7 +289,7 @@ test("the MCP server's Borro and withdrawal lock tools: markets, a USDG loan to 
     const noStatus = await call(client, "trading", { action: "status" });
     assert.ok(!noStatus.ok && /no trading capital is set/.test(noStatus.text), noStatus.text);
     const raeto = await call(client, "raeto", { action: "models" });
-    assert.ok(!raeto.ok && /OSTRA_RAETO_URL=off/.test(raeto.text), raeto.text);
+    assert.ok(!raeto.ok && /ORLE_RAETO_URL=off/.test(raeto.text), raeto.text);
     const unarmed = await call(client, "breaker", { action: "status" });
     assert.ok(unarmed.ok && unarmed.json.guardian === false && unarmed.json.locked === false, unarmed.text);
     // A lock setLock would refuse (the withdrawal address is the agent's own vault) is refused before the breaker is set

@@ -29,14 +29,14 @@
 //                      seed's backup key: 200, 400, 403 bad_signature, 404,
 //                      409 owner_mismatch or replayed, 429 backup_limit
 //   GET  /v1/private/price?token=<address>&kind=swap|unshield  with
-//                      OSTRA_SWAP_DEPLOYMENT's privatePool: the fee in that
+//                      ORLE_SWAP_DEPLOYMENT's privatePool: the fee in that
 //                      token a private spend is relayed for now (private.ts):
 //                      200 {fee, relayer, ...}, 422 fee_unpriced, 400
 // The web app's origin gets CORS on every route, and its preflights (OPTIONS)
 // are answered with 204 (merchant/src/cors.ts).
 //
 // The relayer is an Ostra seller: its x402 batch-settlement method is the
-// seller server's (merchant/src/merchant.ts), paid to OSTRA_RELAYER_VAULT's
+// seller server's (merchant/src/merchant.ts), paid to ORLE_RELAYER_VAULT's
 // split and guarded by the keeper. It sends from its own account (send.ts;
 // Kora signed on Solana) and drops escrowed WOTS signatures once their keys
 // are used (signatures.ts). With Ostra Swap configured it also relays its
@@ -156,7 +156,7 @@ async function main(): Promise<void> {
 }
 
 main().catch((err: unknown) => {
-  const url = process.env.OSTRA_RPC_URL;
+  const url = process.env.ORLE_RPC_URL;
   const message = err instanceof Error ? err.message : String(err);
   console.error(`relayer failed to start: ${url === undefined || url === "" ? message : redact(message, url)}`);
   process.exit(1);

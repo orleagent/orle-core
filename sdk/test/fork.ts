@@ -1,5 +1,5 @@
 // A local fork of Robinhood Chain mainnet for the tests: anvil forks the
-// live chain (OSTRA_FORK_RPC, default the public RPC), so USDG,
+// live chain (ORLE_FORK_RPC, default the public RPC), so USDG,
 // x402BatchSettlement, Chainlink and Multicall3 are the deployed contracts,
 // and Ostra's contracts are deployed on it with deploy.ts from the Foundry
 // build (../out). Accounts are anvil's well-known development keys.
@@ -66,15 +66,15 @@ export async function rpc(url: string, method: string, params: unknown[]): Promi
 }
 
 /**
- * Starts the fork: at the latest block, or at `blockNumber` (an older block needs an archive RPC as OSTRA_FORK_RPC:
+ * Starts the fork: at the latest block, or at `blockNumber` (an older block needs an archive RPC as ORLE_FORK_RPC:
  * the public RPC keeps only recent state).
  */
 export async function startFork(opts: { blockNumber?: bigint } = {}): Promise<Fork> {
   const port = 20_000 + Math.floor(Math.random() * 30_000);
   const url = `http://127.0.0.1:${port}`;
-  // OSTRA_FORK_RPC may carry an API key (an archive RPC such as Alchemy keeps the fork block's state, which the
+  // ORLE_FORK_RPC may carry an API key (an archive RPC such as Alchemy keeps the fork block's state, which the
   // public RPC drops after some minutes): anvil's errors are passed on line by line with the URL replaced.
-  const forkUrl = process.env.OSTRA_FORK_RPC !== undefined && process.env.OSTRA_FORK_RPC !== "" ? process.env.OSTRA_FORK_RPC : ROBINHOOD_PUBLIC_RPC;
+  const forkUrl = process.env.ORLE_FORK_RPC !== undefined && process.env.ORLE_FORK_RPC !== "" ? process.env.ORLE_FORK_RPC : ROBINHOOD_PUBLIC_RPC;
   const at = opts.blockNumber === undefined ? [] : ["--fork-block-number", opts.blockNumber.toString()];
   // Robinhood Chain's own code size limit (98,304 bytes, read on chain on 3 Nov 2026), not EIP-170's: the version 5
   // vault implementation and OstraVaultModuleV5 are above 24,576 bytes.

@@ -30,11 +30,11 @@ before(async () => {
   root = await mkdtemp(join(tmpdir(), "ostra-aggregator-config-"));
   await writeFile(join(root, "deployment.json"), JSON.stringify(deployment));
   base = {
-    OSTRA_RPC_URL: "https://rpc.mainnet.chain.robinhood.com",
-    OSTRA_DEPLOYMENT: join(root, "deployment.json"),
-    OSTRA_AGGREGATOR_SECRETS: "/etc/ostra/aggregator",
-    OSTRA_AGGREGATOR_DATA: "/var/lib/ostra/aggregator",
-    OSTRA_AGGREGATOR_LISTEN: "127.0.0.1:4500",
+    ORLE_RPC_URL: "https://rpc.mainnet.chain.robinhood.com",
+    ORLE_DEPLOYMENT: join(root, "deployment.json"),
+    ORLE_AGGREGATOR_SECRETS: "/etc/ostra/aggregator",
+    ORLE_AGGREGATOR_DATA: "/var/lib/ostra/aggregator",
+    ORLE_AGGREGATOR_LISTEN: "127.0.0.1:4500",
   };
 });
 after(async () => {
@@ -52,14 +52,14 @@ test("the deployment, directories and listen address are read", () => {
 });
 
 test("missing or invalid settings are refused", async () => {
-  assert.throws(() => loadConfig({ ...base, OSTRA_RPC_URL: "" }), /OSTRA_RPC_URL/);
-  assert.throws(() => loadConfig({ ...base, OSTRA_DEPLOYMENT: undefined }), /OSTRA_DEPLOYMENT/);
-  assert.throws(() => loadConfig({ ...base, OSTRA_AGGREGATOR_SECRETS: undefined }), /OSTRA_AGGREGATOR_SECRETS/);
-  assert.throws(() => loadConfig({ ...base, OSTRA_AGGREGATOR_DATA: "" }), /OSTRA_AGGREGATOR_DATA/);
-  assert.throws(() => loadConfig({ ...base, OSTRA_AGGREGATOR_LISTEN: undefined }), /OSTRA_AGGREGATOR_LISTEN/);
-  assert.throws(() => loadConfig({ ...base, OSTRA_DEPLOYMENT: join(root, "missing.json") }), /could not be read/);
+  assert.throws(() => loadConfig({ ...base, ORLE_RPC_URL: "" }), /ORLE_RPC_URL/);
+  assert.throws(() => loadConfig({ ...base, ORLE_DEPLOYMENT: undefined }), /ORLE_DEPLOYMENT/);
+  assert.throws(() => loadConfig({ ...base, ORLE_AGGREGATOR_SECRETS: undefined }), /ORLE_AGGREGATOR_SECRETS/);
+  assert.throws(() => loadConfig({ ...base, ORLE_AGGREGATOR_DATA: "" }), /ORLE_AGGREGATOR_DATA/);
+  assert.throws(() => loadConfig({ ...base, ORLE_AGGREGATOR_LISTEN: undefined }), /ORLE_AGGREGATOR_LISTEN/);
+  assert.throws(() => loadConfig({ ...base, ORLE_DEPLOYMENT: join(root, "missing.json") }), /could not be read/);
   await writeFile(join(root, "bad.json"), JSON.stringify({ ...deployment, pool: "0x12" }));
-  assert.throws(() => loadConfig({ ...base, OSTRA_DEPLOYMENT: join(root, "bad.json") }), /pool is not an address/);
+  assert.throws(() => loadConfig({ ...base, ORLE_DEPLOYMENT: join(root, "bad.json") }), /pool is not an address/);
   assert.throws(() => parseListen("4500"), /host:port/);
   assert.throws(() => parseListen("127.0.0.1:"), /host:port/);
   assert.throws(() => parseListen("127.0.0.1:70000"), /1..65535/);

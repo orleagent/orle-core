@@ -20,13 +20,13 @@
 //   4. Balances are checked to the base unit, then both test vaults send their
 //      tokens back to the funder (WOTS transfers).
 //
-// Environment: the keeper's own variables (OSTRA_RPC_URL, OSTRA_DEPLOYMENT,
-// OSTRA_KEEPER_SECRETS, OSTRA_KEEPER_DATA, OSTRA_KEEPER_LISTEN,
-// OSTRA_KEEPER_FEE_RECIPIENT), plus a keeper fee payer holding ETH (GET
+// Environment: the keeper's own variables (ORLE_RPC_URL, ORLE_DEPLOYMENT,
+// ORLE_KEEPER_SECRETS, ORLE_KEEPER_DATA, ORLE_KEEPER_LISTEN,
+// ORLE_KEEPER_FEE_RECIPIENT), plus a keeper fee payer holding ETH (GET
 // /v1/health shows its address), plus
-//   OSTRA_CHECK_FUNDER  file (0600) with the 32-byte hex private key of an
+//   ORLE_CHECK_FUNDER  file (0600) with the 32-byte hex private key of an
 //                       account holding ETH and at least 2.5 tokens
-//   OSTRA_CHECK_STATE   directory (0700) for this check's seeds and WOTS records
+//   ORLE_CHECK_STATE   directory (0700) for this check's seeds and WOTS records
 
 import { spawn, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -85,10 +85,10 @@ async function main(): Promise<void> {
   const config = loadConfig();
   const d = config.deployment;
   const token = d.token;
-  const funderFile = process.env.OSTRA_CHECK_FUNDER;
-  const stateDir = process.env.OSTRA_CHECK_STATE;
+  const funderFile = process.env.ORLE_CHECK_FUNDER;
+  const stateDir = process.env.ORLE_CHECK_STATE;
   if (funderFile === undefined || funderFile === "" || stateDir === undefined || stateDir === "") {
-    throw new Error("set OSTRA_CHECK_FUNDER and OSTRA_CHECK_STATE");
+    throw new Error("set ORLE_CHECK_FUNDER and ORLE_CHECK_STATE");
   }
   const transport = retryingHttp(config.rpcUrl);
   const client = createPublicClient({ chain: robinhoodChain, transport }) as PublicClient;
@@ -135,7 +135,7 @@ async function main(): Promise<void> {
 
   // --- the keeper, as its own process -------------------------------------
   const env: Record<string, string> = {};
-  for (const name of ["PATH", "HOME", "OSTRA_RPC_URL", "OSTRA_DEPLOYMENT", "OSTRA_KEEPER_SECRETS", "OSTRA_KEEPER_DATA", "OSTRA_KEEPER_LISTEN", "OSTRA_KEEPER_FEE_RECIPIENT"]) {
+  for (const name of ["PATH", "HOME", "ORLE_RPC_URL", "ORLE_DEPLOYMENT", "ORLE_KEEPER_SECRETS", "ORLE_KEEPER_DATA", "ORLE_KEEPER_LISTEN", "ORLE_KEEPER_FEE_RECIPIENT"]) {
     const value = process.env[name];
     if (value !== undefined && value !== "") env[name] = value;
   }
@@ -316,7 +316,7 @@ async function main(): Promise<void> {
 }
 
 main().catch((err: unknown) => {
-  const url = process.env.OSTRA_RPC_URL;
+  const url = process.env.ORLE_RPC_URL;
   const message = err instanceof Error ? (err.stack ?? err.message) : String(err);
   console.error(url === undefined || url === "" ? message : message.split(url).join("<rpc>"));
   process.exit(1);

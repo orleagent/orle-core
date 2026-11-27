@@ -1,5 +1,5 @@
 // OstraToken's standard JSON input (sourcify/ostra-token.input.json) against the repository: the sources Sourcify
-// compiles are the files here, with foundry.toml's settings. The live test reads Sourcify (OSTRA_SOURCIFY_LIVE=1):
+// compiles are the files here, with foundry.toml's settings. The live test reads Sourcify (ORLE_SOURCIFY_LIVE=1):
 // tokens P and Ostra Test, verified there on 23 Oct 2026, and the job that verified P.
 
 import assert from "node:assert/strict";
@@ -31,7 +31,7 @@ test("the token's standard JSON input is the repository's OstraToken with foundr
   assert.equal(input.settings.metadata.bytecodeHash, val("bytecode_hash"));
 });
 
-test("live: tokens P and Ostra Test are verified on Sourcify, and an address with no contract is not", { skip: process.env.OSTRA_SOURCIFY_LIVE !== "1" ? "OSTRA_SOURCIFY_LIVE=1 reads sourcify.dev" : false, timeout: 120_000 }, async () => {
+test("live: tokens P and Ostra Test are verified on Sourcify, and an address with no contract is not", { skip: process.env.ORLE_SOURCIFY_LIVE !== "1" ? "ORLE_SOURCIFY_LIVE=1 reads sourcify.dev" : false, timeout: 120_000 }, async () => {
   const s = new Sourcify({ chainId: 4663 });
   assert.equal(await s.status("0x247328c5b99b8B7Cf76eA304aA0Fd00177ff98B7"), "verified");
   assert.equal(await s.status("0x8f11Ce6A5c28c2064f69540C7C8471127683d3aA"), "verified");

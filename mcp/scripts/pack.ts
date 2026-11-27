@@ -57,7 +57,7 @@ const result = await build({
   format: "esm",
   target: "node22",
   external: Object.keys(sorted),
-  define: { OSTRA_PACKAGED: JSON.stringify(packaged) },
+  define: { ORLE_PACKAGED: JSON.stringify(packaged) },
   legalComments: "none",
   logLevel: "warning",
   metafile: true,
@@ -75,9 +75,9 @@ for (const { path: spec, external } of output.imports) {
   const pkg = spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : (spec.split("/")[0] as string);
   if (sorted[pkg] === undefined) throw new Error(`the bundle imports ${spec}, which is not a dependency`);
 }
-// esbuild puts the define in a module of its own (define_OSTRA_PACKAGED_default); the bare name must be gone.
-if (/(^|[^\w:])OSTRA_PACKAGED([^\w>]|$)/m.test(code)) throw new Error("OSTRA_PACKAGED was not replaced in the bundle");
-if (!code.includes("packaged = typeof define_OSTRA_PACKAGED_default")) throw new Error("the bundle does not carry the packaged settings");
+// esbuild puts the packaged metadata in its own module. The bare name must be gone.
+if (/(^|[^\w:])ORLE_PACKAGED([^\w>]|$)/m.test(code)) throw new Error("ORLE_PACKAGED was not replaced in the bundle");
+if (!code.includes("packaged = typeof define_ORLE_PACKAGED_default")) throw new Error("the bundle does not carry the packaged settings");
 
 await writeFile(
   `${OUT}/package.json`,

@@ -54,13 +54,13 @@ test("the moderation APIs from the environment: the first without a number, then
   assert.deepEqual(moderationProviders({}, read), []);
   const two = moderationProviders(
     {
-      OSTRA_PAD_MODERATION_URL: "https://first.example/api/v1",
-      OSTRA_PAD_MODERATION_MODEL: "m1",
-      OSTRA_PAD_MODERATION_KEY_FILE: "/k1",
-      OSTRA_PAD_MODERATION_FALLBACK_MODEL: "f1",
-      OSTRA_PAD_MODERATION_URL_2: "https://second.example/v1",
-      OSTRA_PAD_MODERATION_MODEL_2: "m2",
-      OSTRA_PAD_MODERATION_KEY_FILE_2: "/k2",
+      ORLE_PAD_MODERATION_URL: "https://first.example/api/v1",
+      ORLE_PAD_MODERATION_MODEL: "m1",
+      ORLE_PAD_MODERATION_KEY_FILE: "/k1",
+      ORLE_PAD_MODERATION_FALLBACK_MODEL: "f1",
+      ORLE_PAD_MODERATION_URL_2: "https://second.example/v1",
+      ORLE_PAD_MODERATION_MODEL_2: "m2",
+      ORLE_PAD_MODERATION_KEY_FILE_2: "/k2",
     },
     read,
   );
@@ -69,14 +69,14 @@ test("the moderation APIs from the environment: the first without a number, then
     { url: "https://second.example/v1", model: "m2", apiKey: "key-two" },
   ]);
   assert.deepEqual(two.map(moderationProviderName), ["first.example m1", "second.example m2"]);
-  const one = { OSTRA_PAD_MODERATION_URL: "https://first.example/v1", OSTRA_PAD_MODERATION_MODEL: "m1", OSTRA_PAD_MODERATION_KEY_FILE: "/k1" };
-  assert.throws(() => moderationProviders({ ...one, OSTRA_PAD_MODERATION_URL_2: "https://second.example/v1" }, read), /OSTRA_PAD_MODERATION_URL_2, OSTRA_PAD_MODERATION_MODEL_2 and OSTRA_PAD_MODERATION_KEY_FILE_2 go together/);
-  assert.throws(() => moderationProviders({ OSTRA_PAD_MODERATION_URL: "https://first.example/v1" }, read), /OSTRA_PAD_MODERATION_URL, OSTRA_PAD_MODERATION_MODEL and OSTRA_PAD_MODERATION_KEY_FILE go together/);
-  assert.throws(() => moderationProviders({ ...one, OSTRA_PAD_MODERATION_KEY_FILE: "/empty" }, read), /is empty/);
-  assert.throws(() => moderationProviders({ ...one, OSTRA_PAD_MODERATION_URL: "first.example/v1" }, read), /must be an http\(s\) URL/);
-  assert.throws(() => moderationProviders({ ...one, OSTRA_PAD_MODERATION_URL_3: "https://third.example/v1" }, read), /provider 2 has none/);
+  const one = { ORLE_PAD_MODERATION_URL: "https://first.example/v1", ORLE_PAD_MODERATION_MODEL: "m1", ORLE_PAD_MODERATION_KEY_FILE: "/k1" };
+  assert.throws(() => moderationProviders({ ...one, ORLE_PAD_MODERATION_URL_2: "https://second.example/v1" }, read), /ORLE_PAD_MODERATION_URL_2, ORLE_PAD_MODERATION_MODEL_2 and ORLE_PAD_MODERATION_KEY_FILE_2 go together/);
+  assert.throws(() => moderationProviders({ ORLE_PAD_MODERATION_URL: "https://first.example/v1" }, read), /ORLE_PAD_MODERATION_URL, ORLE_PAD_MODERATION_MODEL and ORLE_PAD_MODERATION_KEY_FILE go together/);
+  assert.throws(() => moderationProviders({ ...one, ORLE_PAD_MODERATION_KEY_FILE: "/empty" }, read), /is empty/);
+  assert.throws(() => moderationProviders({ ...one, ORLE_PAD_MODERATION_URL: "first.example/v1" }, read), /must be an http\(s\) URL/);
+  assert.throws(() => moderationProviders({ ...one, ORLE_PAD_MODERATION_URL_3: "https://third.example/v1" }, read), /provider 2 has none/);
   // A fallback model alone names no API: ignored, as it was (listings served unchecked).
-  assert.deepEqual(moderationProviders({ OSTRA_PAD_MODERATION_FALLBACK_MODEL: "f1" }, read), []);
+  assert.deepEqual(moderationProviders({ ORLE_PAD_MODERATION_FALLBACK_MODEL: "f1" }, read), []);
   // The scheme in any case, as a URL allows.
-  assert.equal(moderationProviders({ ...one, OSTRA_PAD_MODERATION_URL: "HTTPS://first.example/v1" }, read)[0]?.url, "HTTPS://first.example/v1");
+  assert.equal(moderationProviders({ ...one, ORLE_PAD_MODERATION_URL: "HTTPS://first.example/v1" }, read)[0]?.url, "HTTPS://first.example/v1");
 });

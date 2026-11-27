@@ -84,22 +84,22 @@ test("the listing approval waits for a creator vault that can pay its relayed pu
   // The relayer reads the keeper when it starts, as on the VPS.
   start(KEEPER, "keeper.env", logs.keeper);
   await waitFor(`http://${listen.keeper}/v1/health`).catch((err: unknown) => assert.fail(`${String(err)}\n${tails()}`));
-  start(RELAYER, "relayer.env", logs.relayer, { OSTRA_RELAYER_CLIENT_IP: "socket" });
+  start(RELAYER, "relayer.env", logs.relayer, { ORLE_RELAYER_CLIENT_IP: "socket" });
   await waitFor(`http://${listen.relayer}/v1/relayer`).catch((err: unknown) => assert.fail(`${String(err)}\n${tails()}`));
 
   const home = join(dir, "agent");
   await mkdir(home, { mode: 0o700 });
   const config = await loadConfig({
-    OSTRA_HOME: home,
-    OSTRA_DEPLOYMENT: LIVE_DEPLOYMENT,
-    OSTRA_RPC_URL: fork.url,
-    OSTRA_LOGS_RPC_URL: fork.url,
-    OSTRA_RELAYER_URL: `http://${listen.relayer}`,
-    OSTRA_KEEPER_URL: "off",
-    OSTRA_AGGREGATOR_URL: "off",
-    OSTRA_ETH_RPC_URL: "off",
-    OSTRA_RAETO_URL: "off",
-    OSTRA_PAD_INDEXER_URL: "off",
+    ORLE_HOME: home,
+    ORLE_DEPLOYMENT: LIVE_DEPLOYMENT,
+    ORLE_RPC_URL: fork.url,
+    ORLE_LOGS_RPC_URL: fork.url,
+    ORLE_RELAYER_URL: `http://${listen.relayer}`,
+    ORLE_KEEPER_URL: "off",
+    ORLE_AGGREGATOR_URL: "off",
+    ORLE_ETH_RPC_URL: "off",
+    ORLE_RAETO_URL: "off",
+    ORLE_PAD_INDEXER_URL: "off",
   });
   const agent = await Agent.open(config, () => {});
   const lp = agent.launchpad;

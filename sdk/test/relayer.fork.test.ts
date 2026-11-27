@@ -55,8 +55,8 @@ test("a relayed transaction is measured by simulation, to the gas its receipt sh
 });
 
 test("the L1 data component is the live chain's NodeInterface estimate, which grows with the data while L1 is priced", async () => {
-  // The live chain the fork is made from (OSTRA_FORK_RPC, default the public RPC): read only.
-  const url = process.env.OSTRA_FORK_RPC !== undefined && process.env.OSTRA_FORK_RPC !== "" ? process.env.OSTRA_FORK_RPC : ROBINHOOD_PUBLIC_RPC;
+  // The live chain the fork is made from (ORLE_FORK_RPC, default the public RPC): read only.
+  const url = process.env.ORLE_FORK_RPC !== undefined && process.env.ORLE_FORK_RPC !== "" ? process.env.ORLE_FORK_RPC : ROBINHOOD_PUBLIC_RPC;
   const live = robinhoodClient(url);
   // Its errors carry the URL, which may hold an API key: redacted.
   const safe = <T>(p: Promise<T>) =>

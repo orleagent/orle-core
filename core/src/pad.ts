@@ -500,7 +500,7 @@ export class PadService {
 
   /** Ostra's index of listings (Ostrapad's indexer): agents with offers matching `q`. Each is checked again from the chain before an order. */
   async search(a: { q?: string; limit?: number }): Promise<unknown> {
-    if (this.#p.indexerUrl === null) throw new Error("no Ostrapad index is set (OSTRA_PAD_INDEXER_URL): read one agent's listing with its agentId instead");
+    if (this.#p.indexerUrl === null) throw new Error("no Ostrapad index is set (ORLE_PAD_INDEXER_URL): read one agent's listing with its agentId instead");
     const url = new URL("/api/v1/pad/listings", this.#p.indexerUrl);
     if (a.q !== undefined) url.searchParams.set("q", a.q.slice(0, 100));
     url.searchParams.set("limit", String(Math.min(Math.max(a.limit ?? 20, 1), 50)));

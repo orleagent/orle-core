@@ -175,20 +175,20 @@ test("an answer that is not HTTP pay reads is an error naming the host, and its 
   }
 });
 
-test("OSTRA_PAY_PRIVATE_HOSTS=yes lets pay reach hosts that are not public, never on a hosted server", async () => {
-  const base = { OSTRA_HOME: "/nonexistent/ostra-config-test", OSTRA_DEPLOYMENT: fileURLToPath(new URL("../../deployments/robinhood-mainnet.json", import.meta.url)) };
+test("ORLE_PAY_PRIVATE_HOSTS=yes lets pay reach hosts that are not public, never on a hosted server", async () => {
+  const base = { ORLE_HOME: "/nonexistent/ostra-config-test", ORLE_DEPLOYMENT: fileURLToPath(new URL("../../deployments/robinhood-mainnet.json", import.meta.url)) };
   assert.equal((await loadConfig(base)).payPrivateHosts, false);
-  assert.equal((await loadConfig({ ...base, OSTRA_PAY_PRIVATE_HOSTS: "yes" })).payPrivateHosts, true);
-  assert.equal((await loadConfig({ ...base, OSTRA_PAY_PRIVATE_HOSTS: "1" })).payPrivateHosts, false);
-  assert.equal((await loadConfig({ ...base, OSTRA_PAY_PRIVATE_HOSTS: "yes", OSTRA_HOSTED: "yes" })).payPrivateHosts, false);
+  assert.equal((await loadConfig({ ...base, ORLE_PAY_PRIVATE_HOSTS: "yes" })).payPrivateHosts, true);
+  assert.equal((await loadConfig({ ...base, ORLE_PAY_PRIVATE_HOSTS: "1" })).payPrivateHosts, false);
+  assert.equal((await loadConfig({ ...base, ORLE_PAY_PRIVATE_HOSTS: "yes", ORLE_HOSTED: "yes" })).payPrivateHosts, false);
 });
 
-test("OSTRA_PAY_PROXY (Ostra Cloud's egress) is taken only on a hosted server, as http://host:port", async () => {
-  const base = { OSTRA_HOME: "/nonexistent/ostra-config-test", OSTRA_DEPLOYMENT: fileURLToPath(new URL("../../deployments/robinhood-mainnet.json", import.meta.url)) };
+test("ORLE_PAY_PROXY (Ostra Cloud's egress) is taken only on a hosted server, as http://host:port", async () => {
+  const base = { ORLE_HOME: "/nonexistent/ostra-config-test", ORLE_DEPLOYMENT: fileURLToPath(new URL("../../deployments/robinhood-mainnet.json", import.meta.url)) };
   assert.equal((await loadConfig(base)).payProxy, null);
-  assert.equal((await loadConfig({ ...base, OSTRA_HOSTED: "yes", OSTRA_PAY_PROXY: "http://egress:3128" })).payProxy, "http://egress:3128");
-  await assert.rejects(loadConfig({ ...base, OSTRA_PAY_PROXY: "http://egress:3128" }), /OSTRA_HOSTED=yes/);
+  assert.equal((await loadConfig({ ...base, ORLE_HOSTED: "yes", ORLE_PAY_PROXY: "http://egress:3128" })).payProxy, "http://egress:3128");
+  await assert.rejects(loadConfig({ ...base, ORLE_PAY_PROXY: "http://egress:3128" }), /ORLE_HOSTED=yes/);
   for (const bad of ["https://egress:3128", "http://egress", "http://u:p@egress:3128", "http://egress:3128/x", "egress:3128"]) {
-    await assert.rejects(loadConfig({ ...base, OSTRA_HOSTED: "yes", OSTRA_PAY_PROXY: bad }), /http:\/\/host:port/, bad);
+    await assert.rejects(loadConfig({ ...base, ORLE_HOSTED: "yes", ORLE_PAY_PROXY: bad }), /http:\/\/host:port/, bad);
   }
 });

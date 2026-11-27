@@ -79,13 +79,13 @@ test("scripts/aggregator-check.ts passes against the aggregator process", async 
   const env = {
     PATH: process.env.PATH ?? "",
     HOME: process.env.HOME ?? root,
-    OSTRA_RPC_URL: fork.url,
-    OSTRA_DEPLOYMENT: join(root, "deployment.json"),
-    OSTRA_AGGREGATOR_SECRETS: join(root, "aggregator-secrets"),
-    OSTRA_AGGREGATOR_DATA: join(root, "aggregator-data"),
-    OSTRA_AGGREGATOR_LISTEN: `127.0.0.1:${await freePort()}`,
-    OSTRA_CHECK_FUNDER: join(root, "funder.key"),
-    OSTRA_CHECK_STATE: join(root, "check"),
+    ORLE_RPC_URL: fork.url,
+    ORLE_DEPLOYMENT: join(root, "deployment.json"),
+    ORLE_AGGREGATOR_SECRETS: join(root, "aggregator-secrets"),
+    ORLE_AGGREGATOR_DATA: join(root, "aggregator-data"),
+    ORLE_AGGREGATOR_LISTEN: `127.0.0.1:${await freePort()}`,
+    ORLE_CHECK_FUNDER: join(root, "funder.key"),
+    ORLE_CHECK_STATE: join(root, "check"),
   };
   const script = fileURLToPath(new URL("../scripts/aggregator-check.ts", import.meta.url));
   const child = spawn(process.execPath, [script], { env, stdio: ["ignore", "pipe", "pipe"] });

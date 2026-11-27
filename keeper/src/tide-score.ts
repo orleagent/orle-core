@@ -5,7 +5,7 @@
 // pays against.
 //
 //   Agents     an ERC-8004 identity registered by an Ostra vault (its AgentRegistered event) before the week ended,
-//              still owned by that vault; none of Ostra's own (OSTRA_STATS_OWN's list: its test agents and its
+//              still owned by that vault; none of Ostra's own (ORLE_STATS_OWN's list: its test agents and its
 //              services' vaults). A vault takes part once: of several identities it registered, the earliest it
 //              still owns counts, the others are left out (each would count the same vaults again).
 //   Vaults     the identity vault, and the vaults of the agent's link: the identity vault approved the link's set

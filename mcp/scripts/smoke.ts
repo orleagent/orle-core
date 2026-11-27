@@ -1,5 +1,5 @@
 // Runs the npm package as an MCP client does, through npx, in a fresh
-// OSTRA_HOME and npm cache: the tools are listed (the launchpad's removed ones
+// ORLE_HOME and npm cache: the tools are listed (the launchpad's removed ones
 // absent), `pad_search` reads Ostra's Ostrapad index, `balance` answers, `ostra_ai_credit` reaches Ostra
 // AI (no payment), `private_recover` reads the private pool's whole history
 // (its events against its trees: a fresh seed holds no notes), `borro_markets`
@@ -16,8 +16,8 @@
 //   node scripts/smoke.ts @orle-agent/mcp@0.1.0
 //
 // The environment is passed on (npm's proxy settings among it) but for HOME,
-// OSTRA_HOME and the npm cache, and without OSTRA_DEPLOYMENT and
-// OSTRA_RPC_URL_FILE: the package runs on what it carries. OSTRA_RPC_URL and
+// ORLE_HOME and the npm cache, and without ORLE_DEPLOYMENT and
+// ORLE_RPC_URL_FILE: the package runs on what it carries. ORLE_RPC_URL and
 // the service URLs are passed on when set. npx runs in the scratch directory:
 // in mcp/, whose package.json is @orle-agent/mcp itself, it would run this
 // workspace's bin instead of the package's.
@@ -45,8 +45,8 @@ for (const n of removed) if (expected.has(n)) throw new Error(`src/tools.ts stil
 
 const root = await mkdtemp(join(tmpdir(), "ostra-mcp-smoke-"));
 const env: Record<string, string> = {};
-for (const [name, value] of Object.entries(process.env)) if (value !== undefined && name !== "OSTRA_DEPLOYMENT" && name !== "OSTRA_RPC_URL_FILE") env[name] = value;
-Object.assign(env, { HOME: root, OSTRA_HOME: join(root, "home"), npm_config_cache: join(root, "npm-cache") });
+for (const [name, value] of Object.entries(process.env)) if (value !== undefined && name !== "ORLE_DEPLOYMENT" && name !== "ORLE_RPC_URL_FILE") env[name] = value;
+Object.assign(env, { HOME: root, ORLE_HOME: join(root, "home"), npm_config_cache: join(root, "npm-cache") });
 
 let stderr = "";
 try {

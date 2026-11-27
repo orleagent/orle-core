@@ -1,16 +1,16 @@
 // Runtime configuration, read from the environment once at start-up, and the
 // keeper rules decided in design v0.3 (the same on Robinhood Chain, v0.4).
 //
-//   OSTRA_RPC_URL            RPC endpoint of Robinhood Chain (chain 4663); never
+//   ORLE_RPC_URL            RPC endpoint of Robinhood Chain (chain 4663); never
 //                            printed, it may carry an API key
-//   OSTRA_DEPLOYMENT         path of the deployment record (sdk deployOstra):
+//   ORLE_DEPLOYMENT         path of the deployment record (sdk deployOstra):
 //                            the token, the vault factory and the split factory
-//   OSTRA_KEEPER_SECRETS     directory (0700) of the keeper keys: the crank
+//   ORLE_KEEPER_SECRETS     directory (0700) of the keeper keys: the crank
 //                            master seed and the fee payer key
-//   OSTRA_KEEPER_DATA        directory (0700) of the channel records
-//   OSTRA_KEEPER_LISTEN      host:port of the HTTP endpoint, e.g. 127.0.0.1:4100
+//   ORLE_KEEPER_DATA        directory (0700) of the channel records
+//   ORLE_KEEPER_LISTEN      host:port of the HTTP endpoint, e.g. 127.0.0.1:4100
 //                            (served to sellers through an HTTPS proxy)
-//   OSTRA_KEEPER_FEE_RECIPIENT  the Ostra operator vault that receives the
+//   ORLE_KEEPER_FEE_RECIPIENT  the Ostra operator vault that receives the
 //                            keeper fee share of every guarded channel
 
 import { readFileSync } from "node:fs";
@@ -73,12 +73,12 @@ function required(env: NodeJS.ProcessEnv, name: string): string {
 /** "host:port" with a port from 1 to 65535. */
 export function parseListen(text: string): { host: string; port: number } {
   const at = text.lastIndexOf(":");
-  if (at <= 0) throw new Error("OSTRA_KEEPER_LISTEN must be host:port");
+  if (at <= 0) throw new Error("ORLE_KEEPER_LISTEN must be host:port");
   const host = text.slice(0, at);
   const portText = text.slice(at + 1);
-  if (!/^[0-9]+$/.test(portText)) throw new Error("OSTRA_KEEPER_LISTEN must be host:port");
+  if (!/^[0-9]+$/.test(portText)) throw new Error("ORLE_KEEPER_LISTEN must be host:port");
   const port = Number(portText);
-  if (port < 1 || port > 65_535) throw new Error("OSTRA_KEEPER_LISTEN port must be 1..65535");
+  if (port < 1 || port > 65_535) throw new Error("ORLE_KEEPER_LISTEN port must be 1..65535");
   return { host, port };
 }
 
@@ -87,22 +87,22 @@ function readDeployment(path: string): Deployment {
   try {
     json = JSON.parse(readFileSync(path, "utf8"));
   } catch (err) {
-    throw new Error(`OSTRA_DEPLOYMENT ${path} could not be read: ${(err as Error).message}`);
+    throw new Error(`ORLE_DEPLOYMENT ${path} could not be read: ${(err as Error).message}`);
   }
   return parseDeployment(json);
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
-  const rpcUrl = required(env, "OSTRA_RPC_URL");
-  const deployment = readDeployment(required(env, "OSTRA_DEPLOYMENT"));
-  const feeRecipient = required(env, "OSTRA_KEEPER_FEE_RECIPIENT");
-  if (!isAddress(feeRecipient, { strict: false })) throw new Error("OSTRA_KEEPER_FEE_RECIPIENT is not an address");
+  const rpcUrl = required(env, "ORLE_RPC_URL");
+  const deployment = readDeployment(required(env, "ORLE_DEPLOYMENT"));
+  const feeRecipient = required(env, "ORLE_KEEPER_FEE_RECIPIENT");
+  if (!isAddress(feeRecipient, { strict: false })) throw new Error("ORLE_KEEPER_FEE_RECIPIENT is not an address");
   return {
     rpcUrl,
     deployment,
-    secretsDir: required(env, "OSTRA_KEEPER_SECRETS"),
-    dataDir: required(env, "OSTRA_KEEPER_DATA"),
-    listen: parseListen(required(env, "OSTRA_KEEPER_LISTEN")),
+    secretsDir: required(env, "ORLE_KEEPER_SECRETS"),
+    dataDir: required(env, "ORLE_KEEPER_DATA"),
+    listen: parseListen(required(env, "ORLE_KEEPER_LISTEN")),
     feeRecipient: getAddress(feeRecipient),
   };
 }

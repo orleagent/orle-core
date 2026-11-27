@@ -18,7 +18,7 @@
 // Permit2 payments are submitted by the seller's facilitator, so a session
 // key needs no ETH.
 //
-// Entries, in the agent's `sessions` folder (on disk OSTRA_HOME/sessions, 0700):
+// Entries, in the agent's `sessions` folder (on disk ORLE_HOME/sessions, 0700):
 //   <address>.key   32-byte private key (a secret entry; on disk hex, 0600), written before funding
 //   <address>.json  record: seller, budget, times, payments (no secrets)
 

@@ -2,9 +2,9 @@
 // first (before the upgrade, with no record), refused with a record that is not at version 5, then the setup with the
 // record at version 5 (the vault beacon upgraded on the fork as scheduled, unless mainnet runs it already), run again,
 // then the order runner (src/order-runner-main.ts once) started from the environment file it wrote, as its service
-// starts it. Every log search stays on the fork's own blocks (OSTRA_ORDER_RUNNER_SEARCH_FROM, or
-// OSTRA_ORDER_RUNNER_FROM_BLOCK when mainnet runs version 5 already): anvil forwards a search before the fork block to
-// OSTRA_FORK_RPC, which may serve only a few blocks of logs at a time. Needs anvil on PATH.
+// starts it. Every log search stays on the fork's own blocks (ORLE_ORDER_RUNNER_SEARCH_FROM, or
+// ORLE_ORDER_RUNNER_FROM_BLOCK when mainnet runs version 5 already): anvil forwards a search before the fork block to
+// ORLE_FORK_RPC, which may serve only a few blocks of logs at a time. Needs anvil on PATH.
 
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -82,12 +82,12 @@ test("setup-order-runner makes the fallback's key before the upgrade, its enviro
   const services = join(root, "robinhood");
   const rpcFile = join(root, "rpc.url");
   await writeFile(rpcFile, `${fork.url}\n`, { mode: 0o600 });
-  const base = { OSTRA_SERVICES_DIR: services, OSTRA_RPC_URL_FILE: rpcFile, OSTRA_LOGS_RPC_URL: fork.url };
+  const base = { ORLE_SERVICES_DIR: services, ORLE_RPC_URL_FILE: rpcFile, ORLE_LOGS_RPC_URL: fork.url };
 
   // An RPC file other users can read is refused before anything is made.
   const loose = join(root, "rpc-loose.url");
   await writeFile(loose, `${fork.url}\n`, { mode: 0o644 });
-  const refused = await run(script, ["key"], { ...base, OSTRA_RPC_URL_FILE: loose });
+  const refused = await run(script, ["key"], { ...base, ORLE_RPC_URL_FILE: loose });
   assert.equal(refused.code, 1, refused.out);
   assert.match(refused.out, /must have mode 0600/);
   await assert.rejects(stat(join(services, "order-runner")));
@@ -107,7 +107,7 @@ test("setup-order-runner makes the fallback's key before the upgrade, its enviro
   const v4Path = join(root, "deployment-v4.json");
   await writeFile(v4Path, await readFile(LIVE_DEPLOYMENT, "utf8"), { mode: 0o644 });
   if ((JSON.parse(await readFile(v4Path, "utf8")) as { vaultModuleV5?: string }).vaultModuleV5 === undefined) {
-    const notV5 = await run(script, [], { ...base, OSTRA_DEPLOYMENT: v4Path });
+    const notV5 = await run(script, [], { ...base, ORLE_DEPLOYMENT: v4Path });
     assert.equal(notV5.code, 1, notV5.out);
     assert.match(notV5.out, /names no vaultModuleV5/);
     await assert.rejects(stat(join(services, "order-runner.env")));
@@ -118,7 +118,7 @@ test("setup-order-runner makes the fallback's key before the upgrade, its enviro
   await writeFile(deploymentPath, `${JSON.stringify(d, null, 2)}\n`, { mode: 0o644 });
   // Searched from the fork's first block on: the upgrade on the fork is found there. When mainnet runs version 5
   // already, its upgrade lies before the fork: the runner is set to start after the fork instead.
-  const env = { ...base, OSTRA_DEPLOYMENT: deploymentPath, ...(upgradedAt !== null ? { OSTRA_ORDER_RUNNER_SEARCH_FROM: (forkBlock + 1n).toString() } : { OSTRA_ORDER_RUNNER_FROM_BLOCK: (forkBlock + 1n).toString() }) };
+  const env = { ...base, ORLE_DEPLOYMENT: deploymentPath, ...(upgradedAt !== null ? { ORLE_ORDER_RUNNER_SEARCH_FROM: (forkBlock + 1n).toString() } : { ORLE_ORDER_RUNNER_FROM_BLOCK: (forkBlock + 1n).toString() }) };
   const first = await run(script, [], env);
   assert.equal(first.code, 0, first.out);
   assert.match(first.out, /ORDER_RUNNER_SETUP_OK\s*$/);
@@ -133,11 +133,11 @@ test("setup-order-runner makes the fallback's key before the upgrade, its enviro
   assert.equal((await stat(join(services, "order-runner.env"))).mode & 0o777, 0o600);
   const vars = readEnv(await readFile(join(services, "order-runner.env"), "utf8"));
   assert.deepEqual(vars, {
-    OSTRA_RPC_URL: fork.url,
-    OSTRA_DEPLOYMENT: deploymentPath,
-    OSTRA_ORDER_RUNNER_FROM_BLOCK: fromBlock.toString(),
-    OSTRA_ORDER_RUNNER_SECRETS: join(services, "order-runner", "secrets"),
-    OSTRA_ORDER_RUNNER_DATA: join(services, "order-runner", "data"),
+    ORLE_RPC_URL: fork.url,
+    ORLE_DEPLOYMENT: deploymentPath,
+    ORLE_ORDER_RUNNER_FROM_BLOCK: fromBlock.toString(),
+    ORLE_ORDER_RUNNER_SECRETS: join(services, "order-runner", "secrets"),
+    ORLE_ORDER_RUNNER_DATA: join(services, "order-runner", "data"),
   });
   assert.ok(!first.out.includes(fork.url), "the RPC URL is never printed");
 
@@ -150,7 +150,7 @@ test("setup-order-runner makes the fallback's key before the upgrade, its enviro
   assert.equal(again.fromBlock, setup.fromBlock);
 
   // The runner starts from that environment, as its service runs it (its events read through the fork here).
-  const once = await run(service, ["once"], { ...vars, OSTRA_LOGS_RPC_URL: fork.url });
+  const once = await run(service, ["once"], { ...vars, ORLE_LOGS_RPC_URL: fork.url });
   assert.equal(once.code, 0, once.out);
   const started = once.events.find((e) => e.event === "started");
   assert.ok(started !== undefined, once.out);

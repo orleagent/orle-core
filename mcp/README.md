@@ -6,13 +6,13 @@ Install the sibling Swap SDK and the Core packages as described in [Orle Core](.
 
 | Variable | Purpose |
 |---|---|
-| `OSTRA_DEPLOYMENT` | Required Core deployment record |
-| `OSTRA_RPC_URL` or `OSTRA_RPC_URL_FILE` | Required RPC endpoint or a private file containing it |
-| `OSTRA_SWAP_DEPLOYMENT` | Optional Swap deployment record |
-| `OSTRA_HOME` | Local data directory, defaults to `~/.orle-agent` |
-| `OSTRA_RELAYER_URL` and `OSTRA_KEEPER_URL` | Operator's relayer and keeper endpoints |
-| `OSTRA_AGGREGATOR_URL` and `OSTRA_AI_URL` | Operator's shield aggregation and AI endpoints |
-| `OSTRA_PAD_INDEXER_URL` and `ORLE_TIDE_URL` | Operator's Pad index and Tide page |
-| `OSTRA_PROVER_WASM` | Optional path to the local WASM prover |
+| `ORLE_DEPLOYMENT` | Required Core deployment record |
+| `ORLE_RPC_URL` or `ORLE_RPC_URL_FILE` | Required RPC endpoint or a private file containing it |
+| `ORLE_SWAP_DEPLOYMENT` | Optional Swap deployment record |
+| `ORLE_HOME` | Local data directory, defaults to `~/.orle-agent` |
+| `ORLE_RELAYER_URL` and `ORLE_KEEPER_URL` | Operator's relayer and keeper endpoints |
+| `ORLE_AGGREGATOR_URL` and `ORLE_AI_URL` | Operator's shield aggregation and AI endpoints |
+| `ORLE_PAD_INDEXER_URL` and `ORLE_TIDE_URL` | Operator's Pad index and Tide page |
+| `ORLE_PROVER_WASM` | Optional path to the local WASM prover |
 
-The environment keys keep the inherited spelling for protocol compatibility. Keep credentials and deployment files outside Git. `npm run bundle` packages the server after you build the Swap SDK's WASM prover.
+Keep credentials and deployment files outside Git. `npm run bundle` packages the server after you build the Swap WASM prover.

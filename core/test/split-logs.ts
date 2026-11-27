@@ -23,7 +23,7 @@ async function call(url: string, method: string, params: unknown[]): Promise<unk
   }
 }
 
-export function splitLogsClient(forkUrl: string, forkBlock: bigint, historyUrl: string = process.env.OSTRA_LOGS_RPC ?? ROBINHOOD_PUBLIC_RPC): PublicClient {
+export function splitLogsClient(forkUrl: string, forkBlock: bigint, historyUrl: string = process.env.ORLE_LOGS_RPC ?? ROBINHOOD_PUBLIC_RPC): PublicClient {
   return createPublicClient({
     chain: robinhoodChain,
     transport: custom({

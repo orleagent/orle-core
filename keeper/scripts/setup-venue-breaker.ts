@@ -2,12 +2,12 @@
 // next to a deployment record whose vaults run version 4 (sdk scripts/upgrade-vault.ts finalize): its directories, its
 // fee payer key and its environment file.
 //
-//   OSTRA_SERVICES_DIR               the services' directory (default /etc/ostra/robinhood): venue-breaker/secrets and
+//   ORLE_SERVICES_DIR               the services' directory (default /etc/ostra/robinhood): venue-breaker/secrets and
 //                                    venue-breaker/data (0700) and venue-breaker.env (0600) are made there
-//   OSTRA_DEPLOYMENT                 the deployment record the service reads, checked on chain first
-//   OSTRA_RPC_URL_FILE               file (0600) with the RPC URL the service sends through (default
+//   ORLE_DEPLOYMENT                 the deployment record the service reads, checked on chain first
+//   ORLE_RPC_URL_FILE               file (0600) with the RPC URL the service sends through (default
 //                                    /etc/ostra/robinhood-rpc.url); written into venue-breaker.env, never printed
-//   OSTRA_VENUE_BREAKER_FROM_BLOCK   the first block of Entered events (default the record's fromBlock: no Entered
+//   ORLE_VENUE_BREAKER_FROM_BLOCK   the first block of Entered events (default the record's fromBlock: no Entered
 //                                    event is older than the version 4 upgrade, so a later block saves a long first read)
 //
 // The fee payer key is created on first run (the service's openFeePayer, the same file it opens) and never printed;
@@ -50,11 +50,11 @@ export async function setupVenueBreaker(o: { servicesDir: string; deploymentPath
   await ensurePrivateDir(data);
   const feePayer = (await openFeePayer(secrets)).address;
   const env = envFile({
-    OSTRA_RPC_URL: o.rpcUrl,
-    OSTRA_DEPLOYMENT: o.deploymentPath,
-    OSTRA_VENUE_BREAKER_FROM_BLOCK: fromBlock.toString(),
-    OSTRA_VENUE_BREAKER_SECRETS: secrets,
-    OSTRA_VENUE_BREAKER_DATA: data,
+    ORLE_RPC_URL: o.rpcUrl,
+    ORLE_DEPLOYMENT: o.deploymentPath,
+    ORLE_VENUE_BREAKER_FROM_BLOCK: fromBlock.toString(),
+    ORLE_VENUE_BREAKER_SECRETS: secrets,
+    ORLE_VENUE_BREAKER_DATA: data,
   });
   const envWritten = await writePrivateIfChanged(join(o.servicesDir, "venue-breaker.env"), env);
   const held = await client.getBalance({ address: feePayer });
@@ -63,12 +63,12 @@ export async function setupVenueBreaker(o: { servicesDir: string; deploymentPath
 }
 
 async function main(): Promise<void> {
-  const servicesDir = process.env.OSTRA_SERVICES_DIR || "/etc/ostra/robinhood";
-  const deploymentPath = process.env.OSTRA_DEPLOYMENT;
-  if (deploymentPath === undefined || deploymentPath === "") throw new Error("missing environment variable OSTRA_DEPLOYMENT");
-  const fromText = process.env.OSTRA_VENUE_BREAKER_FROM_BLOCK;
-  if (fromText !== undefined && fromText !== "" && !/^[0-9]+$/.test(fromText)) throw new Error("OSTRA_VENUE_BREAKER_FROM_BLOCK is a block number");
-  const rpcUrl = await privateFile(process.env.OSTRA_RPC_URL_FILE || "/etc/ostra/robinhood-rpc.url", "the RPC URL file");
+  const servicesDir = process.env.ORLE_SERVICES_DIR || "/etc/ostra/robinhood";
+  const deploymentPath = process.env.ORLE_DEPLOYMENT;
+  if (deploymentPath === undefined || deploymentPath === "") throw new Error("missing environment variable ORLE_DEPLOYMENT");
+  const fromText = process.env.ORLE_VENUE_BREAKER_FROM_BLOCK;
+  if (fromText !== undefined && fromText !== "" && !/^[0-9]+$/.test(fromText)) throw new Error("ORLE_VENUE_BREAKER_FROM_BLOCK is a block number");
+  const rpcUrl = await privateFile(process.env.ORLE_RPC_URL_FILE || "/etc/ostra/robinhood-rpc.url", "the RPC URL file");
   const log = (event: string, fields: Record<string, unknown>) => console.log(redact(JSON.stringify({ event, ...fields }, (_, v) => (typeof v === "bigint" ? v.toString() : v)), rpcUrl));
   try {
     const client = createPublicClient({ chain: robinhoodChain, transport: http(rpcUrl) });

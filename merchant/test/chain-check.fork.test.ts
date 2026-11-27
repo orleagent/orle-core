@@ -3,7 +3,7 @@
 // their own processes from their environment, as on the VPS. The fork only
 // stands in for funding: the funder gets 2.5 USDG (anvil_dealERC20) and the
 // keeper fee payer ETH (anvil_setBalance). The server's idle timeout is set to
-// 60 s (OSTRA_MERCHANT_IDLE_SECONDS) so the check does not wait out mainnet's
+// 60 s (ORLE_MERCHANT_IDLE_SECONDS) so the check does not wait out mainnet's
 // 300 s for channel B's idle close; the close itself is the same path.
 
 import assert from "node:assert/strict";
@@ -71,16 +71,16 @@ test("scripts/chain-check.ts passes against the keeper and seller server process
   const env = {
     PATH: process.env.PATH ?? "",
     HOME: process.env.HOME ?? root,
-    OSTRA_RPC_URL: fork.url,
-    OSTRA_DEPLOYMENT: join(root, "deployment.json"),
-    OSTRA_KEEPER_SECRETS: secrets,
-    OSTRA_KEEPER_DATA: join(root, "keeper-data"),
-    OSTRA_KEEPER_LISTEN: `127.0.0.1:${await freePort()}`,
-    OSTRA_KEEPER_FEE_RECIPIENT: feeRecipient,
-    OSTRA_MERCHANT_LISTEN: `127.0.0.1:${await freePort()}`,
-    OSTRA_CHECK_FUNDER: join(root, "funder.key"),
-    OSTRA_CHECK_STATE: join(root, "check"),
-    OSTRA_MERCHANT_IDLE_SECONDS: "60",
+    ORLE_RPC_URL: fork.url,
+    ORLE_DEPLOYMENT: join(root, "deployment.json"),
+    ORLE_KEEPER_SECRETS: secrets,
+    ORLE_KEEPER_DATA: join(root, "keeper-data"),
+    ORLE_KEEPER_LISTEN: `127.0.0.1:${await freePort()}`,
+    ORLE_KEEPER_FEE_RECIPIENT: feeRecipient,
+    ORLE_MERCHANT_LISTEN: `127.0.0.1:${await freePort()}`,
+    ORLE_CHECK_FUNDER: join(root, "funder.key"),
+    ORLE_CHECK_STATE: join(root, "check"),
+    ORLE_MERCHANT_IDLE_SECONDS: "60",
   };
   const script = fileURLToPath(new URL("../scripts/chain-check.ts", import.meta.url));
   const child = spawn(process.execPath, [script], { env, stdio: ["ignore", "pipe", "pipe"] });

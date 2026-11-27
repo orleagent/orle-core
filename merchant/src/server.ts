@@ -78,7 +78,7 @@ async function main(): Promise<void> {
 }
 
 main().catch((err: unknown) => {
-  const url = process.env.OSTRA_RPC_URL;
+  const url = process.env.ORLE_RPC_URL;
   const message = err instanceof Error ? err.message : String(err);
   console.error(`merchant failed to start: ${url === undefined || url === "" ? message : redact(message, url)}`);
   process.exit(1);

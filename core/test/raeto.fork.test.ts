@@ -6,11 +6,11 @@
 //     again);
 //   * login: Raeto checks the signature on Robinhood Chain mainnet, where this fork's vault does not exist, so it
 //     refuses the login: the approval made for it is withdrawn, the error says so, and nothing is kept to withdraw;
-//   * with a funded Raeto account's API key (OSTRA_RAETO_TEST_KEY_FILE, a 0600 file; on the VPS Ostra Agent's console
+//   * with a funded Raeto account's API key (ORLE_RAETO_TEST_KEY_FILE, a 0600 file; on the VPS Ostra Agent's console
 //     key, the account funded with 5 USDG on 25 Oct 2026): the models and the image models among them, the account
 //     (me), a refused call (an unknown model) reported as Raeto's refusal, and one image from
 //     google/gemini-2.5-flash-image (about 0.04 US dollars: 1,290 image tokens at 0.00003) decoded from the answer
-//     and saved to OSTRA_RAETO_TEST_OUT when set; the key appears in no answer and no error. Skipped without the key.
+//     and saved to ORLE_RAETO_TEST_OUT when set; the key appears in no answer and no error. Skipped without the key.
 
 import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -27,8 +27,8 @@ import { MemoryFolder } from "./memory-folder.ts";
 
 const reachable = await fetch(`${RAETO_API}/v1/agents`, { signal: AbortSignal.timeout(15_000) }).then((r) => r.ok).catch(() => false);
 const skip = reachable ? false : "api.raeto.cc cannot be reached from here";
-const keyFile = process.env.OSTRA_RAETO_TEST_KEY_FILE;
-const keySkip = skip !== false ? skip : keyFile === undefined || keyFile === "" ? "no OSTRA_RAETO_TEST_KEY_FILE (a funded Raeto account's API key)" : false;
+const keyFile = process.env.ORLE_RAETO_TEST_KEY_FILE;
+const keySkip = skip !== false ? skip : keyFile === undefined || keyFile === "" ? "no ORLE_RAETO_TEST_KEY_FILE (a funded Raeto account's API key)" : false;
 /** The image model of the paid test: Gemini 2.5 Flash Image, 1,290 output tokens an image at 0.00003 (GET /v1/models, 25 Oct 2026). */
 const IMAGE_MODEL = "google/gemini-2.5-flash-image";
 
@@ -192,6 +192,6 @@ test("with a funded account's API key: models, the account, a refused call, and 
   const webp = Buffer.from(img.bytes.subarray(8, 12)).toString("latin1") === "WEBP";
   assert.ok(png || jpeg || webp, "the bytes are an image");
   console.log(`image: ${img.mediaType}, ${img.bytes.length} bytes; usage ${JSON.stringify((answer as { usage?: unknown }).usage)}`);
-  const out = process.env.OSTRA_RAETO_TEST_OUT;
+  const out = process.env.ORLE_RAETO_TEST_OUT;
   if (out !== undefined && out !== "") await writeFile(out, img.bytes, { mode: 0o644 });
 });

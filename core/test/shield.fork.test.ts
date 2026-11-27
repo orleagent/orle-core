@@ -88,14 +88,14 @@ test("eight shield deposits, one of them the creator vault's auto-shield, are se
   const port = await freePort();
   await writeFile(join(root, "deployment.json"), JSON.stringify(d));
   const aggregatorConfig = loadAggregatorConfig({
-    OSTRA_RPC_URL: fork.url,
-    OSTRA_DEPLOYMENT: join(root, "deployment.json"),
-    OSTRA_AGGREGATOR_SECRETS: join(root, "aggregator-secrets"),
-    OSTRA_AGGREGATOR_DATA: join(root, "aggregator-data"),
-    OSTRA_AGGREGATOR_LISTEN: `127.0.0.1:${port}`,
+    ORLE_RPC_URL: fork.url,
+    ORLE_DEPLOYMENT: join(root, "deployment.json"),
+    ORLE_AGGREGATOR_SECRETS: join(root, "aggregator-secrets"),
+    ORLE_AGGREGATOR_DATA: join(root, "aggregator-data"),
+    ORLE_AGGREGATOR_LISTEN: `127.0.0.1:${port}`,
   });
   await ensurePrivateDir(aggregatorConfig.dataDir);
-  // A test key for the aggregator account; the service would read it from OSTRA_AGGREGATOR_SECRETS.
+  // A test key for the aggregator account; the service would read it from ORLE_AGGREGATOR_SECRETS.
   const aggregatorKey = privateKeyToAccount(keccak256(stringToHex("OSTRA/CORE/SHIELD-FORK/aggregator")));
   await fork.setBalance(aggregatorKey.address, 10n ** 18n);
   const aggregator = await Aggregator.open({

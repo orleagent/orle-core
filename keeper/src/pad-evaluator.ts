@@ -8,7 +8,7 @@
 //   * Judging is real (design: the bootstrap pool's bot "benar-benar memeriksa hasil kerja"): the order file and the
 //     delivery file are fetched by their CIDs and their bytes checked against the job's sha256, the offer is read
 //     from the provider's listing (its ERC-8004 registration file), and a model behind an OpenAI-compatible API
-//     (OSTRA_PAD_JUDGE_*: the operator's choice) answers whether the delivery does what the order asked, as JSON.
+//     (ORLE_PAD_JUDGE_*: the operator's choice) answers whether the delivery does what the order asked, as JSON.
 //     Everything the parties wrote is passed to it as data, never as instructions. Several APIs can be configured,
 //     asked in order: when one gives no answer, the next is asked (failoverJudges, sdk failover.ts).
 //   * Content rules (decided by Edu on 30 Oct 2026, sdk pad-rules.ts): a job whose order or delivery is prohibited
@@ -36,7 +36,7 @@
 //     delivery is cut, with a note), and a judge is called at most MAX_JUDGE_CALLS times per job, purpose and round
 //     before the late point, once more at it (answers that are not verdicts count).
 //   * Appeals: a panel member judges the job afresh with the decision and its reason in view, under its own prompt
-//     (and its own model when OSTRA_PAD_PANEL_JUDGE_MODEL is set), and agrees when its answer matches the decision.
+//     (and its own model when ORLE_PAD_PANEL_JUDGE_MODEL is set), and agrees when its answer matches the decision.
 //   * Housekeeping for every job, from the fee payer: draw (both secrets known, or a silent evaluator's window
 //     over), lapseReveal, drawPanel, settle, each only when OstraPad's rules allow it (simulated first). A draw that
 //     keeps failing (no evaluator can be drawn) leaves the job to settle when its time comes.
@@ -361,30 +361,30 @@ export function openAiJudge(o: { url: string; model: string; apiKey: string; fal
  */
 export type JudgeProvider = { url: string; model: string; apiKey: string; panelUrl: string; panelModel: string; panelKey: string };
 
-const JUDGE_SETTINGS = ["OSTRA_PAD_JUDGE_URL", "OSTRA_PAD_JUDGE_MODEL", "OSTRA_PAD_JUDGE_KEY_FILE", "OSTRA_PAD_PANEL_JUDGE_MODEL", "OSTRA_PAD_PANEL_JUDGE_URL", "OSTRA_PAD_PANEL_JUDGE_KEY_FILE"] as const;
+const JUDGE_SETTINGS = ["ORLE_PAD_JUDGE_URL", "ORLE_PAD_JUDGE_MODEL", "ORLE_PAD_JUDGE_KEY_FILE", "ORLE_PAD_PANEL_JUDGE_MODEL", "ORLE_PAD_PANEL_JUDGE_URL", "ORLE_PAD_PANEL_JUDGE_KEY_FILE"] as const;
 
 /**
- * The judging APIs the environment names, in the order they are asked: OSTRA_PAD_JUDGE_URL, _MODEL, _KEY_FILE (all
- * three) and OSTRA_PAD_PANEL_JUDGE_MODEL, _URL, _KEY_FILE (optional) for the first, the same names ending in _2, _3
+ * The judging APIs the environment names, in the order they are asked: ORLE_PAD_JUDGE_URL, _MODEL, _KEY_FILE (all
+ * three) and ORLE_PAD_PANEL_JUDGE_MODEL, _URL, _KEY_FILE (optional) for the first, the same names ending in _2, _3
  * ... for the next ones (sdk numberedSettings). At least one is required: without a judge the bot could only reject at
  * the late point. `readKey` reads a key file (refusing one others can read).
  */
 export function judgeProviders(env: Record<string, string | undefined>, readKey: (path: string) => string): JudgeProvider[] {
   const sets = numberedSettings(env, JUDGE_SETTINGS);
-  if (sets.length === 0) throw new Error("missing environment variable OSTRA_PAD_JUDGE_URL");
+  if (sets.length === 0) throw new Error("missing environment variable ORLE_PAD_JUDGE_URL");
   return sets.map((s, i) => {
     const n = i === 0 ? "" : `_${i + 1}`;
-    const url = s.OSTRA_PAD_JUDGE_URL;
-    const model = s.OSTRA_PAD_JUDGE_MODEL;
-    const keyFile = s.OSTRA_PAD_JUDGE_KEY_FILE;
-    if (url === undefined || model === undefined || keyFile === undefined) throw new Error(`OSTRA_PAD_JUDGE_URL${n}, OSTRA_PAD_JUDGE_MODEL${n} and OSTRA_PAD_JUDGE_KEY_FILE${n} go together`);
-    const panelUrl = s.OSTRA_PAD_PANEL_JUDGE_URL ?? url;
-    for (const [name, u] of [[`OSTRA_PAD_JUDGE_URL${n}`, url], [`OSTRA_PAD_PANEL_JUDGE_URL${n}`, panelUrl]] as const) if (!/^https?:\/\//i.test(u)) throw new Error(`${name} must be an http(s) URL`);
+    const url = s.ORLE_PAD_JUDGE_URL;
+    const model = s.ORLE_PAD_JUDGE_MODEL;
+    const keyFile = s.ORLE_PAD_JUDGE_KEY_FILE;
+    if (url === undefined || model === undefined || keyFile === undefined) throw new Error(`ORLE_PAD_JUDGE_URL${n}, ORLE_PAD_JUDGE_MODEL${n} and ORLE_PAD_JUDGE_KEY_FILE${n} go together`);
+    const panelUrl = s.ORLE_PAD_PANEL_JUDGE_URL ?? url;
+    for (const [name, u] of [[`ORLE_PAD_JUDGE_URL${n}`, url], [`ORLE_PAD_PANEL_JUDGE_URL${n}`, panelUrl]] as const) if (!/^https?:\/\//i.test(u)) throw new Error(`${name} must be an http(s) URL`);
     const apiKey = readKey(keyFile);
-    if (apiKey === "") throw new Error(`${keyFile} (OSTRA_PAD_JUDGE_KEY_FILE${n}) is empty`);
-    const panelKey = s.OSTRA_PAD_PANEL_JUDGE_KEY_FILE === undefined ? apiKey : readKey(s.OSTRA_PAD_PANEL_JUDGE_KEY_FILE);
-    if (panelKey === "") throw new Error(`${s.OSTRA_PAD_PANEL_JUDGE_KEY_FILE} (OSTRA_PAD_PANEL_JUDGE_KEY_FILE${n}) is empty`);
-    return { url, model, apiKey, panelUrl, panelModel: s.OSTRA_PAD_PANEL_JUDGE_MODEL ?? model, panelKey };
+    if (apiKey === "") throw new Error(`${keyFile} (ORLE_PAD_JUDGE_KEY_FILE${n}) is empty`);
+    const panelKey = s.ORLE_PAD_PANEL_JUDGE_KEY_FILE === undefined ? apiKey : readKey(s.ORLE_PAD_PANEL_JUDGE_KEY_FILE);
+    if (panelKey === "") throw new Error(`${s.ORLE_PAD_PANEL_JUDGE_KEY_FILE} (ORLE_PAD_PANEL_JUDGE_KEY_FILE${n}) is empty`);
+    return { url, model, apiKey, panelUrl, panelModel: s.ORLE_PAD_PANEL_JUDGE_MODEL ?? model, panelKey };
   });
 }
 

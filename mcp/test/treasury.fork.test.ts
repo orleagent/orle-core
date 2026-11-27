@@ -30,7 +30,7 @@
 // oracle as it is), so the Forward runs on USDG put into the stock vault with anvil_dealERC20.
 // The relayer prices each request at Chainlink's ETH/USD, which on a fork stops at the fork block, and refuses an answer
 // older than ETH_USD_MAX_AGE_SECONDS (25 hours): everything up to the lock's delay (36 hours) goes through the relayer,
-// and the one Enter after that delay goes through the agent's own fee payer (OSTRA_RELAYER_URL off).
+// and the one Enter after that delay goes through the agent's own fee payer (ORLE_RELAYER_URL off).
 // Another holder's deposit into Raeto's USDG vault (450,000 USDG from a fresh account) stands for the vault's other
 // depositors: Raeto USDG held 940 USDG on 1 Nov 2026, whose 5% cap is under any break-even. Needs anvil on PATH.
 
@@ -229,23 +229,23 @@ test("the treasury of a version 4 vault, end to end through the relayer: refused
   };
   start(KEEPER, "keeper.env", logs.keeper);
   await waitFor(`http://${listen.keeper}/v1/health`).catch((err: unknown) => assert.fail(`${String(err)}\n${tails()}`));
-  start(RELAYER, "relayer.env", logs.relayer, { OSTRA_RELAYER_CLIENT_IP: "socket" });
+  start(RELAYER, "relayer.env", logs.relayer, { ORLE_RELAYER_CLIENT_IP: "socket" });
   await waitFor(`http://${listen.relayer}/v1/relayer`).catch((err: unknown) => assert.fail(`${String(err)}\n${tails()}`));
 
   const open = async (home: string, relayer = true) => {
     await mkdir(home, { mode: 0o700, recursive: true });
     return Agent.open(
       await loadConfig({
-        OSTRA_HOME: home,
-        OSTRA_DEPLOYMENT: LIVE_DEPLOYMENT,
-        OSTRA_RPC_URL: fork.url,
-        OSTRA_LOGS_RPC_URL: logsUrl,
-        OSTRA_RELAYER_URL: relayer ? `http://${listen.relayer}` : "off",
-        OSTRA_KEEPER_URL: "off",
-        OSTRA_AGGREGATOR_URL: "off",
-        OSTRA_ETH_RPC_URL: "off",
-        OSTRA_RAETO_URL: "off",
-        OSTRA_PAD_INDEXER_URL: "off",
+        ORLE_HOME: home,
+        ORLE_DEPLOYMENT: LIVE_DEPLOYMENT,
+        ORLE_RPC_URL: fork.url,
+        ORLE_LOGS_RPC_URL: logsUrl,
+        ORLE_RELAYER_URL: relayer ? `http://${listen.relayer}` : "off",
+        ORLE_KEEPER_URL: "off",
+        ORLE_AGGREGATOR_URL: "off",
+        ORLE_ETH_RPC_URL: "off",
+        ORLE_RAETO_URL: "off",
+        ORLE_PAD_INDEXER_URL: "off",
       }),
       () => {},
     );

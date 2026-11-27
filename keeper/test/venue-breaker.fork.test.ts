@@ -135,7 +135,7 @@ test("the venue breaker trips an offline agent's position after its venue's code
   const services = join(root, "services");
   const setup = await setupVenueBreaker({ servicesDir: services, deploymentPath: recordPath, rpcUrl: fork.url, fromBlock, log: () => {} });
   assert.equal(setup.funded, false, "its fee payer holds no ETH yet");
-  const env = { PATH: process.env.PATH ?? "", ...readEnv(await readFile(join(services, "venue-breaker.env"), "utf8")), OSTRA_LOGS_RPC_URL: fork.url };
+  const env = { PATH: process.env.PATH ?? "", ...readEnv(await readFile(join(services, "venue-breaker.env"), "utf8")), ORLE_LOGS_RPC_URL: fork.url };
   const once = async () => {
     const r = await run(process.execPath, [service, "once"], { env, timeout: 600_000 });
     const lines = r.stdout.trim().split("\n");

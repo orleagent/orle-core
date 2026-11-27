@@ -118,7 +118,7 @@ test("the judges over several APIs: a paid refusal with no fallback answer stays
     return new Response(JSON.stringify(GROK_ANSWER), { status: 200 });
   };
   const ps = judgeProviders(
-    { OSTRA_PAD_JUDGE_URL: "https://a.example/v1", OSTRA_PAD_JUDGE_MODEL: "m1", OSTRA_PAD_JUDGE_KEY_FILE: "/k", OSTRA_PAD_PANEL_JUDGE_MODEL: "f1", OSTRA_PAD_JUDGE_URL_2: "https://b.example/v1", OSTRA_PAD_JUDGE_MODEL_2: "m2", OSTRA_PAD_JUDGE_KEY_FILE_2: "/k" },
+    { ORLE_PAD_JUDGE_URL: "https://a.example/v1", ORLE_PAD_JUDGE_MODEL: "m1", ORLE_PAD_JUDGE_KEY_FILE: "/k", ORLE_PAD_PANEL_JUDGE_MODEL: "f1", ORLE_PAD_JUDGE_URL_2: "https://b.example/v1", ORLE_PAD_JUDGE_MODEL_2: "m2", ORLE_PAD_JUDGE_KEY_FILE_2: "/k" },
     () => "key",
   );
   const { judge } = failoverJudges(ps, { fetch: f });
@@ -135,17 +135,17 @@ test("the judges over several APIs: a paid refusal with no fallback answer stays
 test("the judging APIs from the environment: the panel on the judge's API and key unless set, each set whole", () => {
   const keys: Record<string, string> = { "/j1": "judge-one", "/j2": "judge-two", "/p1": "panel-one" };
   const read = (path: string) => keys[path] ?? "";
-  assert.throws(() => judgeProviders({}, read), /missing environment variable OSTRA_PAD_JUDGE_URL/);
+  assert.throws(() => judgeProviders({}, read), /missing environment variable ORLE_PAD_JUDGE_URL/);
   const ps = judgeProviders(
     {
-      OSTRA_PAD_JUDGE_URL: "https://first.example/v1",
-      OSTRA_PAD_JUDGE_MODEL: "j1",
-      OSTRA_PAD_JUDGE_KEY_FILE: "/j1",
-      OSTRA_PAD_PANEL_JUDGE_MODEL: "p1",
-      OSTRA_PAD_JUDGE_URL_2: "https://second.example/v1",
-      OSTRA_PAD_JUDGE_MODEL_2: "j2",
-      OSTRA_PAD_JUDGE_KEY_FILE_2: "/j2",
-      OSTRA_PAD_PANEL_JUDGE_MODEL_2: "p2",
+      ORLE_PAD_JUDGE_URL: "https://first.example/v1",
+      ORLE_PAD_JUDGE_MODEL: "j1",
+      ORLE_PAD_JUDGE_KEY_FILE: "/j1",
+      ORLE_PAD_PANEL_JUDGE_MODEL: "p1",
+      ORLE_PAD_JUDGE_URL_2: "https://second.example/v1",
+      ORLE_PAD_JUDGE_MODEL_2: "j2",
+      ORLE_PAD_JUDGE_KEY_FILE_2: "/j2",
+      ORLE_PAD_PANEL_JUDGE_MODEL_2: "p2",
     },
     read,
   );
@@ -154,16 +154,16 @@ test("the judging APIs from the environment: the panel on the judge's API and ke
     { url: "https://second.example/v1", model: "j2", apiKey: "judge-two", panelUrl: "https://second.example/v1", panelModel: "p2", panelKey: "judge-two" },
   ]);
   assert.deepEqual(ps.map(judgeSameApi), [true, true]);
-  const one = { OSTRA_PAD_JUDGE_URL: "https://first.example/v1", OSTRA_PAD_JUDGE_MODEL: "j1", OSTRA_PAD_JUDGE_KEY_FILE: "/j1" };
+  const one = { ORLE_PAD_JUDGE_URL: "https://first.example/v1", ORLE_PAD_JUDGE_MODEL: "j1", ORLE_PAD_JUDGE_KEY_FILE: "/j1" };
   // No panel model: the judge's model, on its API (no fallback between them: one model).
   const [same] = judgeProviders(one, read);
   assert.equal(same?.panelModel, "j1");
   assert.equal(judgeSameApi(same as never), false);
   // A panel of its own (another API and key): not the judge's fallback.
-  const [own] = judgeProviders({ ...one, OSTRA_PAD_PANEL_JUDGE_MODEL: "p1", OSTRA_PAD_PANEL_JUDGE_URL: "https://panel.example/v1", OSTRA_PAD_PANEL_JUDGE_KEY_FILE: "/p1" }, read);
+  const [own] = judgeProviders({ ...one, ORLE_PAD_PANEL_JUDGE_MODEL: "p1", ORLE_PAD_PANEL_JUDGE_URL: "https://panel.example/v1", ORLE_PAD_PANEL_JUDGE_KEY_FILE: "/p1" }, read);
   assert.deepEqual(own, { url: "https://first.example/v1", model: "j1", apiKey: "judge-one", panelUrl: "https://panel.example/v1", panelModel: "p1", panelKey: "panel-one" });
   assert.equal(judgeSameApi(own as never), false);
-  assert.throws(() => judgeProviders({ ...one, OSTRA_PAD_JUDGE_MODEL_2: "j2" }, read), /OSTRA_PAD_JUDGE_URL_2, OSTRA_PAD_JUDGE_MODEL_2 and OSTRA_PAD_JUDGE_KEY_FILE_2 go together/);
-  assert.throws(() => judgeProviders({ ...one, OSTRA_PAD_JUDGE_KEY_FILE: "/none" }, read), /is empty/);
-  assert.throws(() => judgeProviders({ ...one, OSTRA_PAD_PANEL_JUDGE_URL: "panel.example" }, read), /OSTRA_PAD_PANEL_JUDGE_URL must be an http\(s\) URL/);
+  assert.throws(() => judgeProviders({ ...one, ORLE_PAD_JUDGE_MODEL_2: "j2" }, read), /ORLE_PAD_JUDGE_URL_2, ORLE_PAD_JUDGE_MODEL_2 and ORLE_PAD_JUDGE_KEY_FILE_2 go together/);
+  assert.throws(() => judgeProviders({ ...one, ORLE_PAD_JUDGE_KEY_FILE: "/none" }, read), /is empty/);
+  assert.throws(() => judgeProviders({ ...one, ORLE_PAD_PANEL_JUDGE_URL: "panel.example" }, read), /ORLE_PAD_PANEL_JUDGE_URL must be an http\(s\) URL/);
 });

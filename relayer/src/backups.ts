@@ -11,7 +11,7 @@
 // another key and no older write can be replayed after it. At most
 // BACKUPS_PER_IP new names are taken per client IP address in 24 hours.
 //
-// Kept in OSTRA_RELAYER_DATA/relayer-backups.json (0600), written atomically.
+// Kept in ORLE_RELAYER_DATA/relayer-backups.json (0600), written atomically.
 
 import { mkdir, open, readFile, rename, stat } from "node:fs/promises";
 import { join } from "node:path";

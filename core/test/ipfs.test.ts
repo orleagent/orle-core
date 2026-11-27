@@ -1,8 +1,8 @@
 // Reading ipfs:// files through gateways in order (src/ipfs.ts): a gateway that refuses (429, as ipfs.io answers a
 // server) or serves other bytes than a raw CID names is passed over, sizes are capped. The gateways here are local
 // HTTP servers serving fixed bytes by path, as a gateway serves /ipfs/<cid>; the live test at the end reads the
-// registration file the Ostrapad check pinned on mainnet IPFS on 28 Oct 2026 (OSTRA_IPFS_LIVE=1: a network that can
-// reach the gateways; OSTRA_IPFS_GATEWAYS, when set, names the ones read through).
+// registration file the Ostrapad check pinned on mainnet IPFS on 28 Oct 2026 (ORLE_IPFS_LIVE=1: a network that can
+// reach the gateways; ORLE_IPFS_GATEWAYS, when set, names the ones read through).
 
 import assert from "node:assert/strict";
 import { createServer, type Server } from "node:http";
@@ -41,11 +41,11 @@ after(async () => {
   for (const g of servers) await new Promise((resolve) => g.server.close(resolve));
 });
 
-test("the default gateways: the Ostra uploader first, then Pinata's, then ipfs.io; OSTRA_IPFS_GATEWAYS replaces them", () => {
+test("the default gateways: the Ostra uploader first, then Pinata's, then ipfs.io; ORLE_IPFS_GATEWAYS replaces them", () => {
   assert.deepEqual(IPFS_GATEWAYS, ["https://relayer.ostraagent.xyz/v1/ipfs/", "https://gateway.pinata.cloud/ipfs/", "https://ipfs.io/ipfs/"]);
   assert.deepEqual(ipfsGateways({}), IPFS_GATEWAYS);
-  assert.deepEqual(ipfsGateways({ OSTRA_IPFS_GATEWAYS: " https://a.example/ipfs/ , http://127.0.0.1:8080/ipfs/ " }), ["https://a.example/ipfs/", "http://127.0.0.1:8080/ipfs/"]);
-  for (const bad of ["ftp://a/", "https://a.example/ipfs", ","]) assert.throws(() => ipfsGateways({ OSTRA_IPFS_GATEWAYS: bad }), /OSTRA_IPFS_GATEWAYS/, bad);
+  assert.deepEqual(ipfsGateways({ ORLE_IPFS_GATEWAYS: " https://a.example/ipfs/ , http://127.0.0.1:8080/ipfs/ " }), ["https://a.example/ipfs/", "http://127.0.0.1:8080/ipfs/"]);
+  for (const bad of ["ftp://a/", "https://a.example/ipfs", ","]) assert.throws(() => ipfsGateways({ ORLE_IPFS_GATEWAYS: bad }), /ORLE_IPFS_GATEWAYS/, bad);
 });
 
 test("a refusing gateway and one serving other bytes are passed over; the first right one answers", async () => {
@@ -71,7 +71,7 @@ test("a file over the cap is refused; a path under a CID is taken as served; oth
   assert.equal(right.hits, before, "nothing is fetched for a URI that is not ipfs://<cid>[/path]");
 });
 
-test("live: the Ostrapad check's registration file through the default gateways", { skip: process.env.OSTRA_IPFS_LIVE !== "1" ? "OSTRA_IPFS_LIVE=1 reads mainnet IPFS" : false, timeout: 120_000 }, async () => {
+test("live: the Ostrapad check's registration file through the default gateways", { skip: process.env.ORLE_IPFS_LIVE !== "1" ? "ORLE_IPFS_LIVE=1 reads mainnet IPFS" : false, timeout: 120_000 }, async () => {
   const uri = "ipfs://bafkreic3b5nwrx6tukviupgrnbmsj5mk2azvizsuj2a7kau67ld7tffu4e";
   const bytes = await ipfsBytes(uri, 65_536);
   assert.ok(bytes !== null, "the file is read");

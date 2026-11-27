@@ -92,7 +92,7 @@ export type BorroParts = {
   gasPrice?: () => Promise<bigint>;
   /**
    * Where event searches go (eth_getLogs over the vault's history: its EIP-1271 approvals); default `client`. The MCP
-   * passes OSTRA_LOGS_RPC_URL's (Robinhood Chain's public RPC by default), as for the launchpad and the swaps: an
+   * passes ORLE_LOGS_RPC_URL's (Robinhood Chain's public RPC by default), as for the launchpad and the swaps: an
    * agent's own RPC may cap eth_getLogs at a few blocks.
    */
   logsClient?: PublicClient;

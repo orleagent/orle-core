@@ -231,7 +231,7 @@ test("agent key searches up and down (roots and records, as AgentKey rebuilds it
   }
 });
 
-test("a hosted home: openKeys makes no seed and refuses a home holding one; loadConfig takes OSTRA_SIGNER_* only whole and hosted", async () => {
+test("a hosted home: openKeys makes no seed and refuses a home holding one; loadConfig takes ORLE_SIGNER_* only whole and hosted", async () => {
   await admin.create("frank");
   const epoch = await admin.rotate("frank");
   const tokenFile = join(dir, "frank.token");
@@ -253,13 +253,13 @@ test("a hosted home: openKeys makes no seed and refuses a home holding one; load
   assert.equal(existsSync(join(owned, MASTER_FILE)), true);
   await assert.rejects(openKeys(owned, null, signerConfig), /holds a seed/);
 
-  const base = { OSTRA_HOME: home, OSTRA_DEPLOYMENT: fileURLToPath(new URL("../../deployments/robinhood-mainnet.json", import.meta.url)) };
-  const vars = { OSTRA_SIGNER_SOCKET: signerConfig.socket, OSTRA_SIGNER_AGENT: "frank", OSTRA_SIGNER_TOKEN_FILE: tokenFile };
-  const hosted = { OSTRA_AGENT_OF: A(0xb8), OSTRA_HOSTED: "yes" };
+  const base = { ORLE_HOME: home, ORLE_DEPLOYMENT: fileURLToPath(new URL("../../deployments/robinhood-mainnet.json", import.meta.url)) };
+  const vars = { ORLE_SIGNER_SOCKET: signerConfig.socket, ORLE_SIGNER_AGENT: "frank", ORLE_SIGNER_TOKEN_FILE: tokenFile };
+  const hosted = { ORLE_AGENT_OF: A(0xb8), ORLE_HOSTED: "yes" };
   assert.equal((await loadConfig(base)).signer, null);
   assert.deepEqual((await loadConfig({ ...base, ...hosted, ...vars })).signer, { socket: signerConfig.socket, agent: "frank", tokenFile });
-  await assert.rejects(loadConfig({ ...base, ...hosted, OSTRA_SIGNER_SOCKET: signerConfig.socket }), /together/);
+  await assert.rejects(loadConfig({ ...base, ...hosted, ORLE_SIGNER_SOCKET: signerConfig.socket }), /together/);
   await assert.rejects(loadConfig({ ...base, ...vars }), /hosted agent/);
-  await assert.rejects(loadConfig({ ...base, OSTRA_HOSTED: "yes", ...vars }), /hosted agent/);
-  await assert.rejects(loadConfig({ ...base, ...hosted, ...vars, OSTRA_SIGNER_AGENT: "Frank" }), /agent id/);
+  await assert.rejects(loadConfig({ ...base, ORLE_HOSTED: "yes", ...vars }), /hosted agent/);
+  await assert.rejects(loadConfig({ ...base, ...hosted, ...vars, ORLE_SIGNER_AGENT: "Frank" }), /agent id/);
 });

@@ -1,4 +1,4 @@
-// The agent key of a version 5 vault another seed owns (OSTRA_AGENT_OF; decided 8 Nov 2026): this seed's WOTS keychain
+// The agent key of a version 5 vault another seed owns (ORLE_AGENT_OF; decided 8 Nov 2026): this seed's WOTS keychain
 // in its own domain (keys.ts agentKeychainId: the chain and the vault), and the spends it signs through
 // OstraVault.spendAsAgent within the vault's policy. The owner installs each key (SetAgentKey) from the root
 // agent_key_request gives; the agent never holds the owner's seed.
@@ -86,7 +86,7 @@ export type AgentKeyParts = {
   config: Config;
   /** This agent's own seed, for its agent keys (never the owner's seed): in memory, or a hosted agent's signer. */
   keys: AgentSeed;
-  /** The vault the agent key signs for (OSTRA_AGENT_OF). */
+  /** The vault the agent key signs for (ORLE_AGENT_OF). */
   vault: Address;
   folder: Folder;
 };

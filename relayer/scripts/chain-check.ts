@@ -70,19 +70,19 @@
 // the Solana relayer drive the agents' MCP servers and the aggregator, and
 // are ported with the MCP package.
 //
-// Environment: the keeper's variables (OSTRA_RPC_URL, OSTRA_DEPLOYMENT,
-// OSTRA_KEEPER_SECRETS, OSTRA_KEEPER_DATA, OSTRA_KEEPER_LISTEN,
-// OSTRA_KEEPER_FEE_RECIPIENT) with a keeper fee payer holding ETH, plus
-//   OSTRA_RELAYER_LISTEN   host:port for the relayer server
-//   OSTRA_CHECK_FUNDER     file (0600) with the 32-byte hex private key of an
+// Environment: the keeper's variables (ORLE_RPC_URL, ORLE_DEPLOYMENT,
+// ORLE_KEEPER_SECRETS, ORLE_KEEPER_DATA, ORLE_KEEPER_LISTEN,
+// ORLE_KEEPER_FEE_RECIPIENT) with a keeper fee payer holding ETH, plus
+//   ORLE_RELAYER_LISTEN   host:port for the relayer server
+//   ORLE_CHECK_FUNDER     file (0600) with the 32-byte hex private key of an
 //                          account holding ETH and tokens: 20 times the price of
 //                          a createVault plus 0.05 (about 0.35 at 0.02 gwei);
 //                          all of it comes back at the end but the gas
-//   OSTRA_CHECK_STATE      directory (0700) for this check's keys and records;
+//   ORLE_CHECK_STATE      directory (0700) for this check's keys and records;
 //                          each run keeps its keys there, so funds can be
 //                          recovered if a run stops half-way
-//   OSTRA_CHECK_RECOVER    optional: the name of a run directory (run-...) in
-//                          OSTRA_CHECK_STATE whose cleanup did not finish; the
+//   ORLE_CHECK_RECOVER    optional: the name of a run directory (run-...) in
+//                          ORLE_CHECK_STATE whose cleanup did not finish; the
 //                          check then runs only that cleanup, from that run's keys
 
 import { spawn, type ChildProcess } from "node:child_process";
@@ -260,15 +260,15 @@ async function waitHttp(url: string, seconds: number): Promise<void> {
 type Posted = { status: number; body: Record<string, unknown> | null; headers: Headers };
 
 async function main(): Promise<void> {
-  const rpcUrl = required("OSTRA_RPC_URL");
-  const d = parseDeployment(JSON.parse(await readFile(required("OSTRA_DEPLOYMENT"), "utf8")));
+  const rpcUrl = required("ORLE_RPC_URL");
+  const d = parseDeployment(JSON.parse(await readFile(required("ORLE_DEPLOYMENT"), "utf8")));
   const token = d.token;
-  const keeperListen = parseListen(required("OSTRA_KEEPER_LISTEN"));
-  const relayerListen = parseListen(required("OSTRA_RELAYER_LISTEN"));
-  const funder = privateKeyToAccount(await readKey(required("OSTRA_CHECK_FUNDER")));
-  const stateDir = required("OSTRA_CHECK_STATE");
-  const recoverRun = process.env.OSTRA_CHECK_RECOVER === undefined || process.env.OSTRA_CHECK_RECOVER === "" ? undefined : process.env.OSTRA_CHECK_RECOVER;
-  if (recoverRun !== undefined && !/^run-[0-9]+$/.test(recoverRun)) throw new Error("OSTRA_CHECK_RECOVER must be a run directory name (run-<number>)");
+  const keeperListen = parseListen(required("ORLE_KEEPER_LISTEN"));
+  const relayerListen = parseListen(required("ORLE_RELAYER_LISTEN"));
+  const funder = privateKeyToAccount(await readKey(required("ORLE_CHECK_FUNDER")));
+  const stateDir = required("ORLE_CHECK_STATE");
+  const recoverRun = process.env.ORLE_CHECK_RECOVER === undefined || process.env.ORLE_CHECK_RECOVER === "" ? undefined : process.env.ORLE_CHECK_RECOVER;
+  if (recoverRun !== undefined && !/^run-[0-9]+$/.test(recoverRun)) throw new Error("ORLE_CHECK_RECOVER must be a run directory name (run-<number>)");
 
   const transport = retryingHttp(rpcUrl);
   const client = createPublicClient({ chain: robinhoodChain, transport }) as PublicClient;
@@ -309,12 +309,12 @@ async function main(): Promise<void> {
   console.log(`funder ${funder.address}, run state ${runDir}${recoverRun === undefined ? "" : " (recovery only)"}`);
 
   const baseEnv: Record<string, string> = {};
-  for (const name of ["PATH", "HOME", "OSTRA_RPC_URL", "OSTRA_DEPLOYMENT"]) {
+  for (const name of ["PATH", "HOME", "ORLE_RPC_URL", "ORLE_DEPLOYMENT"]) {
     const value = process.env[name];
     if (value !== undefined && value !== "") baseEnv[name] = value;
   }
   const keeperEnv: Record<string, string> = { ...baseEnv };
-  for (const name of ["OSTRA_KEEPER_SECRETS", "OSTRA_KEEPER_DATA", "OSTRA_KEEPER_LISTEN", "OSTRA_KEEPER_FEE_RECIPIENT"]) {
+  for (const name of ["ORLE_KEEPER_SECRETS", "ORLE_KEEPER_DATA", "ORLE_KEEPER_LISTEN", "ORLE_KEEPER_FEE_RECIPIENT"]) {
     const value = process.env[name];
     if (value !== undefined && value !== "") keeperEnv[name] = value;
   }
@@ -324,11 +324,11 @@ async function main(): Promise<void> {
   const relayerData = join(runDir, "relayer-data");
   const relayerEnv = (vault: Address): Record<string, string> => ({
     ...baseEnv,
-    OSTRA_KEEPER_URL: keeperUrl,
-    OSTRA_RELAYER_VAULT: vault,
-    OSTRA_RELAYER_SECRETS: relayerSecrets,
-    OSTRA_RELAYER_DATA: relayerData,
-    OSTRA_RELAYER_LISTEN: `${relayerListen.host}:${relayerListen.port}`,
+    ORLE_KEEPER_URL: keeperUrl,
+    ORLE_RELAYER_VAULT: vault,
+    ORLE_RELAYER_SECRETS: relayerSecrets,
+    ORLE_RELAYER_DATA: relayerData,
+    ORLE_RELAYER_LISTEN: `${relayerListen.host}:${relayerListen.port}`,
   });
   const serverScript = fileURLToPath(new URL("../src/server.ts", import.meta.url));
   const keeper = new Proc("keeper", fileURLToPath(new URL("../../keeper/src/main.ts", import.meta.url)), keeperEnv);
@@ -767,7 +767,7 @@ async function main(): Promise<void> {
 }
 
 main().catch((err: unknown) => {
-  const url = process.env.OSTRA_RPC_URL;
+  const url = process.env.ORLE_RPC_URL;
   const message = err instanceof Error ? (err.stack ?? err.message) : String(err);
   console.error(url === undefined || url === "" ? message : message.split(url).join("<rpc>"));
   process.exit(1);

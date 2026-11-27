@@ -1,23 +1,23 @@
 // Ostra AI through the MCP server, as an agent runs it, against the configured chain and Ostra AI: the server
-// (src/server.ts, or an installed npm package's bundle named by OSTRA_CHECK_MCP) is spawned over stdio on
-// OSTRA_CHECK_HOME, an agent whose vault holds USDG. Every payment is real: a channel of the vault to Ostra AI's vault.
+// (src/server.ts, or an installed npm package's bundle named by ORLE_CHECK_MCP) is spawned over stdio on
+// ORLE_CHECK_HOME, an agent whose vault holds USDG. Every payment is real: a channel of the vault to Ostra AI's vault.
 //
 //   1. The server lists ostra_ai, ostra_ai_job and ostra_ai_credit; open_vault finds the vault; it holds the run's
 //      USDG (else the script prints `FUND <vault> <base units> <USDG>` and waits for it).
 //   2. A text task (cheapest, at most TEXT_MAX_PRICE): answered 200, paid from a channel of the vault opened with
 //      CHANNEL_DEPOSIT, the answer naming the model and what it charged, cost and credited; no upstream is named.
 //   3. The same task again: paid from the same channel, the vault's credit paying part of it.
-//   4. An image task (cheapest, at most IMAGE_MAX_PRICE): the image saved as a file in OSTRA_CHECK_HOME/ai, a PNG,
+//   4. An image task (cheapest, at most IMAGE_MAX_PRICE): the image saved as a file in ORLE_CHECK_HOME/ai, a PNG,
 //      JPEG or WebP.
-//   5. A video task (cheapest, VIDEO_DURATION s at VIDEO_RESOLUTION, at most VIDEO_MAX_PRICE; OSTRA_CHECK_VIDEO=off
+//   5. A video task (cheapest, VIDEO_DURATION s at VIDEO_RESOLUTION, at most VIDEO_MAX_PRICE; ORLE_CHECK_VIDEO=off
 //      skips it): a job, followed with ostra_ai_job until it completes; the video saved as a file (an MP4).
 //   6. ostra_ai_credit: the vault's credit is what the tasks did not cost, less what the second task used.
 //   7. The channel: Ostra AI's server closes it once idle (5 minutes) through the Ostra keeper, which refunds its
 //      unused deposit to the vault; the script waits up to CLOSE_WAIT_MS for that and checks the vault got it.
 //
-// Environment: OSTRA_CHECK_HOME (required, kept), OSTRA_CHECK_MCP, OSTRA_CHECK_VIDEO, OSTRA_CHECK_FUND_SECONDS (default
-// 3600), OSTRA_CHECK_DEPLOYMENT (the record the script reads the channel's contract from), and what the server reads (OSTRA_DEPLOYMENT, OSTRA_SWAP_DEPLOYMENT, OSTRA_RPC_URL or OSTRA_RPC_URL_FILE,
-// OSTRA_RELAYER_URL, OSTRA_AI_URL, ...), passed on as they are. The RPC URL is never printed.
+// Environment: ORLE_CHECK_HOME (required, kept), ORLE_CHECK_MCP, ORLE_CHECK_VIDEO, ORLE_CHECK_FUND_SECONDS (default
+// 3600), ORLE_CHECK_DEPLOYMENT (the record the script reads the channel's contract from), and what the server reads (ORLE_DEPLOYMENT, ORLE_SWAP_DEPLOYMENT, ORLE_RPC_URL or ORLE_RPC_URL_FILE,
+// ORLE_RELAYER_URL, ORLE_AI_URL, ...), passed on as they are. The RPC URL is never printed.
 
 import { readFile, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -64,8 +64,8 @@ function required(name: string): string {
 }
 
 async function rpcUrl(): Promise<string> {
-  const direct = process.env.OSTRA_RPC_URL;
-  const file = process.env.OSTRA_RPC_URL_FILE;
+  const direct = process.env.ORLE_RPC_URL;
+  const file = process.env.ORLE_RPC_URL_FILE;
   if (direct !== undefined && direct !== "") return direct;
   if (file === undefined || file === "") return ROBINHOOD_PUBLIC_RPC;
   const mode = (await stat(file)).mode & 0o777;
@@ -100,23 +100,23 @@ async function aiTask(client: Client, args: Record<string, unknown>): Promise<An
 }
 
 async function main(): Promise<void> {
-  const home = required("OSTRA_CHECK_HOME");
-  const entry = process.env.OSTRA_CHECK_MCP || fileURLToPath(new URL("../src/server.ts", import.meta.url));
-  const video = (process.env.OSTRA_CHECK_VIDEO || "on") === "on";
-  const fundSeconds = Number(process.env.OSTRA_CHECK_FUND_SECONDS || "3600");
+  const home = required("ORLE_CHECK_HOME");
+  const entry = process.env.ORLE_CHECK_MCP || fileURLToPath(new URL("../src/server.ts", import.meta.url));
+  const video = (process.env.ORLE_CHECK_VIDEO || "on") === "on";
+  const fundSeconds = Number(process.env.ORLE_CHECK_FUND_SECONDS || "3600");
   const url = await rpcUrl();
   rpcSecret = url;
   const chain = createPublicClient({ chain: robinhoodChain, transport: http(url, { retryCount: 5, retryDelay: 2_000, timeout: 60_000 }) }) as PublicClient;
   const balance = (who: Address) => chain.readContract({ address: USDG, abi: erc20Abi, functionName: "balanceOf", args: [who] }) as Promise<bigint>;
-  // The record the script reads the channel's contract from: OSTRA_CHECK_DEPLOYMENT (not passed to the server, which then
-  // runs on what an installed package carries, its service URLs among it), else OSTRA_DEPLOYMENT.
-  const recordPath = process.env.OSTRA_CHECK_DEPLOYMENT || process.env.OSTRA_DEPLOYMENT;
-  if (recordPath === undefined || recordPath === "") throw new Error("set OSTRA_CHECK_DEPLOYMENT (or OSTRA_DEPLOYMENT) to Ostra's deployment record");
+  // The record the script reads the channel's contract from: ORLE_CHECK_DEPLOYMENT (not passed to the server, which then
+  // runs on what an installed package carries, its service URLs among it), else ORLE_DEPLOYMENT.
+  const recordPath = process.env.ORLE_CHECK_DEPLOYMENT || process.env.ORLE_DEPLOYMENT;
+  if (recordPath === undefined || recordPath === "") throw new Error("set ORLE_CHECK_DEPLOYMENT (or ORLE_DEPLOYMENT) to Ostra's deployment record");
   const deployment = JSON.parse(await readFile(recordPath, "utf8")) as { batchSettlement: Address };
 
   const env: Record<string, string> = {};
-  for (const [name, value] of Object.entries(process.env)) if (value !== undefined && !name.startsWith("OSTRA_CHECK_")) env[name] = value;
-  env.OSTRA_HOME = home;
+  for (const [name, value] of Object.entries(process.env)) if (value !== undefined && !name.startsWith("ORLE_CHECK_")) env[name] = value;
+  env.ORLE_HOME = home;
   const transport = new StdioClientTransport({ command: process.execPath, args: [entry], env, stderr: "pipe" });
   let stderr = "";
   transport.stderr?.on("data", (d: Buffer) => {

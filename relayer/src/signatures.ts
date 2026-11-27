@@ -41,7 +41,7 @@
 // record waits while the vault's nonce is below its own.
 // Signatures are not secret once sent, so nothing here is.
 //
-// The records are one JSON file in OSTRA_RELAYER_DATA, written atomically
+// The records are one JSON file in ORLE_RELAYER_DATA, written atomically
 // (temporary file, fsync, rename) under one lock, like the ledger.
 
 import { mkdir, open, readFile, rename, stat } from "node:fs/promises";

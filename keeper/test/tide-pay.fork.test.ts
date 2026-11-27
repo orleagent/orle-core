@@ -160,13 +160,13 @@ async function spend(vault: VaultService, action: number, params: Hex): Promise<
 async function pay(phase: "check" | "root" | "pay" | "manual" | "check manual", stopAt?: string): Promise<{ ok: boolean; out: string }> {
   const env = {
     ...process.env,
-    OSTRA_RPC_URL_FILE: join(root, "rpc.url"),
-    OSTRA_DEPLOYER_KEY_FILE: join(root, "owner.key"),
-    OSTRA_TIDE_RESULTS: root,
-    OSTRA_TIDE_PAY_BATCH: "20",
-    OSTRA_TIDE_TEST_STOP: stopAt ?? "",
-    OSTRA_TIDE_LINKS: join(root, "tide-links.json"),
-    OSTRA_STATS_OWN: join(root, "own.tsv"),
+    ORLE_RPC_URL_FILE: join(root, "rpc.url"),
+    ORLE_DEPLOYER_KEY_FILE: join(root, "owner.key"),
+    ORLE_TIDE_RESULTS: root,
+    ORLE_TIDE_PAY_BATCH: "20",
+    ORLE_TIDE_TEST_STOP: stopAt ?? "",
+    ORLE_TIDE_LINKS: join(root, "tide-links.json"),
+    ORLE_STATS_OWN: join(root, "own.tsv"),
   };
   try {
     const r = await run(process.execPath, ["scripts/tide-pay.ts", ...phase.split(" "), "1"], { env, cwd: join(import.meta.dirname, ".."), timeout: 600_000 });

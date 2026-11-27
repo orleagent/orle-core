@@ -175,12 +175,12 @@ before(async () => {
   const env = {
     PATH: process.env.PATH ?? "",
     HOME: process.env.HOME ?? root,
-    OSTRA_RPC_URL: fork.url,
-    OSTRA_DEPLOYMENT: join(root, "deployment.json"),
-    OSTRA_KEEPER_SECRETS: join(root, "keeper-secrets"),
-    OSTRA_KEEPER_DATA: join(root, "keeper-data"),
-    OSTRA_KEEPER_LISTEN: `127.0.0.1:${port}`,
-    OSTRA_KEEPER_FEE_RECIPIENT: feeRecipient,
+    ORLE_RPC_URL: fork.url,
+    ORLE_DEPLOYMENT: join(root, "deployment.json"),
+    ORLE_KEEPER_SECRETS: join(root, "keeper-secrets"),
+    ORLE_KEEPER_DATA: join(root, "keeper-data"),
+    ORLE_KEEPER_LISTEN: `127.0.0.1:${port}`,
+    ORLE_KEEPER_FEE_RECIPIENT: feeRecipient,
   };
   keeperChild = spawn(process.execPath, [fileURLToPath(new URL("../../keeper/src/main.ts", import.meta.url))], { env, stdio: ["ignore", "pipe", "pipe"] });
   keeperChild.stdout?.on("data", (c: Buffer) => logs.push(`keeper | ${c.toString("utf8").trim()}`));

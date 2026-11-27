@@ -1,15 +1,15 @@
 // Runtime configuration, read from the environment once at start-up, and the
 // aggregator rules decided in design v0.3 (the same on Robinhood Chain, v0.4).
 //
-//   OSTRA_RPC_URL              RPC endpoint of Robinhood Chain (chain 4663); never
+//   ORLE_RPC_URL              RPC endpoint of Robinhood Chain (chain 4663); never
 //                              printed, it may carry an API key
-//   OSTRA_DEPLOYMENT           path of the deployment record (sdk deployOstra):
+//   ORLE_DEPLOYMENT           path of the deployment record (sdk deployOstra):
 //                              the pool the aggregator serves and its token
-//   OSTRA_AGGREGATOR_SECRETS   directory (0700) of the aggregator key: it sends
+//   ORLE_AGGREGATOR_SECRETS   directory (0700) of the aggregator key: it sends
 //                              createBatch, appendLeaves, sealBatch and
 //                              closeBatch, and pays their gas in ETH
-//   OSTRA_AGGREGATOR_DATA      directory (0700) of the aggregator state
-//   OSTRA_AGGREGATOR_LISTEN    host:port of the HTTP endpoint, e.g. 127.0.0.1:4500
+//   ORLE_AGGREGATOR_DATA      directory (0700) of the aggregator state
+//   ORLE_AGGREGATOR_LISTEN    host:port of the HTTP endpoint, e.g. 127.0.0.1:4500
 //                              (served to depositors through an HTTPS proxy)
 
 import { readFileSync } from "node:fs";
@@ -83,12 +83,12 @@ function required(env: NodeJS.ProcessEnv, name: string): string {
 /** "host:port" with a port from 1 to 65535. */
 export function parseListen(text: string): { host: string; port: number } {
   const at = text.lastIndexOf(":");
-  if (at <= 0) throw new Error("OSTRA_AGGREGATOR_LISTEN must be host:port");
+  if (at <= 0) throw new Error("ORLE_AGGREGATOR_LISTEN must be host:port");
   const host = text.slice(0, at);
   const portText = text.slice(at + 1);
-  if (!/^[0-9]+$/.test(portText)) throw new Error("OSTRA_AGGREGATOR_LISTEN must be host:port");
+  if (!/^[0-9]+$/.test(portText)) throw new Error("ORLE_AGGREGATOR_LISTEN must be host:port");
   const port = Number(portText);
-  if (port < 1 || port > 65_535) throw new Error("OSTRA_AGGREGATOR_LISTEN port must be 1..65535");
+  if (port < 1 || port > 65_535) throw new Error("ORLE_AGGREGATOR_LISTEN port must be 1..65535");
   return { host, port };
 }
 
@@ -97,19 +97,19 @@ function readDeployment(path: string): Deployment {
   try {
     json = JSON.parse(readFileSync(path, "utf8"));
   } catch (err) {
-    throw new Error(`OSTRA_DEPLOYMENT ${path} could not be read: ${(err as Error).message}`);
+    throw new Error(`ORLE_DEPLOYMENT ${path} could not be read: ${(err as Error).message}`);
   }
   return parseDeployment(json);
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
-  const rpcUrl = required(env, "OSTRA_RPC_URL");
-  const deployment = readDeployment(required(env, "OSTRA_DEPLOYMENT"));
+  const rpcUrl = required(env, "ORLE_RPC_URL");
+  const deployment = readDeployment(required(env, "ORLE_DEPLOYMENT"));
   return {
     rpcUrl,
     deployment,
-    secretsDir: required(env, "OSTRA_AGGREGATOR_SECRETS"),
-    dataDir: required(env, "OSTRA_AGGREGATOR_DATA"),
-    listen: parseListen(required(env, "OSTRA_AGGREGATOR_LISTEN")),
+    secretsDir: required(env, "ORLE_AGGREGATOR_SECRETS"),
+    dataDir: required(env, "ORLE_AGGREGATOR_DATA"),
+    listen: parseListen(required(env, "ORLE_AGGREGATOR_LISTEN")),
   };
 }

@@ -2,7 +2,7 @@
 // vaultV5FromBlock it reads that one block of the vault beacon's logs, and it comes to the same block as the scan of the
 // beacon's history, which it falls back to when the record has no such block or names a block without the upgrade.
 //
-//   OSTRA_RPC_URL   the RPC to read through (default: the public Robinhood Chain RPC; never printed)
+//   ORLE_RPC_URL   the RPC to read through (default: the public Robinhood Chain RPC; never printed)
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -10,7 +10,7 @@ import { test } from "node:test";
 import { parseDeployment, robinhoodClient } from "@orle-agent/sdk";
 import { V5Service, type V5Parts } from "../src/index.ts";
 
-const url = process.env.OSTRA_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
+const url = process.env.ORLE_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
 const live = parseDeployment(JSON.parse(readFileSync(new URL("../../deployments/robinhood-mainnet.json", import.meta.url), "utf8")));
 
 /** A V5Service over the live chain whose logs client counts its eth_getLogs requests. */

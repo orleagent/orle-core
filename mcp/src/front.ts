@@ -4,9 +4,9 @@
 // the inner network, which has no published port and no way out but the egress. Nothing is parsed or logged here but
 // the front's own start: the requests are the gateway's to read.
 //
-//   OSTRA_FRONT_LISTEN       host:port (default 0.0.0.0:8080)
-//   OSTRA_FRONT_TARGET       host:port of the gateway (default gateway:4920)
-//   OSTRA_FRONT_MAX          connections at once (default 4096)
+//   ORLE_FRONT_LISTEN       host:port (default 0.0.0.0:8080)
+//   ORLE_FRONT_TARGET       host:port of the gateway (default gateway:4920)
+//   ORLE_FRONT_MAX          connections at once (default 4096)
 
 import { connect, createServer, type Server, type Socket } from "node:net";
 import { isEntry } from "./entry.ts";
@@ -52,10 +52,10 @@ export async function startFront(o: { listen: { host: string; port: number }; ta
 }
 
 async function main(): Promise<void> {
-  const listen = hostPort(process.env.OSTRA_FRONT_LISTEN ?? "0.0.0.0:8080", "OSTRA_FRONT_LISTEN");
-  const target = hostPort(process.env.OSTRA_FRONT_TARGET ?? "gateway:4920", "OSTRA_FRONT_TARGET");
-  const max = Number(process.env.OSTRA_FRONT_MAX ?? "4096");
-  if (!Number.isInteger(max) || max < 1 || max > 65_536) throw new Error("OSTRA_FRONT_MAX is a whole number from 1 to 65536");
+  const listen = hostPort(process.env.ORLE_FRONT_LISTEN ?? "0.0.0.0:8080", "ORLE_FRONT_LISTEN");
+  const target = hostPort(process.env.ORLE_FRONT_TARGET ?? "gateway:4920", "ORLE_FRONT_TARGET");
+  const max = Number(process.env.ORLE_FRONT_MAX ?? "4096");
+  if (!Number.isInteger(max) || max < 1 || max > 65_536) throw new Error("ORLE_FRONT_MAX is a whole number from 1 to 65536");
   const server = await startFront({ listen, target, max });
   process.stderr.write(`${JSON.stringify({ t: new Date().toISOString(), event: "listening", listen: `${listen.host}:${listen.port}` })}\n`);
   const stop = () => server.close(() => process.exit(0));

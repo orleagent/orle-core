@@ -56,7 +56,7 @@ function keyRoot0(seed: Uint8Array, owner: Address): string {
 test("rekey: the same seed under a new passphrase; the old one no longer opens the file; the old file kept beside it", () => {
   const seedFile = join(dir, "owner-seed.json");
   const state = join(dir, "owner-state");
-  const env = { PATH: process.env.PATH ?? "", OSTRA_OWNER_SEED_FILE: seedFile, OSTRA_OWNER_STATE: state };
+  const env = { PATH: process.env.PATH ?? "", ORLE_OWNER_SEED_FILE: seedFile, ORLE_OWNER_STATE: state };
   const secrets: string[] = [OLD, NEW];
   const run = (args: string[], input: string, extra: Record<string, string> = {}) => {
     const r = spawnSync(process.execPath, [script, ...args], { env: { ...env, ...extra }, input, encoding: "utf8", timeout: 300_000 });
@@ -87,7 +87,7 @@ test("rekey: the same seed under a new passphrase; the old one no longer opens t
   // The seed file named through a symbolic link: refused, the file and the link as they were.
   const link = join(dir, "owner-seed-link.json");
   symlinkSync(seedFile, link);
-  const linked = run(["rekey"], `${OLD}\n${NEW}\n${NEW}\n`, { OSTRA_OWNER_SEED_FILE: link });
+  const linked = run(["rekey"], `${OLD}\n${NEW}\n${NEW}\n`, { ORLE_OWNER_SEED_FILE: link });
   assert.notEqual(linked.status, 0);
   assert.match(linked.stderr, /is a symbolic link/);
   assert.equal(readFileSync(seedFile, "utf8"), original);

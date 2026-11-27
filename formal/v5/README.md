@@ -46,11 +46,11 @@ stops and cancels).
 gcc -std=c11 -O2 -o formal/v5/diff/build/replay formal/v5/diff/replay.c formal/v5/model/ostra_v5_model.c
 gcc -std=c11 -O2 -o formal/v5/diff/build/props_check formal/v5/check/props_check.c formal/v5/model/ostra_v5_model.c
 formal/v5/diff/build/props_check 1000000 80
-OSTRA_MODEL_REPLAY=$PWD/formal/v5/diff/build/replay FOUNDRY_FUZZ_RUNS=2000 \
+ORLE_MODEL_REPLAY=$PWD/formal/v5/diff/build/replay FOUNDRY_FUZZ_RUNS=2000 \
   forge test --ffi --match-path test/formal/V5ModelDiff.fork.t.sol
 ```
 
-With `OSTRA_MODEL_STATS=<file>`, the replay appends one line per step (`<op> <outcome>`): what the runs covered.
+With `ORLE_MODEL_STATS=<file>`, the replay appends one line per step (`<op> <outcome>`): what the runs covered.
 
 ## Results
 

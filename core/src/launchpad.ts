@@ -270,7 +270,7 @@ export type LaunchpadParts = {
   buyerSender: Sender;
   creator: VaultService;
   creatorSender: Sender;
-  /** The RPC for long log windows (OSTRA_LOGS_RPC_URL); default `client`. */
+  /** The RPC for long log windows (ORLE_LOGS_RPC_URL); default `client`. */
   logsClient?: PublicClient;
 };
 

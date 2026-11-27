@@ -3,7 +3,7 @@
 // server run as their own processes from their environment, as on the VPS.
 // The launchpad is deployed next to Ostra (the launchpad step runs), and the
 // pair steps run with NVDA, the real Robinhood stock token, and ETH
-// (OSTRA_CHECK_PAIRS). The fork only stands in for funding: the funder gets
+// (ORLE_CHECK_PAIRS). The fork only stands in for funding: the funder gets
 // 200 USDG (anvil_dealERC20; the check uses about 30 times the price of a
 // createVault plus 1, for the launchpad step twice the price of a launch at
 // the fork's gas price plus 2, for the pair steps three times that price plus
@@ -137,17 +137,17 @@ test("scripts/chain-check.ts passes against the keeper, relayer and seller serve
   const env = {
     PATH: process.env.PATH ?? "",
     HOME: process.env.HOME ?? root,
-    OSTRA_RPC_URL: fork.url,
-    OSTRA_DEPLOYMENT: join(root, "deployment.json"),
-    OSTRA_KEEPER_SECRETS: secrets,
-    OSTRA_KEEPER_DATA: join(root, "keeper-data"),
-    OSTRA_KEEPER_LISTEN: `127.0.0.1:${await freePort()}`,
-    OSTRA_KEEPER_FEE_RECIPIENT: feeRecipient,
-    OSTRA_RELAYER_LISTEN: `127.0.0.1:${await freePort()}`,
-    OSTRA_MERCHANT_LISTEN: `127.0.0.1:${await freePort()}`,
-    OSTRA_CHECK_FUNDER: join(root, "funder.key"),
-    OSTRA_CHECK_STATE: join(root, "check"),
-    OSTRA_CHECK_PAIRS: PAIR_STOCK.symbol,
+    ORLE_RPC_URL: fork.url,
+    ORLE_DEPLOYMENT: join(root, "deployment.json"),
+    ORLE_KEEPER_SECRETS: secrets,
+    ORLE_KEEPER_DATA: join(root, "keeper-data"),
+    ORLE_KEEPER_LISTEN: `127.0.0.1:${await freePort()}`,
+    ORLE_KEEPER_FEE_RECIPIENT: feeRecipient,
+    ORLE_RELAYER_LISTEN: `127.0.0.1:${await freePort()}`,
+    ORLE_MERCHANT_LISTEN: `127.0.0.1:${await freePort()}`,
+    ORLE_CHECK_FUNDER: join(root, "funder.key"),
+    ORLE_CHECK_STATE: join(root, "check"),
+    ORLE_CHECK_PAIRS: PAIR_STOCK.symbol,
   };
   const script = fileURLToPath(new URL("../scripts/chain-check.ts", import.meta.url));
   const child = spawn(process.execPath, [script], { env, stdio: ["ignore", "pipe", "pipe"] });

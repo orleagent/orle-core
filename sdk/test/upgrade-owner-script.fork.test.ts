@@ -67,7 +67,7 @@ test("the beacons go to a WOTS-keyed owner; an upgrade waits 72 hours, then anyo
   writeFileSync(key, `${DEV_KEY_3}\n`, { mode: 0o600 });
   writeFileSync(rpcFile, `${fork.url}\n`, { mode: 0o600 });
   // The lock scan reads the factory's logs from the fork itself, so it sees vaults made on the fork too.
-  const env = { OSTRA_DEPLOYER_KEY_FILE: key, OSTRA_RPC_URL_FILE: rpcFile, OSTRA_DEPLOYMENT: record, OSTRA_OWNER_SEED_FILE: seedFile, OSTRA_OWNER_STATE: join(dir, "owner-state"), OSTRA_LOGS_RPC_URL: fork.url };
+  const env = { ORLE_DEPLOYER_KEY_FILE: key, ORLE_RPC_URL_FILE: rpcFile, ORLE_DEPLOYMENT: record, ORLE_OWNER_SEED_FILE: seedFile, ORLE_OWNER_STATE: join(dir, "owner-state"), ORLE_LOGS_RPC_URL: fork.url };
   const run = (args: string[], input = `${PASSPHRASE}\n`, extra: Record<string, string> = {}) => {
     const r = spawnSync(process.execPath, [script, ...args], { env: { PATH: process.env.PATH ?? "", ...env, ...extra }, input, encoding: "utf8", timeout: 600_000 });
     assert.ok(!r.stdout.includes(DEV_KEY_3.slice(2)) && !r.stderr.includes(DEV_KEY_3.slice(2)), "the key is never printed");
@@ -114,7 +114,7 @@ test("the beacons go to a WOTS-keyed owner; an upgrade waits 72 hours, then anyo
   // A record naming another vault beacon is refused before anything else: the vault beacon's checks would not apply.
   const otherRecord = join(dir, "other-deployment.json");
   writeFileSync(otherRecord, `${JSON.stringify({ ...d, vaultBeacon: d.poolBeacon }, null, 2)}\n`, { mode: 0o644 });
-  const otherRun = run(["status"], "", { OSTRA_DEPLOYMENT: otherRecord });
+  const otherRun = run(["status"], "", { ORLE_DEPLOYMENT: otherRecord });
   assert.notEqual(otherRun.status, 0);
   assert.match(otherRun.stderr, new RegExp(`names the vault beacon ${d.poolBeacon}, not the live one \\(${OSTRA_VAULT_BEACON}\\)`));
 
@@ -172,14 +172,14 @@ test("the beacons go to a WOTS-keyed owner; an upgrade waits 72 hours, then anyo
     assert.notEqual(refused.status, 0, args.join(" "));
     assert.match(refused.stderr, /is not the vault implementation upgrade-vault\.ts prepared|not exactly upgradeTo/);
   }
-  // A change of the vault beacon's owner only with OSTRA_ALLOW_BEACON_OWNERSHIP=1; any other call to it never.
+  // A change of the vault beacon's owner only with ORLE_ALLOW_BEACON_OWNERSHIP=1; any other call to it never.
   for (const data of [
     encodeFunctionData({ abi: upgradeableBeaconAbi, functionName: "transferOwnership", args: [testOwner] }),
     encodeFunctionData({ abi: upgradeableBeaconAbi, functionName: "renounceOwnership" }),
   ]) {
     const refused = run(["schedule", live.vaultBeacon, data]);
     assert.notEqual(refused.status, 0);
-    assert.match(refused.stderr, /would change who owns the vault beacon .*OSTRA_ALLOW_BEACON_OWNERSHIP=1/);
+    assert.match(refused.stderr, /would change who owns the vault beacon .*ORLE_ALLOW_BEACON_OWNERSHIP=1/);
   }
   const otherCall = run(["schedule", live.vaultBeacon, encodeFunctionData({ abi: upgradeableBeaconAbi, functionName: "implementation" })]);
   assert.notEqual(otherCall.status, 0);
@@ -256,12 +256,12 @@ test("the beacons go to a WOTS-keyed owner; an upgrade waits 72 hours, then anyo
   const held = run(["execute", "4"], "");
   assert.notEqual(held.status, 0);
   assert.match(held.stdout, new RegExp(`"event":"codeless_lock","vault":"${lockedVault}","withdrawal":"${plainKey}","waiting":false,"accepted":false`));
-  assert.match(held.stderr, new RegExp(`withdrawal lock\\(s\\) on an address with no code \\(${lockedVault}:${plainKey}\\): check each, then name it as vault:withdrawal in OSTRA_ACCEPT_CODELESS_LOCKS`));
+  assert.match(held.stderr, new RegExp(`withdrawal lock\\(s\\) on an address with no code \\(${lockedVault}:${plainKey}\\): check each, then name it as vault:withdrawal in ORLE_ACCEPT_CODELESS_LOCKS`));
   // Another withdrawal address of the same vault is not the lock that was checked.
-  const otherLock = run(["execute", "4"], "", { OSTRA_ACCEPT_CODELESS_LOCKS: `${lockedVault}:${getAddress("0x000000000000000000000000000000000000beef")}` });
+  const otherLock = run(["execute", "4"], "", { ORLE_ACCEPT_CODELESS_LOCKS: `${lockedVault}:${getAddress("0x000000000000000000000000000000000000beef")}` });
   assert.notEqual(otherLock.status, 0);
   assert.equal(getAddress((await fork.client.readContract({ address: live.vaultBeacon, abi: upgradeableBeaconAbi, functionName: "implementation" })) as Address), getAddress(live.vaultImplementation));
-  const upgraded = run(["execute", "4"], "", { OSTRA_ACCEPT_CODELESS_LOCKS: `${lockedVault}:${plainKey}` });
+  const upgraded = run(["execute", "4"], "", { ORLE_ACCEPT_CODELESS_LOCKS: `${lockedVault}:${plainKey}` });
   assert.equal(upgraded.status, 0, upgraded.stderr);
   assert.equal(getAddress((await fork.client.readContract({ address: live.vaultBeacon, abi: upgradeableBeaconAbi, functionName: "implementation" })) as Address), getAddress(prepared));
   const noop = run(["schedule-upgrade", live.vaultBeacon, prepared]);
@@ -269,8 +269,8 @@ test("the beacons go to a WOTS-keyed owner; an upgrade waits 72 hours, then anyo
   assert.match(noop.stderr, new RegExp(`points at ${getAddress(prepared)} already: nothing to schedule`));
   assert.equal(await read("nonce"), 5n, "nothing refused was signed");
 
-  // With OSTRA_ALLOW_BEACON_OWNERSHIP=1 a change of the vault beacon's owner is scheduled (and waits its 72 hours).
-  const allowed = run(["schedule", live.vaultBeacon, encodeFunctionData({ abi: upgradeableBeaconAbi, functionName: "transferOwnership", args: [testOwner] })], `${PASSPHRASE}\n`, { OSTRA_ALLOW_BEACON_OWNERSHIP: "1" });
+  // With ORLE_ALLOW_BEACON_OWNERSHIP=1 a change of the vault beacon's owner is scheduled (and waits its 72 hours).
+  const allowed = run(["schedule", live.vaultBeacon, encodeFunctionData({ abi: upgradeableBeaconAbi, functionName: "transferOwnership", args: [testOwner] })], `${PASSPHRASE}\n`, { ORLE_ALLOW_BEACON_OWNERSHIP: "1" });
   assert.equal(allowed.status, 0, allowed.stderr);
   assert.match(allowed.stdout, /"event":"allowed"/);
   assert.equal(await read("nonce"), 6n);

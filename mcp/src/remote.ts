@@ -1,60 +1,60 @@
 #!/usr/bin/env node
 // Ostra's remote MCP gateway (remote MCP design, 10 Nov 2026): the MCP server over Streamable HTTP, so that an agent
 // can be used from any Claude app, the phone included, through a custom connector. It runs nothing of its own: every
-// session is a child process of the stdio server (server.ts) in the agent role of one vault (OSTRA_AGENT_OF), with
-// that vault's own OSTRA_HOME, and the gateway passes JSON-RPC messages both ways. The child holds only the vault's
+// session is a child process of the stdio server (server.ts) in the agent role of one vault (ORLE_AGENT_OF), with
+// that vault's own ORLE_HOME, and the gateway passes JSON-RPC messages both ways. The child holds only the vault's
 // agent seed: every spend it signs is held to the policy the vault's owner set, and the owner's tools refuse in it
 // (tools.ts).
 //
-// One child per home at a time: the agent key is a chain of one-time keys kept in OSTRA_HOME, so two processes on one
+// One child per home at a time: the agent key is a chain of one-time keys kept in ORLE_HOME, so two processes on one
 // home could sign with the same key. The sessions of a home share its child (a Claude account opens several at once:
 // its chats, its apps, the connector's settings page): the gateway initializes the child once, answers each session's
 // initialize itself, and passes each session's requests to the child under ids of its own, so every answer goes back
 // to the session that asked (multiplexing, 10 Nov 2026; before, a new session ended the one before it, and Claude's
-// calls on that one failed). A session idle for OSTRA_REMOTE_IDLE_SECONDS ends; the child ends with its home's last
+// calls on that one failed). A session idle for ORLE_REMOTE_IDLE_SECONDS ends; the child ends with its home's last
 // session. A home keeps at most MAX_SESSIONS_PER_HOME sessions: one more ends the one idle longest.
 //
-// A user is authenticated by OAuth (remote-auth.ts, with OSTRA_REMOTE_PUBLIC_URL): a grant is for one vault and the
+// A user is authenticated by OAuth (remote-auth.ts, with ORLE_REMOTE_PUBLIC_URL): a grant is for one vault and the
 // agent key its owner installed, its home <root>/v<HMAC of the vault> (the key in <root>/home-id.key); or by a fixed
-// bearer token of the users file (OSTRA_REMOTE_USERS; scripts/remote-user.ts adds one), for operators and tests. In an
+// bearer token of the users file (ORLE_REMOTE_USERS; scripts/remote-user.ts adds one), for operators and tests. In an
 // OAuth session an owner's tool (remote-auth.ts OWNER_TOOLS) is not passed to the child: the gateway answers with a
 // link for the owner to approve it in the web app; agent_key_request and agent_key_set (REMOTE_REFUSED_TOOLS) are
 // refused and left out of tools/list (an agent key is handed out and installed only by connecting, through the
 // gateway's own agent_key_request to the home's child).
 //
-//   OSTRA_REMOTE_LISTEN        host:port (default 127.0.0.1:4920)
-//   OSTRA_REMOTE_PUBLIC_URL    the gateway's public base URL (https://mcp.ostraagent.xyz): turns OAuth on
-//   OSTRA_REMOTE_APP_URL       the web app's origin, for /connect and /approve (default https://app.ostraagent.xyz)
-//   OSTRA_REMOTE_REDIRECTS     redirect URIs clients may register (comma separated; default Claude's callbacks,
+//   ORLE_REMOTE_LISTEN        host:port (default 127.0.0.1:4920)
+//   ORLE_REMOTE_PUBLIC_URL    the gateway's public base URL (https://mcp.ostraagent.xyz): turns OAuth on
+//   ORLE_REMOTE_APP_URL       the web app's origin, for /connect and /approve (default https://app.ostraagent.xyz)
+//   ORLE_REMOTE_REDIRECTS     redirect URIs clients may register (comma separated; default Claude's callbacks,
 //                              https://claude.ai/api/mcp/auth_callback and https://claude.com/api/mcp/auth_callback);
-//                              loopback ones too unless OSTRA_REMOTE_LOOPBACK=no
-//   OSTRA_REMOTE_DB            OAuth's SQLite file (default <root>/auth.sqlite)
-//   OSTRA_REMOTE_USERS         the users file (0600, JSON): {"users":[{"id","tokenSha256","vault"}]}, read again
+//                              loopback ones too unless ORLE_REMOTE_LOOPBACK=no
+//   ORLE_REMOTE_DB            OAuth's SQLite file (default <root>/auth.sqlite)
+//   ORLE_REMOTE_USERS         the users file (0600, JSON): {"users":[{"id","tokenSha256","vault"}]}, read again
 //                              when it changes (optional with OAuth)
-//   OSTRA_REMOTE_ROOT          the homes (0700): <root>/<id>/home is OSTRA_HOME, <root>/<id>/pad-files OSTRA_PAD_FILES
-//   OSTRA_REMOTE_IDLE_SECONDS  a session's idle time before it ends (default 900)
-//   OSTRA_REMOTE_ALLOWED_HOSTS the Host headers accepted (comma separated; default the listen address), against DNS
+//   ORLE_REMOTE_ROOT          the homes (0700): <root>/<id>/home is ORLE_HOME, <root>/<id>/pad-files ORLE_PAD_FILES
+//   ORLE_REMOTE_IDLE_SECONDS  a session's idle time before it ends (default 900)
+//   ORLE_REMOTE_ALLOWED_HOSTS the Host headers accepted (comma separated; default the listen address), against DNS
 //                              rebinding
-//   OSTRA_REMOTE_MAX_SESSIONS  the most children (homes served) at once (default 50); a new home past it is answered 503
-//   OSTRA_REMOTE_SANDBOX       bwrap (the default with OAuth) or off (the default without): each child in its own
+//   ORLE_REMOTE_MAX_SESSIONS  the most children (homes served) at once (default 50); a new home past it is answered 503
+//   ORLE_REMOTE_SANDBOX       bwrap (the default with OAuth) or off (the default without): each child in its own
 //                              bubblewrap sandbox, which sees only the system's programs and libraries, the code and
 //                              the files the environment names that it runs on (read only), and its home's home/ and
 //                              pad-files/ (read and write), in its own process namespace. With or without it, every
 //                              child holds its home with flock(1) (/usr/bin/flock), so no two children ever share one
-//   OSTRA_REMOTE_SANDBOX_RO    more paths (directories too) a sandbox sees read only (comma separated)
-//   OSTRA_REMOTE_REFRESH_GRACE_SECONDS  a rotated refresh token taken again within this is a retry (default 30)
-//   OSTRA_REMOTE_KEY_STATE_SECONDS      how long a vault's agent key state read from the chain is used (default 15)
-//   OSTRA_REMOTE_SIGNER_SOCKETS         Ostra Cloud (design 12 Nov 2026): the signer's sockets directory (signer.ts
-//                                       OSTRA_SIGNER_SOCKETS). Each home's seed is then the signer's, never in the home:
-//   OSTRA_REMOTE_SIGNER_ADMIN_KEY_FILE  the signer's admin key (32 bytes, hex, 0600). Before each child of a home
+//   ORLE_REMOTE_SANDBOX_RO    more paths (directories too) a sandbox sees read only (comma separated)
+//   ORLE_REMOTE_REFRESH_GRACE_SECONDS  a rotated refresh token taken again within this is a retry (default 30)
+//   ORLE_REMOTE_KEY_STATE_SECONDS      how long a vault's agent key state read from the chain is used (default 15)
+//   ORLE_REMOTE_SIGNER_SOCKETS         Ostra Cloud (design 12 Nov 2026): the signer's sockets directory (signer.ts
+//                                       ORLE_SIGNER_SOCKETS). Each home's seed is then the signer's, never in the home:
+//   ORLE_REMOTE_SIGNER_ADMIN_KEY_FILE  the signer's admin key (32 bytes, hex, 0600). Before each child of a home
 //                                       starts, the gateway has the signer make the home's seed if it has none
 //                                       (agent.create) and revokes every token handed out for it before (agent.rotate),
 //                                       then writes the new token to <root>/<id>/signer.token (0600): each child holds
 //                                       a token no child before it held. The child gets its socket, its id and its
-//                                       token file (OSTRA_SIGNER_*; in its sandbox, its socket's directory and its
+//                                       token file (ORLE_SIGNER_*; in its sandbox, its socket's directory and its
 //                                       token, read only, and no other's). Both or neither, and only with
-//                                       OSTRA_REMOTE_SANDBOX=bwrap: outside a sandbox a child, running as the gateway,
-//                                       could read the admin key and every token. No other OSTRA_SIGNER_* variable of
+//                                       ORLE_REMOTE_SANDBOX=bwrap: outside a sandbox a child, running as the gateway,
+//                                       could read the admin key and every token. No other ORLE_SIGNER_* variable of
 //                                       the gateway's environment reaches a child
 //
 // With the signer, GET /attestation?nonce=<64 hex> answers anyone (no token; CORS open, so the Mini App can ask) the
@@ -62,22 +62,22 @@
 // attestation}, report data SHA-256(ATTEST_DOMAIN || nonce), so whoever chose the nonce knows the quote is fresh. At most
 // ATTESTS_PER_MINUTE a minute, for everyone together (each is a TDX quote); past it, 429.
 //
-// Ostra Bot (remote-telegram.ts, Ostra Cloud stage A), with OSTRA_REMOTE_TELEGRAM_TOKEN_FILE (and the sandbox): the
+// Ostra Bot (remote-telegram.ts, Ostra Cloud stage A), with ORLE_REMOTE_TELEGRAM_TOKEN_FILE (and the sandbox): the
 // gateway is also a Telegram bot, each Telegram user's agent a home of its own (t<HMAC>), connected through the web
-// app (/tg/* routes, from OSTRA_REMOTE_APP_URL's origin only).
-//   OSTRA_REMOTE_TELEGRAM_TOKEN_FILE  the bot's token (0600; never passed to a child or seen by a sandbox)
-//   OSTRA_REMOTE_TELEGRAM_QUOTA       Telegram users bound at once (default 15)
-//   OSTRA_REMOTE_TELEGRAM_BUDGET      a message's AI budget until its owner sets one (USDG, default 0.05)
-//   OSTRA_REMOTE_TELEGRAM_POLL        on (default) or off: long polling of Telegram's updates (off: the routes only)
-//   OSTRA_REMOTE_TELEGRAM_TASKS       on (default) or off: the users' tasks (stage B), their scheduler and routes
-//   OSTRA_REMOTE_TELEGRAM_TICK_SECONDS  the tasks' scheduler beat (2 to 300, default 30)
-//   OSTRA_REMOTE_TELEGRAM_PRICE_SECONDS a price task's check (30 to 86400, default 900)
-// A Telegram home's child is kept OSTRA_REMOTE_IDLE_SECONDS after its last message (or a task's run or price check).
+// app (/tg/* routes, from ORLE_REMOTE_APP_URL's origin only).
+//   ORLE_REMOTE_TELEGRAM_TOKEN_FILE  the bot's token (0600; never passed to a child or seen by a sandbox)
+//   ORLE_REMOTE_TELEGRAM_QUOTA       Telegram users bound at once (default 15)
+//   ORLE_REMOTE_TELEGRAM_BUDGET      a message's AI budget until its owner sets one (USDG, default 0.05)
+//   ORLE_REMOTE_TELEGRAM_POLL        on (default) or off: long polling of Telegram's updates (off: the routes only)
+//   ORLE_REMOTE_TELEGRAM_TASKS       on (default) or off: the users' tasks (stage B), their scheduler and routes
+//   ORLE_REMOTE_TELEGRAM_TICK_SECONDS  the tasks' scheduler beat (2 to 300, default 30)
+//   ORLE_REMOTE_TELEGRAM_PRICE_SECONDS a price task's check (30 to 86400, default 900)
+// A Telegram home's child is kept ORLE_REMOTE_IDLE_SECONDS after its last message (or a task's run or price check).
 //
-// The other OSTRA_* variables of its environment (OSTRA_RPC_URL_FILE, OSTRA_DEPLOYMENT, the service URLs...) and a
-// few system ones (PASSED_ENV) are passed to the children; nothing else is. Per home it sets OSTRA_HOME,
-// OSTRA_AGENT_OF, OSTRA_PAD_FILES, OSTRA_FILES_ONLY_IN (tools read local files only from the home's own pad-files),
-// OSTRA_HOSTED (no answer tells the user to export a seed kept here) and OSTRA_HOME_EXCLUSIVE (server.ts then refuses to share the home, or with "flock" leaves that to flock(1), and
+// The other ORLE_* variables of its environment (ORLE_RPC_URL_FILE, ORLE_DEPLOYMENT, the service URLs...) and a
+// few system ones (PASSED_ENV) are passed to the children; nothing else is. Per home it sets ORLE_HOME,
+// ORLE_AGENT_OF, ORLE_PAD_FILES, ORLE_FILES_ONLY_IN (tools read local files only from the home's own pad-files),
+// ORLE_HOSTED (no answer tells the user to export a seed kept here) and ORLE_HOME_EXCLUSIVE (server.ts then refuses to share the home, or with "flock" leaves that to flock(1), and
 // exits when its stdin closes). Logs are JSON lines on stderr, naming homes by their id, never a vault; a child's
 // stderr goes to <root>/<id>/mcp.log.
 //
@@ -121,10 +121,10 @@ const MAX_SESSIONS_PER_HOME = 16;
 const LIST_CHANGED = new Set(["notifications/tools/list_changed", "notifications/resources/list_changed", "notifications/prompts/list_changed"]);
 /** How long the gateway's own request to a child (agent_key_request) may take. */
 const CHILD_CALL_MS = 60_000;
-/** The variables of the gateway's environment a child gets besides OSTRA_* (OSTRA_REMOTE_* never). */
+/** The variables of the gateway's environment a child gets besides ORLE_* (ORLE_REMOTE_* never). */
 const PASSED_ENV = new Set(["PATH", "LANG", "LC_ALL", "TZ", "NODE_EXTRA_CA_CERTS", "NODE_USE_ENV_PROXY", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy"]);
 /** The variables set per home, never bound into a sandbox from the gateway's environment. */
-const PER_HOME_ENV = new Set(["OSTRA_HOME", "OSTRA_AGENT_OF", "OSTRA_PAD_FILES", "OSTRA_FILES_ONLY_IN", "OSTRA_HOME_EXCLUSIVE", "OSTRA_HOSTED", "OSTRA_SIGNER_SOCKET", "OSTRA_SIGNER_AGENT", "OSTRA_SIGNER_TOKEN_FILE"]);
+const PER_HOME_ENV = new Set(["ORLE_HOME", "ORLE_AGENT_OF", "ORLE_PAD_FILES", "ORLE_FILES_ONLY_IN", "ORLE_HOME_EXCLUSIVE", "ORLE_HOSTED", "ORLE_SIGNER_SOCKET", "ORLE_SIGNER_AGENT", "ORLE_SIGNER_TOKEN_FILE"]);
 /** A home's signer token, beside its home (never in it: the home is the child's to write). */
 const SIGNER_TOKEN = "signer.token";
 /** What a sandbox sees of the system, read only, when it is there. */
@@ -247,15 +247,15 @@ function codeDirs(): string[] {
 }
 
 /**
- * The signer of OSTRA_REMOTE_SIGNER_SOCKETS and OSTRA_REMOTE_SIGNER_ADMIN_KEY_FILE (both or neither), or null. Its
+ * The signer of ORLE_REMOTE_SIGNER_SOCKETS and ORLE_REMOTE_SIGNER_ADMIN_KEY_FILE (both or neither), or null. Its
  * sockets are never under the homes' root, nor the root under them.
  */
 function signerOf(root: string): { sockets: string; keyFile: string; adminKey: Buffer; admin: SignerAdmin; attestAdmin: SignerAdmin } | null {
-  const sockets = process.env.OSTRA_REMOTE_SIGNER_SOCKETS ?? "";
-  const keyFile = process.env.OSTRA_REMOTE_SIGNER_ADMIN_KEY_FILE ?? "";
+  const sockets = process.env.ORLE_REMOTE_SIGNER_SOCKETS ?? "";
+  const keyFile = process.env.ORLE_REMOTE_SIGNER_ADMIN_KEY_FILE ?? "";
   if (sockets === "" && keyFile === "") return null;
-  if (sockets === "" || keyFile === "") throw new Error("set OSTRA_REMOTE_SIGNER_SOCKETS and OSTRA_REMOTE_SIGNER_ADMIN_KEY_FILE together, or neither");
-  if (!isAbsolute(sockets) || Buffer.byteLength(sockets) > MAX_SOCKETS_DIR) throw new Error(`OSTRA_REMOTE_SIGNER_SOCKETS is an absolute path of at most ${MAX_SOCKETS_DIR} bytes (signer.ts)`);
+  if (sockets === "" || keyFile === "") throw new Error("set ORLE_REMOTE_SIGNER_SOCKETS and ORLE_REMOTE_SIGNER_ADMIN_KEY_FILE together, or neither");
+  if (!isAbsolute(sockets) || Buffer.byteLength(sockets) > MAX_SOCKETS_DIR) throw new Error(`ORLE_REMOTE_SIGNER_SOCKETS is an absolute path of at most ${MAX_SOCKETS_DIR} bytes (signer.ts)`);
   if (!statSync(sockets).isDirectory()) throw new Error(`${sockets} is not a directory`);
   const r = realpathSync(root);
   const s = realpathSync(sockets);
@@ -269,30 +269,30 @@ function signerOf(root: string): { sockets: string; keyFile: string; adminKey: B
 }
 
 async function main(): Promise<void> {
-  const usersPath = process.env.OSTRA_REMOTE_USERS !== undefined && process.env.OSTRA_REMOTE_USERS !== "" ? process.env.OSTRA_REMOTE_USERS : null;
-  const publicUrl = process.env.OSTRA_REMOTE_PUBLIC_URL !== undefined && process.env.OSTRA_REMOTE_PUBLIC_URL !== "" ? process.env.OSTRA_REMOTE_PUBLIC_URL.replace(/\/+$/, "") : null;
-  if (usersPath === null && publicUrl === null && (process.env.OSTRA_REMOTE_TELEGRAM_TOKEN_FILE ?? "") === "") throw new Error("set OSTRA_REMOTE_PUBLIC_URL (OAuth), OSTRA_REMOTE_USERS (fixed tokens), OSTRA_REMOTE_TELEGRAM_TOKEN_FILE (Ostra Bot), or more than one");
-  const root = required("OSTRA_REMOTE_ROOT");
+  const usersPath = process.env.ORLE_REMOTE_USERS !== undefined && process.env.ORLE_REMOTE_USERS !== "" ? process.env.ORLE_REMOTE_USERS : null;
+  const publicUrl = process.env.ORLE_REMOTE_PUBLIC_URL !== undefined && process.env.ORLE_REMOTE_PUBLIC_URL !== "" ? process.env.ORLE_REMOTE_PUBLIC_URL.replace(/\/+$/, "") : null;
+  if (usersPath === null && publicUrl === null && (process.env.ORLE_REMOTE_TELEGRAM_TOKEN_FILE ?? "") === "") throw new Error("set ORLE_REMOTE_PUBLIC_URL (OAuth), ORLE_REMOTE_USERS (fixed tokens), ORLE_REMOTE_TELEGRAM_TOKEN_FILE (Ostra Bot), or more than one");
+  const root = required("ORLE_REMOTE_ROOT");
   if (usersPath !== null) checkPrivatePath(usersPath, 0o600);
   checkPrivatePath(root, 0o700);
-  const listen = process.env.OSTRA_REMOTE_LISTEN ?? "127.0.0.1:4920";
+  const listen = process.env.ORLE_REMOTE_LISTEN ?? "127.0.0.1:4920";
   const at = listen.lastIndexOf(":");
   const host = listen.slice(0, at);
   const port = Number(listen.slice(at + 1));
-  if (at < 1 || !Number.isInteger(port) || port < 1 || port > 65_535) throw new Error("OSTRA_REMOTE_LISTEN is host:port");
-  const idleSeconds = Number(process.env.OSTRA_REMOTE_IDLE_SECONDS ?? "900");
-  if (!Number.isInteger(idleSeconds) || idleSeconds < 30 || idleSeconds > 86_400) throw new Error("OSTRA_REMOTE_IDLE_SECONDS is a whole number from 30 to 86400");
-  const allowedHosts = (process.env.OSTRA_REMOTE_ALLOWED_HOSTS ?? listen).split(",").map((h) => h.trim()).filter((h) => h !== "");
-  const maxSessions = Number(process.env.OSTRA_REMOTE_MAX_SESSIONS ?? "50");
-  if (!Number.isInteger(maxSessions) || maxSessions < 1 || maxSessions > 10_000) throw new Error("OSTRA_REMOTE_MAX_SESSIONS is a whole number from 1 to 10000");
-  const sandboxMode = process.env.OSTRA_REMOTE_SANDBOX ?? (publicUrl !== null ? "bwrap" : "off");
-  if (sandboxMode !== "bwrap" && sandboxMode !== "off") throw new Error("OSTRA_REMOTE_SANDBOX is bwrap or off");
+  if (at < 1 || !Number.isInteger(port) || port < 1 || port > 65_535) throw new Error("ORLE_REMOTE_LISTEN is host:port");
+  const idleSeconds = Number(process.env.ORLE_REMOTE_IDLE_SECONDS ?? "900");
+  if (!Number.isInteger(idleSeconds) || idleSeconds < 30 || idleSeconds > 86_400) throw new Error("ORLE_REMOTE_IDLE_SECONDS is a whole number from 30 to 86400");
+  const allowedHosts = (process.env.ORLE_REMOTE_ALLOWED_HOSTS ?? listen).split(",").map((h) => h.trim()).filter((h) => h !== "");
+  const maxSessions = Number(process.env.ORLE_REMOTE_MAX_SESSIONS ?? "50");
+  if (!Number.isInteger(maxSessions) || maxSessions < 1 || maxSessions > 10_000) throw new Error("ORLE_REMOTE_MAX_SESSIONS is a whole number from 1 to 10000");
+  const sandboxMode = process.env.ORLE_REMOTE_SANDBOX ?? (publicUrl !== null ? "bwrap" : "off");
+  if (sandboxMode !== "bwrap" && sandboxMode !== "off") throw new Error("ORLE_REMOTE_SANDBOX is bwrap or off");
   const sandbox = sandboxMode === "bwrap";
   if (!existsSync(FLOCK)) throw new Error(`the gateway holds each home with flock(1): ${FLOCK} is missing`);
   const hidKey = homeIdKey(root);
-  /** Ostra Cloud: the signer that holds every home's seed (OSTRA_REMOTE_SIGNER_*), or null: each home holds its own. */
+  /** Ostra Cloud: the signer that holds every home's seed (ORLE_REMOTE_SIGNER_*), or null: each home holds its own. */
   const signer = signerOf(root);
-  if (signer !== null && !sandbox) throw new Error("OSTRA_REMOTE_SIGNER_* needs OSTRA_REMOTE_SANDBOX=bwrap: outside a sandbox every child could read the signer's admin key and every home's token");
+  if (signer !== null && !sandbox) throw new Error("ORLE_REMOTE_SIGNER_* needs ORLE_REMOTE_SANDBOX=bwrap: outside a sandbox every child could read the signer's admin key and every home's token");
   /** The home id of an OAuth grant's vault. */
   const vaultUserId = (vault: Address) => `v${createHmac("sha256", hidKey).update(getAddress(vault)).digest("hex").slice(0, 40)}`;
 
@@ -306,7 +306,7 @@ async function main(): Promise<void> {
   const sandboxLinks: string[] = [];
   if (sandbox) {
     const probe = spawnSync("bwrap", ["--version"], { encoding: "utf8" });
-    if (probe.status !== 0) throw new Error("OSTRA_REMOTE_SANDBOX=bwrap needs bubblewrap (bwrap) on PATH");
+    if (probe.status !== 0) throw new Error("ORLE_REMOTE_SANDBOX=bwrap needs bubblewrap (bwrap) on PATH");
     const add = (p: string) => {
       if (!existsSync(p)) return;
       const real = realpathSync(p);
@@ -317,12 +317,12 @@ async function main(): Promise<void> {
     add(dirname(dirname(realpathSync(process.execPath))));
     for (const d of codeDirs()) add(d);
     // Files named in the environment (the deployment record, the RPC URL's file...), never a directory: a directory
-    // is seen only when OSTRA_REMOTE_SANDBOX_RO names it.
+    // is seen only when ORLE_REMOTE_SANDBOX_RO names it.
     for (const [k, v] of Object.entries(process.env)) {
       if (v === undefined || !isAbsolute(v) || PER_HOME_ENV.has(k)) continue;
-      if (((k.startsWith("OSTRA_") && !k.startsWith("OSTRA_REMOTE_") && !k.startsWith("OSTRA_SIGNER_")) || k === "NODE_EXTRA_CA_CERTS") && existsSync(v) && statSync(v).isFile()) add(v);
+      if (((k.startsWith("ORLE_") && !k.startsWith("ORLE_REMOTE_") && !k.startsWith("ORLE_SIGNER_")) || k === "NODE_EXTRA_CA_CERTS") && existsSync(v) && statSync(v).isFile()) add(v);
     }
-    for (const p of (process.env.OSTRA_REMOTE_SANDBOX_RO ?? "").split(",").map((s) => s.trim()).filter((s) => s !== "")) add(p);
+    for (const p of (process.env.ORLE_REMOTE_SANDBOX_RO ?? "").split(",").map((s) => s.trim()).filter((s) => s !== "")) add(p);
     // Never the homes: no path read only may be, hold, or lie in the root; nor the signer's sockets but each home's own.
     const r = realpathSync(root);
     const sockets = signer === null ? [] : [realpathSync(signer.sockets), realpathSync(signer.keyFile)];
@@ -369,7 +369,7 @@ async function main(): Promise<void> {
     return a;
   };
 
-  /** OAuth (remote-auth.ts), set up below once the helpers it calls exist; null without OSTRA_REMOTE_PUBLIC_URL. */
+  /** OAuth (remote-auth.ts), set up below once the helpers it calls exist; null without ORLE_REMOTE_PUBLIC_URL. */
   let auth: RemoteAuth | null = null;
 
   /** Initialized sessions by session id. */
@@ -563,20 +563,20 @@ async function main(): Promise<void> {
   /** The child's environment: only what it needs from the gateway's, and this home's own folders. */
   const childEnv = (u: User): Record<string, string> => {
     const env: Record<string, string> = {};
-    for (const [k, v] of Object.entries(process.env)) if (v !== undefined && !PER_HOME_ENV.has(k) && ((k.startsWith("OSTRA_") && !k.startsWith("OSTRA_REMOTE_") && !k.startsWith("OSTRA_SIGNER_")) || PASSED_ENV.has(k))) env[k] = v;
+    for (const [k, v] of Object.entries(process.env)) if (v !== undefined && !PER_HOME_ENV.has(k) && ((k.startsWith("ORLE_") && !k.startsWith("ORLE_REMOTE_") && !k.startsWith("ORLE_SIGNER_")) || PASSED_ENV.has(k))) env[k] = v;
     const dir = join(root, u.id);
     mkdirSync(join(dir, "home"), { recursive: true, mode: 0o700 });
     mkdirSync(join(dir, "pad-files"), { recursive: true, mode: 0o700 });
     return {
       ...env,
-      ...(signer === null ? {} : { OSTRA_SIGNER_SOCKET: socketPath(signer.sockets, u.id), OSTRA_SIGNER_AGENT: u.id, OSTRA_SIGNER_TOKEN_FILE: join(dir, SIGNER_TOKEN) }),
+      ...(signer === null ? {} : { ORLE_SIGNER_SOCKET: socketPath(signer.sockets, u.id), ORLE_SIGNER_AGENT: u.id, ORLE_SIGNER_TOKEN_FILE: join(dir, SIGNER_TOKEN) }),
       HOME: join(dir, "home"),
-      OSTRA_HOME: join(dir, "home"),
-      OSTRA_AGENT_OF: u.vault,
-      OSTRA_PAD_FILES: join(dir, "pad-files"),
-      OSTRA_FILES_ONLY_IN: join(dir, "pad-files"),
-      OSTRA_HOME_EXCLUSIVE: sandbox ? "flock" : "yes",
-      OSTRA_HOSTED: "yes",
+      ORLE_HOME: join(dir, "home"),
+      ORLE_AGENT_OF: u.vault,
+      ORLE_PAD_FILES: join(dir, "pad-files"),
+      ORLE_FILES_ONLY_IN: join(dir, "pad-files"),
+      ORLE_HOME_EXCLUSIVE: sandbox ? "flock" : "yes",
+      ORLE_HOSTED: "yes",
     };
   };
 
@@ -986,59 +986,59 @@ async function main(): Promise<void> {
     return n;
   };
 
-  const appUrl = (process.env.OSTRA_REMOTE_APP_URL ?? "http://127.0.0.1:5174").replace(/\/+$/, "");
-  const tgTokenFile = process.env.OSTRA_REMOTE_TELEGRAM_TOKEN_FILE !== undefined && process.env.OSTRA_REMOTE_TELEGRAM_TOKEN_FILE !== "" ? process.env.OSTRA_REMOTE_TELEGRAM_TOKEN_FILE : null;
-  if (tgTokenFile !== null && !sandbox) throw new Error("OSTRA_REMOTE_TELEGRAM_TOKEN_FILE needs OSTRA_REMOTE_SANDBOX=bwrap: Ostra Bot runs strangers' agents");
-  // The chain as the children read it: the deployment and the RPCs of their environment (config.ts). OSTRA_PAY_PROXY
+  const appUrl = (process.env.ORLE_REMOTE_APP_URL ?? "http://127.0.0.1:5174").replace(/\/+$/, "");
+  const tgTokenFile = process.env.ORLE_REMOTE_TELEGRAM_TOKEN_FILE !== undefined && process.env.ORLE_REMOTE_TELEGRAM_TOKEN_FILE !== "" ? process.env.ORLE_REMOTE_TELEGRAM_TOKEN_FILE : null;
+  if (tgTokenFile !== null && !sandbox) throw new Error("ORLE_REMOTE_TELEGRAM_TOKEN_FILE needs ORLE_REMOTE_SANDBOX=bwrap: Ostra Bot runs strangers' agents");
+  // The chain as the children read it: the deployment and the RPCs of their environment (config.ts). ORLE_PAY_PROXY
   // is the children's (hosted ones only), never the gateway's.
-  const config = publicUrl !== null || tgTokenFile !== null ? await loadConfig({ ...process.env, OSTRA_PAY_PROXY: "" }) : null;
+  const config = publicUrl !== null || tgTokenFile !== null ? await loadConfig({ ...process.env, ORLE_PAY_PROXY: "" }) : null;
   const chainClient = config === null ? null : (createPublicClient({ chain: robinhoodChain, transport: http(config.rpcUrl, { retryCount: 2, timeout: 8_000 }) }) as PublicClient);
   const logsClient = config === null ? null : (createPublicClient({ chain: robinhoodChain, transport: http(config.logsRpcUrl, { retryCount: 2, timeout: 20_000 }) }) as PublicClient);
 
   if (publicUrl !== null && config !== null && chainClient !== null && logsClient !== null) {
-    const keyStateSeconds = seconds("OSTRA_REMOTE_KEY_STATE_SECONDS", 1, 300);
-    const redirects = (process.env.OSTRA_REMOTE_REDIRECTS ?? "https://claude.ai/api/mcp/auth_callback,https://claude.com/api/mcp/auth_callback").split(",").map((r) => r.trim()).filter((r) => r !== "");
+    const keyStateSeconds = seconds("ORLE_REMOTE_KEY_STATE_SECONDS", 1, 300);
+    const redirects = (process.env.ORLE_REMOTE_REDIRECTS ?? "https://claude.ai/api/mcp/auth_callback,https://claude.com/api/mcp/auth_callback").split(",").map((r) => r.trim()).filter((r) => r !== "");
     auth = new RemoteAuth({
       publicUrl,
       appUrl,
-      dbPath: process.env.OSTRA_REMOTE_DB !== undefined && process.env.OSTRA_REMOTE_DB !== "" ? process.env.OSTRA_REMOTE_DB : join(root, "auth.sqlite"),
-      redirects: { exact: redirects, loopback: process.env.OSTRA_REMOTE_LOOPBACK !== "no" },
+      dbPath: process.env.ORLE_REMOTE_DB !== undefined && process.env.ORLE_REMOTE_DB !== "" ? process.env.ORLE_REMOTE_DB : join(root, "auth.sqlite"),
+      redirects: { exact: redirects, loopback: process.env.ORLE_REMOTE_LOOPBACK !== "no" },
       client: chainClient,
       logsClient,
       deployment: config.deployment,
       issueAgentKey: (vault) => issueAgentKey(vaultUserId(vault), vault),
       homeId: vaultUserId,
       onGrantEnded: (grant) => endGrantSessions(grant, "grant_ended"),
-      refreshGraceSeconds: seconds("OSTRA_REMOTE_REFRESH_GRACE_SECONDS", 0, 300),
+      refreshGraceSeconds: seconds("ORLE_REMOTE_REFRESH_GRACE_SECONDS", 0, 300),
       keyStateMs: keyStateSeconds === undefined ? undefined : keyStateSeconds * 1000,
       log,
     });
   }
 
-  /** Ostra Bot (remote-telegram.ts), with OSTRA_REMOTE_TELEGRAM_TOKEN_FILE; null otherwise. */
+  /** Ostra Bot (remote-telegram.ts), with ORLE_REMOTE_TELEGRAM_TOKEN_FILE; null otherwise. */
   let telegram: RemoteTelegram | null = null;
   if (tgTokenFile !== null && config !== null && chainClient !== null && logsClient !== null) {
     checkPrivatePath(tgTokenFile, 0o600);
     const tgToken = readFileSync(tgTokenFile, "utf8").trim();
     if (!/^[0-9]{1,20}:[A-Za-z0-9_-]{20,100}$/.test(tgToken)) throw new Error(`${tgTokenFile} does not hold a Telegram bot token`);
-    const quota = Number(process.env.OSTRA_REMOTE_TELEGRAM_QUOTA ?? "15");
-    if (!Number.isInteger(quota) || quota < 1 || quota > maxSessions) throw new Error(`OSTRA_REMOTE_TELEGRAM_QUOTA is a whole number from 1 to OSTRA_REMOTE_MAX_SESSIONS (${maxSessions})`);
-    const budgetText = process.env.OSTRA_REMOTE_TELEGRAM_BUDGET ?? "0.05";
+    const quota = Number(process.env.ORLE_REMOTE_TELEGRAM_QUOTA ?? "15");
+    if (!Number.isInteger(quota) || quota < 1 || quota > maxSessions) throw new Error(`ORLE_REMOTE_TELEGRAM_QUOTA is a whole number from 1 to ORLE_REMOTE_MAX_SESSIONS (${maxSessions})`);
+    const budgetText = process.env.ORLE_REMOTE_TELEGRAM_BUDGET ?? "0.05";
     let defaultBudget: bigint;
     try {
       defaultBudget = parseTokenAmount(budgetText);
     } catch {
-      throw new Error("OSTRA_REMOTE_TELEGRAM_BUDGET is USDG with at most 6 decimals");
+      throw new Error("ORLE_REMOTE_TELEGRAM_BUDGET is USDG with at most 6 decimals");
     }
-    if (defaultBudget < MIN_BUDGET_UNITS || defaultBudget > MAX_BUDGET_UNITS) throw new Error("OSTRA_REMOTE_TELEGRAM_BUDGET is from 0.001 to 5 USDG");
-    const poll = process.env.OSTRA_REMOTE_TELEGRAM_POLL ?? "on";
-    if (poll !== "on" && poll !== "off") throw new Error("OSTRA_REMOTE_TELEGRAM_POLL is on or off");
-    const tasks = process.env.OSTRA_REMOTE_TELEGRAM_TASKS ?? "on";
-    if (tasks !== "on" && tasks !== "off") throw new Error("OSTRA_REMOTE_TELEGRAM_TASKS is on or off");
-    const tick = Number(process.env.OSTRA_REMOTE_TELEGRAM_TICK_SECONDS ?? "30");
-    if (!Number.isInteger(tick) || tick < 2 || tick > 300) throw new Error("OSTRA_REMOTE_TELEGRAM_TICK_SECONDS is a whole number from 2 to 300");
-    const price = Number(process.env.OSTRA_REMOTE_TELEGRAM_PRICE_SECONDS ?? "900");
-    if (!Number.isInteger(price) || price < 30 || price > 86_400) throw new Error("OSTRA_REMOTE_TELEGRAM_PRICE_SECONDS is a whole number from 30 to 86400");
+    if (defaultBudget < MIN_BUDGET_UNITS || defaultBudget > MAX_BUDGET_UNITS) throw new Error("ORLE_REMOTE_TELEGRAM_BUDGET is from 0.001 to 5 USDG");
+    const poll = process.env.ORLE_REMOTE_TELEGRAM_POLL ?? "on";
+    if (poll !== "on" && poll !== "off") throw new Error("ORLE_REMOTE_TELEGRAM_POLL is on or off");
+    const tasks = process.env.ORLE_REMOTE_TELEGRAM_TASKS ?? "on";
+    if (tasks !== "on" && tasks !== "off") throw new Error("ORLE_REMOTE_TELEGRAM_TASKS is on or off");
+    const tick = Number(process.env.ORLE_REMOTE_TELEGRAM_TICK_SECONDS ?? "30");
+    if (!Number.isInteger(tick) || tick < 2 || tick > 300) throw new Error("ORLE_REMOTE_TELEGRAM_TICK_SECONDS is a whole number from 2 to 300");
+    const price = Number(process.env.ORLE_REMOTE_TELEGRAM_PRICE_SECONDS ?? "900");
+    if (!Number.isInteger(price) || price < 30 || price > 86_400) throw new Error("ORLE_REMOTE_TELEGRAM_PRICE_SECONDS is a whole number from 30 to 86400");
     telegram = new RemoteTelegram({
       token: tgToken,
       appUrl,

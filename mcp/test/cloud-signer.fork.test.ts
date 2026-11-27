@@ -1,5 +1,5 @@
 // Ostra Cloud's signer behind the remote MCP gateway (signer.ts, signer-client.ts, remote.ts with
-// OSTRA_REMOTE_SIGNER_*), end to end on a fork of Robinhood Chain mainnet with Ostra's live deployment at version 5,
+// ORLE_REMOTE_SIGNER_*), end to end on a fork of Robinhood Chain mainnet with Ostra's live deployment at version 5,
 // the keeper and the relayer set up as on mainnet (relayer/scripts/setup-mainnet.ts). The signer runs as its own
 // process; the gateway has it make the agent's seed and hands the agent's server, in its bubblewrap sandbox, its socket
 // and a token. The agent's home never holds a seed. Over Streamable HTTP the agent asks for a key, the owner installs
@@ -112,7 +112,7 @@ test("Ostra Cloud's signer: a hosted agent with no seed in its home, held to the
   };
   start(KEEPER, readEnv(join(base, "keeper.env")), logs.keeper);
   await waitFor(`http://${listen.keeper}/v1/health`).catch((err: unknown) => assert.fail(`${String(err)}\n${tails()}`));
-  start(RELAYER, { ...readEnv(join(base, "relayer.env")), OSTRA_RELAYER_CLIENT_IP: "socket" }, logs.relayer);
+  start(RELAYER, { ...readEnv(join(base, "relayer.env")), ORLE_RELAYER_CLIENT_IP: "socket" }, logs.relayer);
   await waitFor(`http://${listen.relayer}/v1/relayer`).catch((err: unknown) => assert.fail(`${String(err)}\n${tails()}`));
 
   // The owner, in this process, with its vault.
@@ -120,16 +120,16 @@ test("Ostra Cloud's signer: a hosted agent with no seed in its home, held to the
   await mkdir(ownerHome, { recursive: true, mode: 0o700 });
   const owner = await Agent.open(
     await loadConfig({
-      OSTRA_HOME: ownerHome,
-      OSTRA_DEPLOYMENT: record,
-      OSTRA_RPC_URL: fork.url,
-      OSTRA_LOGS_RPC_URL: fork.url,
-      OSTRA_RELAYER_URL: `http://${listen.relayer}`,
-      OSTRA_KEEPER_URL: "off",
-      OSTRA_AGGREGATOR_URL: "off",
-      OSTRA_ETH_RPC_URL: "off",
-      OSTRA_RAETO_URL: "off",
-      OSTRA_PAD_INDEXER_URL: "off",
+      ORLE_HOME: ownerHome,
+      ORLE_DEPLOYMENT: record,
+      ORLE_RPC_URL: fork.url,
+      ORLE_LOGS_RPC_URL: fork.url,
+      ORLE_RELAYER_URL: `http://${listen.relayer}`,
+      ORLE_KEEPER_URL: "off",
+      ORLE_AGGREGATOR_URL: "off",
+      ORLE_ETH_RPC_URL: "off",
+      ORLE_RAETO_URL: "off",
+      ORLE_PAD_INDEXER_URL: "off",
     }),
     () => {},
   );
@@ -144,7 +144,7 @@ test("Ostra Cloud's signer: a hosted agent with no seed in its home, held to the
   const adminKey = randomBytes(32);
   writeFileSync(adminKeyFile, `${adminKey.toString("hex")}\n`, { mode: 0o600 });
   writeFileSync(sealFile, `${randomBytes(32).toString("hex")}\n`, { mode: 0o600 });
-  const signerEnv = { OSTRA_SIGNER_SOCKETS: sockets, OSTRA_SIGNER_ROOT: signerRoot, OSTRA_SIGNER_ADMIN_KEY_FILE: adminKeyFile, OSTRA_SIGNER_SEAL: `file:${sealFile}` };
+  const signerEnv = { ORLE_SIGNER_SOCKETS: sockets, ORLE_SIGNER_ROOT: signerRoot, ORLE_SIGNER_ADMIN_KEY_FILE: adminKeyFile, ORLE_SIGNER_SEAL: `file:${sealFile}` };
   /** Starts the signer and waits until the sockets of the admin and of `agents` listen (the agents' open after the admin's). */
   const startSigner = async (agents: string[] = []): Promise<ChildProcess> => {
     const before = existsSync(logs.signer) ? readFileSync(logs.signer, "utf8").length : 0;
@@ -177,22 +177,22 @@ test("Ostra Cloud's signer: a hosted agent with no seed in its home, held to the
   start(
     GATEWAY,
     {
-      OSTRA_REMOTE_USERS: usersFile,
-      OSTRA_REMOTE_ROOT: root,
-      OSTRA_REMOTE_LISTEN: gatewayListen,
-      OSTRA_REMOTE_SANDBOX: "bwrap",
-      OSTRA_REMOTE_SIGNER_SOCKETS: sockets,
-      OSTRA_REMOTE_SIGNER_ADMIN_KEY_FILE: adminKeyFile,
-      OSTRA_DEPLOYMENT: record,
-      OSTRA_RPC_URL: fork.url,
-      OSTRA_LOGS_RPC_URL: fork.url,
-      OSTRA_RELAYER_URL: `http://${listen.relayer}`,
-      OSTRA_KEEPER_URL: "off",
-      OSTRA_AGGREGATOR_URL: "off",
-      OSTRA_ETH_RPC_URL: "off",
-      OSTRA_RAETO_URL: "off",
-      OSTRA_PAD_INDEXER_URL: "off",
-      OSTRA_PROVER: "off",
+      ORLE_REMOTE_USERS: usersFile,
+      ORLE_REMOTE_ROOT: root,
+      ORLE_REMOTE_LISTEN: gatewayListen,
+      ORLE_REMOTE_SANDBOX: "bwrap",
+      ORLE_REMOTE_SIGNER_SOCKETS: sockets,
+      ORLE_REMOTE_SIGNER_ADMIN_KEY_FILE: adminKeyFile,
+      ORLE_DEPLOYMENT: record,
+      ORLE_RPC_URL: fork.url,
+      ORLE_LOGS_RPC_URL: fork.url,
+      ORLE_RELAYER_URL: `http://${listen.relayer}`,
+      ORLE_KEEPER_URL: "off",
+      ORLE_AGGREGATOR_URL: "off",
+      ORLE_ETH_RPC_URL: "off",
+      ORLE_RAETO_URL: "off",
+      ORLE_PAD_INDEXER_URL: "off",
+      ORLE_PROVER: "off",
     },
     logs.gateway,
   );

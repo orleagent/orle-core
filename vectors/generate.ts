@@ -2,12 +2,12 @@
 // is the reference implementation (byte-compatible with the Solana program). The keys come
 // from a fixed public master secret and exist only to produce these vectors.
 //
-// Usage: node vectors/generate.ts   (OSTRA_SDK_SRC defaults to /srv/apps/ostra/sdk/src)
+// Usage: node vectors/generate.ts   (ORLE_SDK_SRC defaults to /srv/apps/ostra/sdk/src)
 
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const sdkSrc = process.env.OSTRA_SDK_SRC ?? "/srv/apps/ostra/sdk/src";
+const sdkSrc = process.env.ORLE_SDK_SRC ?? "/srv/apps/ostra/sdk/src";
 const wots = await import(join(sdkSrc, "wots.ts"));
 const lthash = await import(join(sdkSrc, "lthash.ts"));
 const hash = await import(join(sdkSrc, "hash.ts"));

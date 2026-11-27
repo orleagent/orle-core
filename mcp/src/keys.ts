@@ -1,4 +1,4 @@
-// The agent's keys on disk, in OSTRA_HOME (0700):
+// The agent's keys on disk, in ORLE_HOME (0700):
 //   master.key        the 32-byte master seed (hex, 0600), created on first use:
 //                     every vault, channel, deposit and leaf key derives from it
 //                     (core keys.ts), so it alone recovers the agent. Back it up
@@ -11,7 +11,7 @@
 //   backup-exported   present once an encrypted backup of the seed was exported.
 // Nothing here is ever printed or sent anywhere.
 //
-// On Ostra Cloud (OSTRA_SIGNER_*, config.ts) the home holds no seed: the signer holds it (signer.ts), and the Keys is
+// On Ostra Cloud (ORLE_SIGNER_*, config.ts) the home holds no seed: the signer holds it (signer.ts), and the Keys is
 // seedless (core keys.ts), its agent key's operations asked of the signer. The fee payer key stays in the home. A home
 // that holds a seed is refused then: two seeds for one agent would hand out keys of either.
 
@@ -67,7 +67,7 @@ export async function openKeys(home: string, escrow: SignatureEscrowClient | nul
   const folder = new DiskFolder(home);
   await folder.ensure();
   if (signer !== null && (await exists(join(home, MASTER_FILE)))) {
-    throw new Error(`${join(home, MASTER_FILE)} holds a seed, and this agent's seed is its signer's (OSTRA_SIGNER_*): a home served through the signer holds none`);
+    throw new Error(`${join(home, MASTER_FILE)} holds a seed, and this agent's seed is its signer's (ORLE_SIGNER_*): a home served through the signer holds none`);
   }
   // The signer's token is read before any key is made in the home: none is made for an agent whose token cannot be read.
   const remote = signer === null ? null : await SignerSeed.open(signer);

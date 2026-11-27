@@ -1,7 +1,7 @@
 // Where the agent's records are kept. Every service of this package keeps its
 // records in a Folder: named text entries, and named 32-byte secrets (session
 // keys). The MCP package keeps them on disk, one directory per folder under
-// OSTRA_HOME (mcp/src/disk.ts); the web app keeps them in the browser.
+// ORLE_HOME (mcp/src/disk.ts); the web app keeps them in the browser.
 //
 // An implementation must make `write` atomic (a reader sees the old text or
 // the new text, never part of it) and `create` and `createSecret` exclusive

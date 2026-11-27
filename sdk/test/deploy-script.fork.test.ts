@@ -40,7 +40,7 @@ test("deploys and checks everything owned by the deployer, then resumes as a che
   const record = join(dir, "deployment.json");
   writeFileSync(key, `${DEV_KEY_3}\n`, { mode: 0o644 });
   writeFileSync(rpc, `${fork.url}\n`, { mode: 0o600 });
-  const env = { OSTRA_DEPLOYER_KEY_FILE: key, OSTRA_RPC_URL_FILE: rpc, OSTRA_DEPLOYMENT: record };
+  const env = { ORLE_DEPLOYER_KEY_FILE: key, ORLE_RPC_URL_FILE: rpc, ORLE_DEPLOYMENT: record };
 
   const loose = run(env);
   assert.notEqual(loose.status, 0);

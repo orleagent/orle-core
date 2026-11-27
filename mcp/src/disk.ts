@@ -1,5 +1,5 @@
 // The agent's records on disk (core storage.ts Folder): one directory per
-// folder under OSTRA_HOME, mode 0700, owned by this user and refused when
+// folder under ORLE_HOME, mode 0700, owned by this user and refused when
 // other users can access it; entries are files of mode 0600. A write goes to
 // a temporary file that is synced and renamed over the entry, so a reader
 // sees the old text or the new text, never part of it; create and

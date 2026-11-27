@@ -18,7 +18,7 @@ import {SafeWallet} from "../utils/SafeWallet.sol";
 ///         vault through a random sequence of owner spends, agent spends, order runs, guardian calls, a recovery and
 ///         time, records what each step did and what the vault's views show after it, and has the model replay the
 ///         same sequence (formal/v5/diff/replay.c, through ffi), which must agree at every step.
-///         Run with FOUNDRY_FFI=true and OSTRA_MODEL_REPLAY set to the built replay program.
+///         Run with FOUNDRY_FFI=true and ORLE_MODEL_REPLAY set to the built replay program.
 interface IIdentityRegistry {
     function register(string calldata agentURI) external returns (uint256 agentId);
 }
@@ -927,7 +927,7 @@ contract V5ModelDiffForkTest is Test {
         uint256 total = words.length;
         uint256 parts = (total + chunk - 1) / chunk;
         cmd = new string[](parts + 1);
-        cmd[0] = vm.envString("OSTRA_MODEL_REPLAY");
+        cmd[0] = vm.envString("ORLE_MODEL_REPLAY");
         for (uint256 i = 0; i < parts; ++i) {
             uint256 end = (i + 1) * chunk > total ? total : (i + 1) * chunk;
             bytes memory part = new bytes((end - i * chunk) * 8);

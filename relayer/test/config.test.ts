@@ -28,13 +28,13 @@ before(async () => {
   root = await mkdtemp(join(tmpdir(), "ostra-relayer-config-"));
   await writeFile(join(root, "deployment.json"), JSON.stringify(deployment));
   base = {
-    OSTRA_RPC_URL: "https://rpc.mainnet.chain.robinhood.com",
-    OSTRA_DEPLOYMENT: join(root, "deployment.json"),
-    OSTRA_KEEPER_URL: "http://127.0.0.1:4100",
-    OSTRA_RELAYER_VAULT: "0x00000000000000000000000000000000000000bb",
-    OSTRA_RELAYER_SECRETS: "/etc/ostra/relayer-secrets",
-    OSTRA_RELAYER_DATA: "/var/lib/ostra/relayer",
-    OSTRA_RELAYER_LISTEN: "127.0.0.1:4300",
+    ORLE_RPC_URL: "https://rpc.mainnet.chain.robinhood.com",
+    ORLE_DEPLOYMENT: join(root, "deployment.json"),
+    ORLE_KEEPER_URL: "http://127.0.0.1:4100",
+    ORLE_RELAYER_VAULT: "0x00000000000000000000000000000000000000bb",
+    ORLE_RELAYER_SECRETS: "/etc/ostra/relayer-secrets",
+    ORLE_RELAYER_DATA: "/var/lib/ostra/relayer",
+    ORLE_RELAYER_LISTEN: "127.0.0.1:4300",
   };
 });
 after(async () => {
@@ -55,11 +55,11 @@ test("every variable is checked", () => {
     delete env[name];
     assert.throws(() => loadRelayerConfig(env), new RegExp(name), name);
   }
-  assert.throws(() => loadRelayerConfig({ ...base, OSTRA_RELAYER_VAULT: "not-an-address" }), /OSTRA_RELAYER_VAULT is not an address/);
-  assert.throws(() => loadRelayerConfig({ ...base, OSTRA_KEEPER_URL: "ftp://x" }), /http or https/);
-  assert.throws(() => loadRelayerConfig({ ...base, OSTRA_DEPLOYMENT: join(root, "missing.json") }), /OSTRA_DEPLOYMENT .* could not be read/);
-  assert.throws(() => loadRelayerConfig({ ...base, OSTRA_RELAYER_CLIENT_IP: "x-forwarded-for" }), /socket or cf-connecting-ip/);
-  assert.equal(loadRelayerConfig({ ...base, OSTRA_RELAYER_CLIENT_IP: "cf-connecting-ip" }).clientIp, "cf-connecting-ip");
+  assert.throws(() => loadRelayerConfig({ ...base, ORLE_RELAYER_VAULT: "not-an-address" }), /ORLE_RELAYER_VAULT is not an address/);
+  assert.throws(() => loadRelayerConfig({ ...base, ORLE_KEEPER_URL: "ftp://x" }), /http or https/);
+  assert.throws(() => loadRelayerConfig({ ...base, ORLE_DEPLOYMENT: join(root, "missing.json") }), /ORLE_DEPLOYMENT .* could not be read/);
+  assert.throws(() => loadRelayerConfig({ ...base, ORLE_RELAYER_CLIENT_IP: "x-forwarded-for" }), /socket or cf-connecting-ip/);
+  assert.equal(loadRelayerConfig({ ...base, ORLE_RELAYER_CLIENT_IP: "cf-connecting-ip" }).clientIp, "cf-connecting-ip");
 });
 
 test("listen addresses", () => {
@@ -69,11 +69,11 @@ test("listen addresses", () => {
   assert.throws(() => parseListen("h:65536"), /1..65535/);
 });
 
-test("OSTRA_SWAP_DEPLOYMENT: optional; its chain must be the deployment's, privatePool optional", async () => {
+test("ORLE_SWAP_DEPLOYMENT: optional; its chain must be the deployment's, privatePool optional", async () => {
   assert.equal(loadRelayerConfig(base).swap, null);
   const record = { chainId: 4663, fromBlock: "1", router: "0x00000000000000000000000000000000000000c1", stake: "0x00000000000000000000000000000000000000c2", buyback: "0x00000000000000000000000000000000000000c3", privatePool: "0x00000000000000000000000000000000000000c4" };
   await writeFile(join(root, "swap.json"), JSON.stringify(record));
-  assert.deepEqual(loadRelayerConfig({ ...base, OSTRA_SWAP_DEPLOYMENT: join(root, "swap.json") }).swap, {
+  assert.deepEqual(loadRelayerConfig({ ...base, ORLE_SWAP_DEPLOYMENT: join(root, "swap.json") }).swap, {
     chainId: 4663,
     router: getAddress(record.router),
     stake: getAddress(record.stake),
@@ -84,5 +84,5 @@ test("OSTRA_SWAP_DEPLOYMENT: optional; its chain must be the deployment's, priva
   assert.throws(() => parseSwapContracts({ ...record, chainId: 1 }, 4663), /for chain 1, not 4663/);
   assert.throws(() => parseSwapContracts({ ...record, router: "nope" }, 4663), /router is not an address/);
   assert.throws(() => parseSwapContracts({ ...record, stake: undefined }, 4663), /has no stake/);
-  assert.throws(() => loadRelayerConfig({ ...base, OSTRA_SWAP_DEPLOYMENT: join(root, "missing.json") }), /OSTRA_SWAP_DEPLOYMENT .* could not be read/);
+  assert.throws(() => loadRelayerConfig({ ...base, ORLE_SWAP_DEPLOYMENT: join(root, "missing.json") }), /ORLE_SWAP_DEPLOYMENT .* could not be read/);
 });

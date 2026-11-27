@@ -10,7 +10,7 @@
 //           draws STAKE_DELAY (2 days) after it joins.
 //   topup   (decided by Edu on 31 Oct 2026: 56 USDG each, so that one slash, 20% of a budget it can judge and at
 //           least 1 USDG, does not take a 50 USDG bond under the pool's minimum and remove the account) each evaluator
-//           account in the pool with a bond under OSTRA_PAD_TOPUP_BOND gets the difference's USDG from the funding
+//           account in the pool with a bond under ORLE_PAD_TOPUP_BOND gets the difference's USDG from the funding
 //           account, approves OstraPad for it and adds it to its bond (joinPool while in the pool), its gas topped up
 //           from the fee payer. The bond is 56 at once, so the protection holds from the top-up's block (the removal
 //           reads the bond); the added stake counts for draws STAKE_DELAY after it is added, the bond it had keeps
@@ -21,22 +21,22 @@
 // step recorded is never sent again: a run stopped at any point is run again to finish. Before a phase sends
 // anything, the funding account is checked to hold all that phase needs.
 //
-//   OSTRA_RPC_URL_FILE        file (0600) with the RPC URL (default /etc/ostra/robinhood-rpc.url); never printed
-//   OSTRA_DEPLOYER_KEY_FILE   file (0600) of the funding account (default /etc/ostra/deployer.key)
-//   OSTRA_SERVICES_DIR        the services' directory (default /etc/ostra/robinhood): the bot's fee payer key in
+//   ORLE_RPC_URL_FILE        file (0600) with the RPC URL (default /etc/ostra/robinhood-rpc.url); never printed
+//   ORLE_DEPLOYER_KEY_FILE   file (0600) of the funding account (default /etc/ostra/deployer.key)
+//   ORLE_SERVICES_DIR        the services' directory (default /etc/ostra/robinhood): the bot's fee payer key in
 //                             pad-evaluator/secrets (made by setup-pad-evaluator.ts; refused if missing), its data in
 //                             pad-evaluator/data, its Raeto key in pad-evaluator/secrets/raeto.key
-//   OSTRA_PAD_EVALUATOR_KEYS  the evaluator accounts' key files, comma-separated, as the service has them; each one's
+//   ORLE_PAD_EVALUATOR_KEYS  the evaluator accounts' key files, comma-separated, as the service has them; each one's
 //                             account must be among those recorded when the keys were made
-//   OSTRA_PAD_EVALUATORS_RECORD  that record (default /etc/ostra/pad-evaluators.json)
-//   OSTRA_RAETO_URL           Raeto's API (default https://api.raeto.cc)
-//   OSTRA_PAD_FUND_ETH        ETH for the fee payer (default 0.005)
-//   OSTRA_PAD_FUND_CREDITS    USDG of Raeto credits (default 10)
-//   OSTRA_PAD_TOPUP_BOND      the bond the topup phase brings each evaluator account to, in USDG (default 56)
+//   ORLE_PAD_EVALUATORS_RECORD  that record (default /etc/ostra/pad-evaluators.json)
+//   ORLE_RAETO_URL           Raeto's API (default https://api.raeto.cc)
+//   ORLE_PAD_FUND_ETH        ETH for the fee payer (default 0.005)
+//   ORLE_PAD_FUND_CREDITS    USDG of Raeto credits (default 10)
+//   ORLE_PAD_TOPUP_BOND      the bond the topup phase brings each evaluator account to, in USDG (default 56)
 //
 //   check   sends nothing: whether the funding account holds what both phases still need (exit 1 when it does not)
 //
-//   OSTRA_FUND_TEST_STOP      tests only: "<step>:signed" or "<step>:mined" ends the run (exit 3) there, as a run
+//   ORLE_FUND_TEST_STOP      tests only: "<step>:signed" or "<step>:mined" ends the run (exit 3) there, as a run
 //                             stopped at that point
 //
 //   node scripts/fund-pad-evaluator.ts check|raeto|pool|topup
@@ -56,9 +56,9 @@ const FUNDER_GAS_RESERVE = parseEther("0.0005");
 const CREDIT_WAIT_MS = 15 * 60_000;
 
 const secretsSeen: string[] = [];
-/** Tests only: ends the run at the named point, as a run stopped there (OSTRA_FUND_TEST_STOP). */
+/** Tests only: ends the run at the named point, as a run stopped there (ORLE_FUND_TEST_STOP). */
 const testStop = (at: string) => {
-  if (process.env.OSTRA_FUND_TEST_STOP === at) {
+  if (process.env.ORLE_FUND_TEST_STOP === at) {
     console.log(`TEST STOP at ${at}`);
     process.exit(3);
   }
@@ -84,20 +84,20 @@ type Kept = Record<string, string>;
 async function main(): Promise<void> {
   const phase = process.argv[2];
   if (phase !== "check" && phase !== "raeto" && phase !== "pool" && phase !== "topup") throw new Error("usage: node scripts/fund-pad-evaluator.ts check|raeto|pool|topup");
-  const rpcUrl = await privateText(process.env.OSTRA_RPC_URL_FILE || "/etc/ostra/robinhood-rpc.url", "the RPC URL file");
+  const rpcUrl = await privateText(process.env.ORLE_RPC_URL_FILE || "/etc/ostra/robinhood-rpc.url", "the RPC URL file");
   secretsSeen.push(rpcUrl);
-  const servicesDir = process.env.OSTRA_SERVICES_DIR || "/etc/ostra/robinhood";
+  const servicesDir = process.env.ORLE_SERVICES_DIR || "/etc/ostra/robinhood";
   const secrets = join(servicesDir, "pad-evaluator", "secrets");
   const data = join(servicesDir, "pad-evaluator", "data");
   // The fee payer the service runs with: its key file must exist already (openFeePayer would make a new one).
   await stat(join(secrets, "fee-payer.key"));
   const feePayer = await openFeePayer(secrets);
-  const funder = await keyAccount(process.env.OSTRA_DEPLOYER_KEY_FILE || "/etc/ostra/deployer.key", "the funding key");
-  const keyFiles = (process.env.OSTRA_PAD_EVALUATOR_KEYS || "").split(",").map((f) => f.trim()).filter((f) => f !== "");
-  if (keyFiles.length === 0) throw new Error("OSTRA_PAD_EVALUATOR_KEYS names no key file");
+  const funder = await keyAccount(process.env.ORLE_DEPLOYER_KEY_FILE || "/etc/ostra/deployer.key", "the funding key");
+  const keyFiles = (process.env.ORLE_PAD_EVALUATOR_KEYS || "").split(",").map((f) => f.trim()).filter((f) => f !== "");
+  if (keyFiles.length === 0) throw new Error("ORLE_PAD_EVALUATOR_KEYS names no key file");
   const evaluators = await Promise.all(keyFiles.map((f) => keyAccount(f, "the evaluator key")));
   if (new Set(evaluators.map((a) => a.address)).size !== evaluators.length) throw new Error("two evaluator key files hold the same account");
-  const recordPath = process.env.OSTRA_PAD_EVALUATORS_RECORD || "/etc/ostra/pad-evaluators.json";
+  const recordPath = process.env.ORLE_PAD_EVALUATORS_RECORD || "/etc/ostra/pad-evaluators.json";
   const recorded = new Set((JSON.parse(await readFile(recordPath, "utf8")) as { address: string }[]).map((r) => getAddress(r.address)));
   for (const a of evaluators) if (!recorded.has(getAddress(a.address))) throw new Error(`${a.address} is not among the accounts recorded in ${recordPath}`);
 
@@ -170,8 +170,8 @@ async function main(): Promise<void> {
   say(`funding account ${funder.address}: ETH ${formatEther(await eth(funder.address))} USDG ${formatUnits(await usdg(funder.address), 6)}`);
   say(`fee payer ${feePayer.address}: ETH ${formatEther(await eth(feePayer.address))} USDG ${formatUnits(await usdg(feePayer.address), 6)}`);
 
-  const ethAmount = parseEther(process.env.OSTRA_PAD_FUND_ETH || "0.005");
-  const credits = parseUnits(process.env.OSTRA_PAD_FUND_CREDITS || "10", 6);
+  const ethAmount = parseEther(process.env.ORLE_PAD_FUND_ETH || "0.005");
+  const credits = parseUnits(process.env.ORLE_PAD_FUND_CREDITS || "10", 6);
   const bond = PAD.MIN_EVALUATOR_BOND;
   /** What the raeto phase still sends from the funding account. */
   const raetoNeeds = async () => {
@@ -210,7 +210,7 @@ async function main(): Promise<void> {
   }
 
   if (phase === "raeto") {
-    const raeto = (process.env.OSTRA_RAETO_URL || "https://api.raeto.cc").replace(/\/+$/, "");
+    const raeto = (process.env.ORLE_RAETO_URL || "https://api.raeto.cc").replace(/\/+$/, "");
     const raetoKey = await privateText(join(secrets, "raeto.key"), "the Raeto key");
     secretsSeen.push(raetoKey);
     const call = async (path: string, key?: string): Promise<Record<string, unknown>> => {
@@ -262,8 +262,8 @@ async function main(): Promise<void> {
   }
 
   if (phase === "topup") {
-    const target = parseUnits(process.env.OSTRA_PAD_TOPUP_BOND || "56", 6);
-    if (target <= bond) throw new Error(`OSTRA_PAD_TOPUP_BOND must be more than the pool's minimum bond ${formatUnits(bond, 6)} USDG`);
+    const target = parseUnits(process.env.ORLE_PAD_TOPUP_BOND || "56", 6);
+    if (target <= bond) throw new Error(`ORLE_PAD_TOPUP_BOND must be more than the pool's minimum bond ${formatUnits(bond, 6)} USDG`);
     // The steps are named after the target, so a later top-up to another target is its own run.
     const tag = `topup:${formatUnits(target, 6)}`;
     // Every account in the pool and staying (a removed or leaving one cannot add to its bond: joinPool is Busy).

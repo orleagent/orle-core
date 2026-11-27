@@ -1,5 +1,5 @@
 // Private spends relayed for the fee their proof pays, and those fees sold for ETH, on a fork of Robinhood Chain
-// mainnet (anvil, OSTRA_FORK_RPC or the public RPC) at the chain's own gas price: OstraRouter, SpendVerifier and
+// mainnet (anvil, ORLE_FORK_RPC or the public RPC) at the chain's own gas price: OstraRouter, SpendVerifier and
 // OstraPrivatePool are deployed from the ostra-swap Foundry build, every proof is made by ostra-prove, prices come
 // from Chainlink ETH/USD and the Uniswap pools on the fork. The relayer sends from a fresh account through its
 // RelaySender. Needs ../../ostra-swap built (forge build; cd privacy && cargo build --release --locked --bin
@@ -127,17 +127,17 @@ const feeOf = async (token: Address, kind: "swap" | "unshield") => {
 const deadline = async () => (await client.getBlock()).timestamp + 3_600n;
 
 before(async () => {
-  const fork = process.env.OSTRA_FORK_RPC || ROBINHOOD_PUBLIC_RPC;
+  const fork = process.env.ORLE_FORK_RPC || ROBINHOOD_PUBLIC_RPC;
   // The fork keeps the chain's base fee; anvil adds its own suggested priority fee (1 gwei, where Robinhood Chain
   // suggests none), so the fees below are many times the chain's, and the agent's balance is sized for that.
   // Robinhood Chain's own code size limit (98,304 bytes), not EIP-170's: the version 5 vault contracts are above it.
-  anvil = spawn("anvil", ["--fork-url", fork, "--port", String(PORT), "--gas-limit", "60000000", "--code-size-limit", "98304"], { stdio: ["ignore", process.env.OSTRA_ANVIL_LOG ? "pipe" : "ignore", "pipe"] });
+  anvil = spawn("anvil", ["--fork-url", fork, "--port", String(PORT), "--gas-limit", "60000000", "--code-size-limit", "98304"], { stdio: ["ignore", process.env.ORLE_ANVIL_LOG ? "pipe" : "ignore", "pipe"] });
   let anvilErr = "";
   anvil.stderr?.on("data", (b: Buffer) => {
     anvilErr = (anvilErr + b.toString()).slice(-2_000);
   });
-  // OSTRA_ANVIL_LOG: a file anvil's own log goes to, to see what a stuck fork waits for.
-  if (process.env.OSTRA_ANVIL_LOG) anvil.stdout?.pipe(createWriteStream(process.env.OSTRA_ANVIL_LOG));
+  // ORLE_ANVIL_LOG: a file anvil's own log goes to, to see what a stuck fork waits for.
+  if (process.env.ORLE_ANVIL_LOG) anvil.stdout?.pipe(createWriteStream(process.env.ORLE_ANVIL_LOG));
   const probe = createPublicClient({ transport: http(FORK_URL, { retryCount: 0, timeout: 2_000 }) }) as PublicClient;
   for (let i = 0; ; i++) {
     if (anvil.exitCode !== null) throw new Error(`anvil exited (${anvil.exitCode}): ${anvilErr.replace(/https?:\/\/\S+/g, "<url>")}`);

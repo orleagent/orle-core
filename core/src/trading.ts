@@ -111,7 +111,7 @@ export class TradingService {
   }
 
   #swap(): SwapService {
-    if (this.#p.swap === null) throw new Error("Ostra Swap is not configured here (OSTRA_SWAP_DEPLOYMENT): nothing can be traded");
+    if (this.#p.swap === null) throw new Error("Ostra Swap is not configured here (ORLE_SWAP_DEPLOYMENT): nothing can be traded");
     return this.#p.swap;
   }
 

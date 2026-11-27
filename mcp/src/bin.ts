@@ -5,8 +5,8 @@
 // terminal:
 //
 //   npx -y @orle-agent/mcp                         the MCP server
-//   npx -y @orle-agent/mcp backup export <file>    the seed of OSTRA_HOME, encrypted
-//   npx -y @orle-agent/mcp backup import <file>    the seed into a new OSTRA_HOME
+//   npx -y @orle-agent/mcp backup export <file>    the seed of ORLE_HOME, encrypted
+//   npx -y @orle-agent/mcp backup import <file>    the seed into a new ORLE_HOME
 
 if (process.argv[2] === "backup") {
   const { runBackup } = await import("./backup-cli.ts");

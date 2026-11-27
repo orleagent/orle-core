@@ -80,13 +80,13 @@ after(async () => {
 async function fund(phase: "check" | "raeto" | "pool" | "topup", stopAt?: string): Promise<{ ok: boolean; out: string }> {
   const env = {
     ...process.env,
-    OSTRA_FUND_TEST_STOP: stopAt ?? "",
-    OSTRA_RPC_URL_FILE: join(root, "rpc.url"),
-    OSTRA_DEPLOYER_KEY_FILE: join(root, "funder.key"),
-    OSTRA_SERVICES_DIR: join(root, "services"),
-    OSTRA_PAD_EVALUATOR_KEYS: evaluatorKeys.map((_, i) => join(root, `evaluator-${i + 1}.key`)).join(","),
-    OSTRA_PAD_EVALUATORS_RECORD: join(root, "evaluators.json"),
-    OSTRA_RAETO_URL: raetoUrl,
+    ORLE_FUND_TEST_STOP: stopAt ?? "",
+    ORLE_RPC_URL_FILE: join(root, "rpc.url"),
+    ORLE_DEPLOYER_KEY_FILE: join(root, "funder.key"),
+    ORLE_SERVICES_DIR: join(root, "services"),
+    ORLE_PAD_EVALUATOR_KEYS: evaluatorKeys.map((_, i) => join(root, `evaluator-${i + 1}.key`)).join(","),
+    ORLE_PAD_EVALUATORS_RECORD: join(root, "evaluators.json"),
+    ORLE_RAETO_URL: raetoUrl,
   };
   try {
     const r = await run(process.execPath, ["scripts/fund-pad-evaluator.ts", phase], { env, cwd: join(import.meta.dirname, ".."), timeout: 1_200_000 });

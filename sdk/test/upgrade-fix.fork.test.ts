@@ -52,7 +52,7 @@ test("a version 5 fix: new module V5 and implementation, then the beacons move t
   writeFileSync(record, `${JSON.stringify({ ...live, beaconOwner: payer }, null, 2)}\n`, { mode: 0o644 });
   writeFileSync(key, `${DEV_KEY_3}\n`, { mode: 0o600 });
   writeFileSync(rpcFile, `${fork.url}\n`, { mode: 0o600 });
-  const env = { OSTRA_DEPLOYER_KEY_FILE: key, OSTRA_RPC_URL_FILE: rpcFile, OSTRA_DEPLOYMENT: record, OSTRA_OWNER_SEED_FILE: join(dir, "owner-seed.json"), OSTRA_OWNER_STATE: join(dir, "owner-state"), OSTRA_LOGS_RPC_URL: fork.url };
+  const env = { ORLE_DEPLOYER_KEY_FILE: key, ORLE_RPC_URL_FILE: rpcFile, ORLE_DEPLOYMENT: record, ORLE_OWNER_SEED_FILE: join(dir, "owner-seed.json"), ORLE_OWNER_STATE: join(dir, "owner-state"), ORLE_LOGS_RPC_URL: fork.url };
   const run = (script: string, args: string[], input = `${PASSPHRASE}\n`, extra: Record<string, string> = {}) => {
     const r = spawnSync(process.execPath, [script, ...args], { env: { PATH: process.env.PATH ?? "", ...env, ...extra }, input, encoding: "utf8", timeout: 600_000 });
     assert.ok(!r.stdout.includes(fork.url) && !r.stderr.includes(fork.url), "the RPC URL is never printed");
@@ -94,7 +94,7 @@ test("a version 5 fix: new module V5 and implementation, then the beacons move t
   // Then both beacons' transfer to the new owner, scheduled only once the upgrade has run; after 72 hours they run and
   // deploy-next records the new owner.
   const transfer = encodeFunctionData({ abi: upgradeableBeaconAbi, functionName: "transferOwnership", args: [nextOwner] });
-  run(ownerScript, ["schedule", live.vaultBeacon, transfer], `${PASSPHRASE}\n`, { OSTRA_ALLOW_BEACON_OWNERSHIP: "1" });
+  run(ownerScript, ["schedule", live.vaultBeacon, transfer], `${PASSPHRASE}\n`, { ORLE_ALLOW_BEACON_OWNERSHIP: "1" });
   run(ownerScript, ["schedule", live.poolBeacon, transfer]);
   await fork.increaseTime(72 * 3600);
   for (const id of ["1", "2"]) run(ownerScript, ["execute", id], "");

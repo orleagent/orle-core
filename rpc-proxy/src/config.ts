@@ -1,31 +1,31 @@
 // Configuration of the RPC proxy (main.ts), read from the environment once at
 // start-up.
 //
-//   OSTRA_RPC_URL                the upstream RPC endpoint of Robinhood Chain
+//   ORLE_RPC_URL                the upstream RPC endpoint of Robinhood Chain
 //                                (chain 4663); never printed and never sent to a
 //                                browser, it may carry an API key
-//   OSTRA_RPC_PROXY_LISTEN       host:port of this server, e.g. 127.0.0.1:4700
-//   OSTRA_RPC_PROXY_PER_IP       requests a second one client IP address may send
-//   OSTRA_RPC_PROXY_TOTAL        requests a second all clients together may send
+//   ORLE_RPC_PROXY_LISTEN       host:port of this server, e.g. 127.0.0.1:4700
+//   ORLE_RPC_PROXY_PER_IP       requests a second one client IP address may send
+//   ORLE_RPC_PROXY_TOTAL        requests a second all clients together may send
 //                                (at most what the upstream plan allows)
-//   OSTRA_RPC_PROXY_CLIENT_IP    "socket" (default: the connection's address) or
+//   ORLE_RPC_PROXY_CLIENT_IP    "socket" (default: the connection's address) or
 //                                "cf-connecting-ip" (behind Cloudflare and a local proxy only)
 //
 // The /logs route (logs-policy.ts) has defaults, so a configuration written
 // before it needs no change:
-//   OSTRA_RPC_PROXY_LOGS_URL     the RPC its log scans go to: one serving eth_getLogs
+//   ORLE_RPC_PROXY_LOGS_URL     the RPC its log scans go to: one serving eth_getLogs
 //                                over LOG_WINDOW_BLOCKS blocks (default Robinhood
 //                                Chain's public RPC)
-//   OSTRA_RPC_PROXY_LOGS_PER_IP  requests a second per client IP address (default 20)
-//   OSTRA_RPC_PROXY_LOGS_TOTAL   requests a second in all (default 60)
-//   OSTRA_DEPLOYMENT             Ostra's deployment record (default deployments/robinhood-mainnet.json of this
+//   ORLE_RPC_PROXY_LOGS_PER_IP  requests a second per client IP address (default 20)
+//   ORLE_RPC_PROXY_LOGS_TOTAL   requests a second in all (default 60)
+//   ORLE_DEPLOYMENT             Ostra's deployment record (default deployments/robinhood-mainnet.json of this
 //                                repository): its vault beacon, whose upgrades /logs serves (logs-policy.ts)
-//   OSTRA_SWAP_DEPLOYMENT        the ostra-swap deployment record naming
+//   ORLE_SWAP_DEPLOYMENT        the ostra-swap deployment record naming
 //                                OstraPrivatePool (default the ostra-swap checkout
 //                                next to this one, deployments/robinhood-mainnet.json)
 //
 // The two rates have no default: they are set from the measured use of the
-// web app (design: RPC proxy). On Solana the proxy also read OSTRA_CLUSTER;
+// web app (design: RPC proxy). On Solana the proxy also read ORLE_CLUSTER;
 // the chain is now checked by its id at start (main.ts).
 
 import { readFileSync } from "node:fs";
@@ -80,33 +80,33 @@ function rate(text: string, name: string): number {
 export function parseListen(text: string): { host: string; port: number } {
   const at = text.lastIndexOf(":");
   const portText = text.slice(at + 1);
-  if (at <= 0 || !/^[0-9]+$/.test(portText)) throw new Error("OSTRA_RPC_PROXY_LISTEN must be host:port");
+  if (at <= 0 || !/^[0-9]+$/.test(portText)) throw new Error("ORLE_RPC_PROXY_LISTEN must be host:port");
   const port = Number(portText);
-  if (port < 1 || port > 65_535) throw new Error("OSTRA_RPC_PROXY_LISTEN port must be 1..65535");
+  if (port < 1 || port > 65_535) throw new Error("ORLE_RPC_PROXY_LISTEN port must be 1..65535");
   return { host: text.slice(0, at), port };
 }
 
 export function loadProxyConfig(env: NodeJS.ProcessEnv = process.env): ProxyConfig {
-  const clientIp = env.OSTRA_RPC_PROXY_CLIENT_IP === undefined || env.OSTRA_RPC_PROXY_CLIENT_IP === "" ? "socket" : env.OSTRA_RPC_PROXY_CLIENT_IP;
-  if (clientIp !== "socket" && clientIp !== "cf-connecting-ip") throw new Error("OSTRA_RPC_PROXY_CLIENT_IP must be socket or cf-connecting-ip");
-  const perIp = rate(required(env, "OSTRA_RPC_PROXY_PER_IP"), "OSTRA_RPC_PROXY_PER_IP");
-  const total = rate(required(env, "OSTRA_RPC_PROXY_TOTAL"), "OSTRA_RPC_PROXY_TOTAL");
-  if (perIp > total) throw new Error("OSTRA_RPC_PROXY_PER_IP must not exceed OSTRA_RPC_PROXY_TOTAL");
-  const logsPerIp = rate(orDefault(env, "OSTRA_RPC_PROXY_LOGS_PER_IP", String(DEFAULT_LOGS.perIp)), "OSTRA_RPC_PROXY_LOGS_PER_IP");
-  const logsTotal = rate(orDefault(env, "OSTRA_RPC_PROXY_LOGS_TOTAL", String(DEFAULT_LOGS.total)), "OSTRA_RPC_PROXY_LOGS_TOTAL");
-  if (logsPerIp > logsTotal) throw new Error("OSTRA_RPC_PROXY_LOGS_PER_IP must not exceed OSTRA_RPC_PROXY_LOGS_TOTAL");
+  const clientIp = env.ORLE_RPC_PROXY_CLIENT_IP === undefined || env.ORLE_RPC_PROXY_CLIENT_IP === "" ? "socket" : env.ORLE_RPC_PROXY_CLIENT_IP;
+  if (clientIp !== "socket" && clientIp !== "cf-connecting-ip") throw new Error("ORLE_RPC_PROXY_CLIENT_IP must be socket or cf-connecting-ip");
+  const perIp = rate(required(env, "ORLE_RPC_PROXY_PER_IP"), "ORLE_RPC_PROXY_PER_IP");
+  const total = rate(required(env, "ORLE_RPC_PROXY_TOTAL"), "ORLE_RPC_PROXY_TOTAL");
+  if (perIp > total) throw new Error("ORLE_RPC_PROXY_PER_IP must not exceed ORLE_RPC_PROXY_TOTAL");
+  const logsPerIp = rate(orDefault(env, "ORLE_RPC_PROXY_LOGS_PER_IP", String(DEFAULT_LOGS.perIp)), "ORLE_RPC_PROXY_LOGS_PER_IP");
+  const logsTotal = rate(orDefault(env, "ORLE_RPC_PROXY_LOGS_TOTAL", String(DEFAULT_LOGS.total)), "ORLE_RPC_PROXY_LOGS_TOTAL");
+  if (logsPerIp > logsTotal) throw new Error("ORLE_RPC_PROXY_LOGS_PER_IP must not exceed ORLE_RPC_PROXY_LOGS_TOTAL");
   return {
-    rpcUrl: httpUrl(required(env, "OSTRA_RPC_URL"), "OSTRA_RPC_URL"),
-    listen: parseListen(required(env, "OSTRA_RPC_PROXY_LISTEN")),
+    rpcUrl: httpUrl(required(env, "ORLE_RPC_URL"), "ORLE_RPC_URL"),
+    listen: parseListen(required(env, "ORLE_RPC_PROXY_LISTEN")),
     perIp,
     total,
     clientIp,
     logs: {
-      rpcUrl: httpUrl(orDefault(env, "OSTRA_RPC_PROXY_LOGS_URL", ROBINHOOD_PUBLIC_RPC), "OSTRA_RPC_PROXY_LOGS_URL"),
+      rpcUrl: httpUrl(orDefault(env, "ORLE_RPC_PROXY_LOGS_URL", ROBINHOOD_PUBLIC_RPC), "ORLE_RPC_PROXY_LOGS_URL"),
       perIp: logsPerIp,
       total: logsTotal,
-      swapDeployment: orDefault(env, "OSTRA_SWAP_DEPLOYMENT", DEFAULT_SWAP_DEPLOYMENT),
-      deployment: orDefault(env, "OSTRA_DEPLOYMENT", DEFAULT_DEPLOYMENT),
+      swapDeployment: orDefault(env, "ORLE_SWAP_DEPLOYMENT", DEFAULT_SWAP_DEPLOYMENT),
+      deployment: orDefault(env, "ORLE_DEPLOYMENT", DEFAULT_DEPLOYMENT),
     },
   };
 }

@@ -9,7 +9,7 @@
 //     approval), and a second call sends nothing again;
 //   * the index checks the link on chain when A posts it again after its approvals (verified): nine links someone else
 //     posts for A afterwards do not push it out;
-//   * agent B is one of Ostra's own (OSTRA_STATS_OWN): left out; agent C has a link the index keeps that nobody
+//   * agent B is one of Ostra's own (ORLE_STATS_OWN): left out; agent C has a link the index keeps that nobody
 //     approved on chain: unproven, only its identity vault counted, no points, and its poster is told only what it
 //     lacks; C's vault registers a second identity, which is left out (it would count the same vault again);
 //   * agent D has a buyer vault with USDG and no OSTRA vault. It linked as MCP 0.1.15 did (no payee: its buyer vault's

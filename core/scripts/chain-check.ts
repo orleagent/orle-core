@@ -57,7 +57,7 @@
 //      buy. A buy from the buyer vault creates the agent's token vault in the
 //      same request; selling all of it back (the token vault's spend paid by
 //      the buyer vault) returns USDG to the buyer vault.
-//  12. A launch paired with a Robinhood stock token (when OSTRA_CHECK_PAIRS
+//  12. A launch paired with a Robinhood stock token (when ORLE_CHECK_PAIRS
 //      names one): the pairs list names the agent's vaults for it; moving the
 //      stock token from the agent's vault of it creates that vault and the
 //      stock token's creator vault, paid up front from the buyer vault's
@@ -77,24 +77,24 @@
 // account and the agent's fee payer return their tokens and ETH to the
 // funder.
 //
-// Environment: the keeper's variables (OSTRA_RPC_URL, OSTRA_DEPLOYMENT,
-// OSTRA_KEEPER_SECRETS, OSTRA_KEEPER_DATA, OSTRA_KEEPER_LISTEN,
-// OSTRA_KEEPER_FEE_RECIPIENT) with a keeper fee payer holding ETH, plus
-//   OSTRA_RELAYER_LISTEN   host:port for the relayer server
-//   OSTRA_MERCHANT_LISTEN  host:port for the seller server
-//   OSTRA_CHECK_FUNDER     file (0600) with the 32-byte hex private key of an
+// Environment: the keeper's variables (ORLE_RPC_URL, ORLE_DEPLOYMENT,
+// ORLE_KEEPER_SECRETS, ORLE_KEEPER_DATA, ORLE_KEEPER_LISTEN,
+// ORLE_KEEPER_FEE_RECIPIENT) with a keeper fee payer holding ETH, plus
+//   ORLE_RELAYER_LISTEN   host:port for the relayer server
+//   ORLE_MERCHANT_LISTEN  host:port for the seller server
+//   ORLE_CHECK_FUNDER     file (0600) with the 32-byte hex private key of an
 //                          account holding ETH and tokens: 30 times the price
 //                          of a createVault plus 1 (about 0.4 at 0.02 gwei),
 //                          plus, for the launchpad step, twice the price of a
 //                          launch (gas and fee) plus 2 (about 4 at 0.02 gwei);
 //                          all of it comes back at the end but the gas
-//   OSTRA_CHECK_STATE      directory (0700) for this check's keys and records;
+//   ORLE_CHECK_STATE      directory (0700) for this check's keys and records;
 //                          each run keeps its keys there, so funds can be
 //                          recovered if a run stops half-way
-//   OSTRA_CHECK_RECOVER    optional: the name of a run directory (run-...) in
-//                          OSTRA_CHECK_STATE whose cleanup did not finish; the
+//   ORLE_CHECK_RECOVER    optional: the name of a run directory (run-...) in
+//                          ORLE_CHECK_STATE whose cleanup did not finish; the
 //                          check then runs only that cleanup, from that run's keys
-//   OSTRA_CHECK_PAIRS      optional: the ticker of a stock token Ostra offers as a
+//   ORLE_CHECK_PAIRS      optional: the ticker of a stock token Ostra offers as a
 //                          pair (pairs.ts), which runs steps 12 and 13; the funder
 //                          then also holds PAIR_STOCK_FUNDING of that stock token
 //                          and PAIR_WETH_FUNDING more ETH, and the relayer gets
@@ -270,19 +270,19 @@ async function waitHttp(url: string, seconds: number): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  const rpcUrl = required("OSTRA_RPC_URL");
-  const d = parseDeployment(JSON.parse(await readFile(required("OSTRA_DEPLOYMENT"), "utf8")));
+  const rpcUrl = required("ORLE_RPC_URL");
+  const d = parseDeployment(JSON.parse(await readFile(required("ORLE_DEPLOYMENT"), "utf8")));
   const token = d.token;
-  const keeperListen = parseListen(required("OSTRA_KEEPER_LISTEN"));
-  const relayerListen = parseListen(required("OSTRA_RELAYER_LISTEN"));
-  const merchantListen = parseListen(required("OSTRA_MERCHANT_LISTEN"));
-  const funder = privateKeyToAccount(await readKey(required("OSTRA_CHECK_FUNDER")));
-  const stateDir = required("OSTRA_CHECK_STATE");
-  const recoverRun = process.env.OSTRA_CHECK_RECOVER === undefined || process.env.OSTRA_CHECK_RECOVER === "" ? undefined : process.env.OSTRA_CHECK_RECOVER;
-  if (recoverRun !== undefined && !/^run-[0-9]+$/.test(recoverRun)) throw new Error("OSTRA_CHECK_RECOVER must be a run directory name (run-<number>)");
-  const pairsText = process.env.OSTRA_CHECK_PAIRS === undefined || process.env.OSTRA_CHECK_PAIRS === "" ? undefined : process.env.OSTRA_CHECK_PAIRS;
+  const keeperListen = parseListen(required("ORLE_KEEPER_LISTEN"));
+  const relayerListen = parseListen(required("ORLE_RELAYER_LISTEN"));
+  const merchantListen = parseListen(required("ORLE_MERCHANT_LISTEN"));
+  const funder = privateKeyToAccount(await readKey(required("ORLE_CHECK_FUNDER")));
+  const stateDir = required("ORLE_CHECK_STATE");
+  const recoverRun = process.env.ORLE_CHECK_RECOVER === undefined || process.env.ORLE_CHECK_RECOVER === "" ? undefined : process.env.ORLE_CHECK_RECOVER;
+  if (recoverRun !== undefined && !/^run-[0-9]+$/.test(recoverRun)) throw new Error("ORLE_CHECK_RECOVER must be a run directory name (run-<number>)");
+  const pairsText = process.env.ORLE_CHECK_PAIRS === undefined || process.env.ORLE_CHECK_PAIRS === "" ? undefined : process.env.ORLE_CHECK_PAIRS;
   const stockPair: LaunchPair | undefined = pairsText === undefined ? undefined : (findLaunchPair(pairsText) ?? undefined);
-  if (pairsText !== undefined && (stockPair === undefined || stockPair.kind !== "stock")) throw new Error(`OSTRA_CHECK_PAIRS must be the ticker of a stock token Ostra offers as a pair, not ${pairsText}`);
+  if (pairsText !== undefined && (stockPair === undefined || stockPair.kind !== "stock")) throw new Error(`ORLE_CHECK_PAIRS must be the ticker of a stock token Ostra offers as a pair, not ${pairsText}`);
 
   const transport = retryingHttp(rpcUrl);
   const client = createPublicClient({ chain: robinhoodChain, transport }) as PublicClient;
@@ -327,12 +327,12 @@ async function main(): Promise<void> {
   console.log(`funder ${funder.address}, run state ${runDir}${recoverRun === undefined ? "" : " (recovery only)"}`);
 
   const baseEnv: Record<string, string> = {};
-  for (const name of ["PATH", "HOME", "OSTRA_RPC_URL", "OSTRA_DEPLOYMENT"]) {
+  for (const name of ["PATH", "HOME", "ORLE_RPC_URL", "ORLE_DEPLOYMENT"]) {
     const value = process.env[name];
     if (value !== undefined && value !== "") baseEnv[name] = value;
   }
   const keeperEnv: Record<string, string> = { ...baseEnv };
-  for (const name of ["OSTRA_KEEPER_SECRETS", "OSTRA_KEEPER_DATA", "OSTRA_KEEPER_LISTEN", "OSTRA_KEEPER_FEE_RECIPIENT"]) {
+  for (const name of ["ORLE_KEEPER_SECRETS", "ORLE_KEEPER_DATA", "ORLE_KEEPER_LISTEN", "ORLE_KEEPER_FEE_RECIPIENT"]) {
     const value = process.env[name];
     if (value !== undefined && value !== "") keeperEnv[name] = value;
   }
@@ -481,11 +481,11 @@ async function main(): Promise<void> {
       .then((hash) => client.waitForTransactionReceipt({ hash }));
     relayer = new Proc("relayer", fileURLToPath(new URL("../../relayer/src/server.ts", import.meta.url)), {
       ...baseEnv,
-      OSTRA_KEEPER_URL: keeperUrl,
-      OSTRA_RELAYER_VAULT: relayerVault,
-      OSTRA_RELAYER_SECRETS: relayerSecrets,
-      OSTRA_RELAYER_DATA: relayerData,
-      OSTRA_RELAYER_LISTEN: `${relayerListen.host}:${relayerListen.port}`,
+      ORLE_KEEPER_URL: keeperUrl,
+      ORLE_RELAYER_VAULT: relayerVault,
+      ORLE_RELAYER_SECRETS: relayerSecrets,
+      ORLE_RELAYER_DATA: relayerData,
+      ORLE_RELAYER_LISTEN: `${relayerListen.host}:${relayerListen.port}`,
     });
     await waitHttp(`${relayerUrl}/v1/relayer`, 60);
 
@@ -530,12 +530,12 @@ async function main(): Promise<void> {
     const price = tokens("0.02");
     merchant = new Proc("seller", fileURLToPath(new URL("../../merchant/src/server.ts", import.meta.url)), {
       ...baseEnv,
-      OSTRA_KEEPER_URL: keeperUrl,
-      OSTRA_MERCHANT_SECRETS: merchantSecrets,
-      OSTRA_MERCHANT_DATA: merchantData,
-      OSTRA_MERCHANT_VAULT: sellerVault,
-      OSTRA_MERCHANT_LISTEN: `${merchantListen.host}:${merchantListen.port}`,
-      OSTRA_MERCHANT_PRICE: price.toString(),
+      ORLE_KEEPER_URL: keeperUrl,
+      ORLE_MERCHANT_SECRETS: merchantSecrets,
+      ORLE_MERCHANT_DATA: merchantData,
+      ORLE_MERCHANT_VAULT: sellerVault,
+      ORLE_MERCHANT_LISTEN: `${merchantListen.host}:${merchantListen.port}`,
+      ORLE_MERCHANT_PRICE: price.toString(),
     });
     await waitHttp(`${merchantUrl}/v1/merchant`, 60);
     const sellerFacts = (await (await fetch(`${merchantUrl}/v1/merchant`)).json()) as { split: Address; splits: { recipient: Address; bps: number }[]; gracePeriodSeconds: number; merchant: Address };
@@ -882,7 +882,7 @@ async function main(): Promise<void> {
 }
 
 main().catch((err: unknown) => {
-  const url = process.env.OSTRA_RPC_URL;
+  const url = process.env.ORLE_RPC_URL;
   const message = err instanceof Error ? (err.stack ?? err.message) : String(err);
   console.error(url === undefined || url === "" ? message : message.split(url).join("<rpc>"));
   process.exit(1);

@@ -250,7 +250,7 @@ export type GateOptions = {
   /** ETH/USD, checked and fresh (the SDK's chainlinkEthUsd on priceFeed). */
   ethUsd: EthUsdSource;
   /**
-   * Ostra Swap (OSTRA_SWAP_DEPLOYMENT): its router's escrow orders are relayed; `private` relays private spends; the
+   * Ostra Swap (ORLE_SWAP_DEPLOYMENT): its router's escrow orders are relayed; `private` relays private spends; the
    * vaults of other ERC-20s are served for their Transfer and withdrawal lock.
    */
   swap?: { router: Address; private?: PrivateRelay };

@@ -40,7 +40,7 @@ const tokenAddress = (text: string): string => {
   return p.address;
 };
 
-/** Where ostra_ai keeps the images and videos it gets, in OSTRA_HOME. */
+/** Where ostra_ai keeps the images and videos it gets, in ORLE_HOME. */
 export const AI_DIR = "ai";
 /** A saved image's extension, from its first bytes (an answer's media_type may be missing): "bin" when none of these. */
 function imageExt(b: Buffer): string {
@@ -163,15 +163,15 @@ export function registerTools(server: McpServer, agent: Agent): void {
     return agent.launchpad;
   };
   const ostraSwap = () => {
-    if (agent.swap === null) throw new Error("Ostra Swap is not configured here (OSTRA_SWAP_DEPLOYMENT)");
+    if (agent.swap === null) throw new Error("Ostra Swap is not configured here (ORLE_SWAP_DEPLOYMENT)");
     return agent.swap;
   };
   const notes = () => {
     if (agent.keys.seedless) throw new HostedRefusedError("Ostra Swap's private notes");
-    if (agent.privateBalance === null) throw new Error("Ostra Swap is not configured here (OSTRA_SWAP_DEPLOYMENT)");
+    if (agent.privateBalance === null) throw new Error("Ostra Swap is not configured here (ORLE_SWAP_DEPLOYMENT)");
     return agent.privateBalance;
   };
-  /** A local file a tool reads, by its path: under OSTRA_FILES_ONLY_IN (a remote gateway's child), only a regular file inside that folder. */
+  /** A local file a tool reads, by its path: under ORLE_FILES_ONLY_IN (a remote gateway's child), only a regular file inside that folder. */
   const localFile = async (p: string): Promise<string> => {
     const only = agent.config.filesOnlyIn;
     if (only === null) return p;
@@ -185,19 +185,19 @@ export function registerTools(server: McpServer, agent: Agent): void {
   };
   const localFiles = async (paths: string[] | undefined): Promise<string[] | undefined> => (paths === undefined ? undefined : Promise.all(paths.map(localFile)));
   const opt = <K extends string, V>(key: K, value: V | undefined) => (value === undefined ? {} : ({ [key]: value } as { [P in K]: V }));
-  // Ostra Cloud: through the enclave's egress, which checks the host (OSTRA_PAY_PROXY); else to public hosts only.
+  // Ostra Cloud: through the enclave's egress, which checks the host (ORLE_PAY_PROXY); else to public hosts only.
   const paySend = agent.config.payProxy !== null ? proxiedFetch(agent.config.payProxy) : agent.config.payPrivateHosts ? undefined : publicFetch();
   const rpcUrls = [agent.config.rpcUrl, agent.config.logsRpcUrl, ...(agent.config.ethRpcUrl === null ? [] : [agent.config.ethRpcUrl])];
   const tool = <S extends z.ZodRawShape>(name: string, description: string, shape: S, fn: (args: z.infer<z.ZodObject<S>>) => Promise<unknown>) =>
     server.registerTool(name, { description, inputSchema: shape, ...(READ_ONLY_TOOLS.has(name) ? { annotations: { readOnlyHint: true } } : {}) }, ((args: z.infer<z.ZodObject<S>>) => run(() => fn(args), rpcUrls)) as never);
 
   // ostra_swap and trading buy and sell wait this long for their swap before answering "pending" (config
-  // OSTRA_SWAP_ANSWER_MS): MCP clients commonly give up on a call at 60 s, a client that gave up does not stop the swap,
+  // ORLE_SWAP_ANSWER_MS): MCP clients commonly give up on a call at 60 s, a client that gave up does not stop the swap,
   // and an agent that sends it again would swap twice. The swap goes on in the server; ostra_swap_orders tells how it
   // ended. Swaps that answered "pending", by id:
   const answerMs = agent.config.swapAnswerMs;
   // A swap's token's builder status from HEY Research Lab, through Ostra's index (builder.ts): asked when the call
-  // starts, beside the swap, never waited on by it; none without the index (OSTRA_PAD_INDEXER_URL off, or a fork).
+  // starts, beside the swap, never waited on by it; none without the index (ORLE_PAD_INDEXER_URL off, or a fork).
   const indexerUrl = agent.config.padIndexerUrl;
   const builderFor = (tokenIn: string, tokenOut: string): Promise<unknown> | null => {
     const t = indexerUrl === null ? null : builderToken(tokenIn, tokenOut);
@@ -366,7 +366,7 @@ export function registerTools(server: McpServer, agent: Agent): void {
     "pay",
     "Sends an HTTP request; when the route answers 402 with an x402 batch-settlement offer in USDG from an Ostra seller, pays it from a channel of the vault (opening one when needed) and returns the answer. A route whose offer is x402 exact in USDG on Robinhood Chain (a transfer signed by the payer's own key, such as Autonomo's gateways: autonomo_catalog) is paid from the vault's payment wallet (payment_wallet_setup), topped up from the vault when it holds too little. Refused before anything is signed when the price is above maxPrice.",
     { url: z.string().url(), method: z.enum(["GET", "POST", "PUT", "DELETE", "PATCH"]).default("GET"), headers: z.record(z.string(), z.string()).optional(), body: z.string().max(1_000_000).optional(), maxPrice: usdg, deposit: usdg.optional() },
-    // The URL is the model's: its requests reach public hosts only (public-fetch.ts), unless OSTRA_PAY_PRIVATE_HOSTS.
+    // The URL is the model's: its requests reach public hosts only (public-fetch.ts), unless ORLE_PAY_PRIVATE_HOSTS.
     (a) => agent.payments.pay({ url: a.url, method: a.method, maxPrice: a.maxPrice, ...(a.headers === undefined ? {} : { headers: a.headers }), ...(a.body === undefined ? {} : { body: a.body }), ...(a.deposit === undefined ? {} : { deposit: a.deposit }) }, paySend),
   );
 
@@ -392,7 +392,7 @@ export function registerTools(server: McpServer, agent: Agent): void {
 
   // --- Ostra AI ---------------------------------------------------------------------------------------
   const ai = () => {
-    if (agent.ai === null) throw new Error("Ostra AI is not configured here (OSTRA_AI_URL)");
+    if (agent.ai === null) throw new Error("Ostra AI is not configured here (ORLE_AI_URL)");
     return agent.ai;
   };
   const aiDir = join(agent.config.home, AI_DIR);
@@ -513,7 +513,7 @@ export function registerTools(server: McpServer, agent: Agent): void {
   );
   tool(
     "private_recover",
-    "Finds the agent's private notes again from its seed and the pool's events alone (its shields, then each spend's change and swap output), and keeps the unspent ones, with the private vaults its unshields paid: for a seed restored on another machine, or notes kept here that look wrong. It runs by itself on first use in a new OSTRA_HOME.",
+    "Finds the agent's private notes again from its seed and the pool's events alone (its shields, then each spend's change and swap output), and keeps the unspent ones, with the private vaults its unshields paid: for a seed restored on another machine, or notes kept here that look wrong. It runs by itself on first use in a new ORLE_HOME.",
     {},
     () => notes().recover(),
   );
@@ -649,14 +649,14 @@ export function registerTools(server: McpServer, agent: Agent): void {
 
   // --- version 5: the policy, allowlists, agent key, standing orders and Priors ---------------------------
   const owner = (what: string) => {
-    if (agent.agentKey !== null) throw new Error(`${what} is the vault owner's: this server is the agent of ${agent.agentKey.vault} (OSTRA_AGENT_OF), whose owner runs it`);
+    if (agent.agentKey !== null) throw new Error(`${what} is the vault owner's: this server is the agent of ${agent.agentKey.vault} (ORLE_AGENT_OF), whose owner runs it`);
   };
   const actionName = z.enum(Object.keys(AGENT_ACTION_NAMES) as [string, ...string[]]);
   const allowKind = z.enum(Object.keys(ALLOW_KIND_NAMES) as [string, ...string[]]);
   const agentId = z.string().regex(/^[0-9]{1,78}$/, "an ERC-8004 agent id (decimal)");
   tool(
     "v5_status",
-    "Version 5 of the vault: the policy in force and one waiting (with when it takes effect), what the budget has left, the agent key (root, nonce, from, expiry, in force), the allowlist, the standing orders that can still run and the Priors loans the vault owes. As the agent of another seed's vault (OSTRA_AGENT_OF), that vault's.",
+    "Version 5 of the vault: the policy in force and one waiting (with when it takes effect), what the budget has left, the agent key (root, nonce, from, expiry, in force), the allowlist, the standing orders that can still run and the Priors loans the vault owes. As the agent of another seed's vault (ORLE_AGENT_OF), that vault's.",
     {},
     async () => ({ role: agent.agentKey === null ? "owner" : "agent", ...(await agent.v5.status()) }),
   );
@@ -695,10 +695,10 @@ export function registerTools(server: McpServer, agent: Agent): void {
   );
   tool(
     "agent_key_request",
-    "As the agent of another seed's vault (OSTRA_AGENT_OF): a fresh agent key root for the vault's owner to install with agent_key_set, and what the owner sets up so that this agent can pay the relayer from the vault: the relayer's split on the allowlist (allow_set channel), open_channel in the policy's actions, and a perTx of at least the relayer channel's deposit. Each call hands out a new key; one installed before is never handed out again.",
+    "As the agent of another seed's vault (ORLE_AGENT_OF): a fresh agent key root for the vault's owner to install with agent_key_set, and what the owner sets up so that this agent can pay the relayer from the vault: the relayer's split on the allowlist (allow_set channel), open_channel in the policy's actions, and a perTx of at least the relayer channel's deposit. Each call hands out a new key; one installed before is never handed out again.",
     {},
     async () => {
-      if (agent.agentKey === null) throw new Error("this server owns its vault; agent_key_request is for a server started as another vault's agent (OSTRA_AGENT_OF)");
+      if (agent.agentKey === null) throw new Error("this server owns its vault; agent_key_request is for a server started as another vault's agent (ORLE_AGENT_OF)");
       const r = await agent.agentKey.request();
       const facts = agent.relayer === null ? null : await agent.relayer.facts();
       return {
@@ -960,7 +960,7 @@ export function registerTools(server: McpServer, agent: Agent): void {
     (a) => agent.strategy.refill(parseUsdg(a.amount)),
   );
   const raeto = () => {
-    if (agent.raeto === null) throw new Error("Raeto is turned off here (OSTRA_RAETO_URL=off)");
+    if (agent.raeto === null) throw new Error("Raeto is turned off here (ORLE_RAETO_URL=off)");
     return agent.raeto;
   };
   tool(
@@ -1137,7 +1137,7 @@ export function registerTools(server: McpServer, agent: Agent): void {
   // --- Reputation: anonymous proofs of the USDG vault's OstraPad record (OstraReputation) ---------------------------
   tool(
     "reputation_snapshot",
-    "Reputation proofs, step one. rotate: draws a new reputation secret (kept beside the one in force, which still proves until the new one is in force) and schedules its identity commitment with this epoch's snapshot: it takes effect from the next epoch, and only 4 epochs after the one in force took effect (refused sooner, saying from when); the old secret is removed once the new one is in force. snapshot: records the USDG vault's OstraPad record (completed jobs, distinct clients, value, rejections, tier) in this epoch's OstraReputation tree (one a week, epochs of 7 days): the vault approves the digest this server builds itself and the snapshot is sent in the same relayed transaction; under the withdrawal lock the approval takes effect only after the lock's delay, so it is given for the epoch it will hold in and a later call sends the snapshot (the answer says when). The reputation secret is drawn on the first call and kept in OSTRA_HOME. status: the epoch, the vault's account and this epoch's tree.",
+    "Reputation proofs, step one. rotate: draws a new reputation secret (kept beside the one in force, which still proves until the new one is in force) and schedules its identity commitment with this epoch's snapshot: it takes effect from the next epoch, and only 4 epochs after the one in force took effect (refused sooner, saying from when); the old secret is removed once the new one is in force. snapshot: records the USDG vault's OstraPad record (completed jobs, distinct clients, value, rejections, tier) in this epoch's OstraReputation tree (one a week, epochs of 7 days): the vault approves the digest this server builds itself and the snapshot is sent in the same relayed transaction; under the withdrawal lock the approval takes effect only after the lock's delay, so it is given for the epoch it will hold in and a later call sends the snapshot (the answer says when). The reputation secret is drawn on the first call and kept in ORLE_HOME. status: the epoch, the vault's account and this epoch's tree.",
     { action: z.enum(["snapshot", "status", "rotate"]).default("snapshot") },
     (a) => (a.action === "status" ? agent.reputation.status() : a.action === "rotate" ? agent.reputation.rotate() : agent.reputation.snapshot()),
   );

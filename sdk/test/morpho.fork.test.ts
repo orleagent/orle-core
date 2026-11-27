@@ -65,7 +65,7 @@ let forkBlock: bigint;
 before(async () => {
   fork = await startFork();
   client = fork.client as PublicClient;
-  logs = robinhoodClient(process.env.OSTRA_LOGS_RPC ?? ROBINHOOD_PUBLIC_RPC);
+  logs = robinhoodClient(process.env.ORLE_LOGS_RPC ?? ROBINHOOD_PUBLIC_RPC);
   forkBlock = await client.getBlockNumber();
 });
 after(async () => {

@@ -151,7 +151,7 @@ test("scripts/deploy-breaker.ts deploys once from 0600 files and then only check
   writeFileSync(rpc, `${fork.url}\n`, { mode: 0o600 });
   const run = () =>
     spawnSync(process.execPath, [script], {
-      env: { PATH: process.env.PATH ?? "", OSTRA_DEPLOYER_KEY_FILE: key, OSTRA_RPC_URL_FILE: rpc, OSTRA_DEPLOYMENT: record },
+      env: { PATH: process.env.PATH ?? "", ORLE_DEPLOYER_KEY_FILE: key, ORLE_RPC_URL_FILE: rpc, ORLE_DEPLOYMENT: record },
       encoding: "utf8",
       timeout: 300_000,
     });
@@ -185,7 +185,7 @@ test("scripts/deploy-breaker.ts deploys once from 0600 files and then only check
   writeFileSync(record, `${JSON.stringify(d, null, 2)}\n`, { mode: 0o644 });
   const adopt = (breaker: string) =>
     spawnSync(process.execPath, [script], {
-      env: { PATH: process.env.PATH ?? "", OSTRA_DEPLOYER_KEY_FILE: key, OSTRA_RPC_URL_FILE: rpc, OSTRA_DEPLOYMENT: record, OSTRA_BREAKER: breaker },
+      env: { PATH: process.env.PATH ?? "", ORLE_DEPLOYER_KEY_FILE: key, ORLE_RPC_URL_FILE: rpc, ORLE_DEPLOYMENT: record, ORLE_BREAKER: breaker },
       encoding: "utf8",
       timeout: 300_000,
     });

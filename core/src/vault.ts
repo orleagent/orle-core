@@ -293,7 +293,7 @@ export class VaultService {
   #refill: ((need: bigint) => Promise<unknown>) | null = null;
   /** The refill running now: a payment that comes while it runs waits for it, then reads the balance again. */
   #refilling: Promise<void> | null = null;
-  /** Agent mode (version 5, OSTRA_AGENT_OF): the vault is another seed's, and every spend is signed by its agent key. */
+  /** Agent mode (version 5, ORLE_AGENT_OF): the vault is another seed's, and every spend is signed by its agent key. */
   #agent: AgentKey | null = null;
 
   constructor(client: PublicClient, transport: Transport, config: Config, keys: Keys, sender: Sender, kind: VaultKind = "buyer", privateIndex: bigint | null = null, vaultToken: Address | null = null) {
@@ -592,7 +592,7 @@ export class VaultService {
     if (have < need) {
       throw new Error(
         `the fee payer ${this.#keys.feePayer.address} has ${formatEth(have)} ETH and needs at least ${formatEth(need)} ETH to ${purpose}; ` +
-          "send ETH to that address first, or set OSTRA_RELAYER_URL so the Ostra relayer pays",
+          "send ETH to that address first, or set ORLE_RELAYER_URL so the Ostra relayer pays",
       );
     }
   }

@@ -1,4 +1,4 @@
-// The uploader against the real Pinata API when OSTRA_PINATA_JWT_FILE names the key (the VPS; it pins two
+// The uploader against the real Pinata API when ORLE_PINATA_JWT_FILE names the key (the VPS; it pins two
 // small files and an agent card, then serves them back from its store), and everywhere: its refusals and a card kept
 // already, which reach no pinning service,
 // and its reads, against local HTTP servers serving fixed bytes by path as a gateway serves /ipfs/<cid> (one that
@@ -15,7 +15,7 @@ import { after, before, test } from "node:test";
 import { agentCardSvg } from "../../sdk/src/agent-card.ts";
 import { MAX_IMAGE_BYTES, SVG_POLICY, UPLOADS_PER_HOUR, Uploader, createUploaderServer, isSvg, rawCidDigest, rawCidOf, sniffImage } from "../src/server.ts";
 
-const jwtFile = process.env.OSTRA_PINATA_JWT_FILE;
+const jwtFile = process.env.ORLE_PINATA_JWT_FILE;
 const jwt = jwtFile === undefined || jwtFile === "" ? "x".repeat(40) : readFileSync(jwtFile, "utf8").trim();
 const store = mkdtempSync(join(tmpdir(), "ostra-uploader-store-"));
 const uploader = new Uploader({ jwt, dailyBytes: 3_000_000, store });
@@ -215,7 +215,7 @@ test("one address may upload UPLOADS_PER_HOUR times an hour", () => {
   assert.throws(() => u.admit("198.51.100.3", 1_000_000), /budget/);
 });
 
-test("pins an image and a JSON object on IPFS through Pinata", { skip: jwtFile === undefined || jwtFile === "" ? "OSTRA_PINATA_JWT_FILE is not set" : false }, async () => {
+test("pins an image and a JSON object on IPFS through Pinata", { skip: jwtFile === undefined || jwtFile === "" ? "ORLE_PINATA_JWT_FILE is not set" : false }, async () => {
   const img = await post("/v1/ipfs/image", PNG, "image/png", "203.0.113.9");
   const imgBody = (await img.json()) as { cid: string; uri: string };
   assert.equal(img.status, 200, JSON.stringify(imgBody));

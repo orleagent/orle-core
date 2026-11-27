@@ -5,7 +5,7 @@
 // from the public RPC. Nothing is sent; the channel is one no vault opened, so
 // recovery reads every window and finds nothing.
 //
-//   OSTRA_LIMITED_RPC   an RPC URL that refuses eth_getLogs over
+//   ORLE_LIMITED_RPC   an RPC URL that refuses eth_getLogs over
 //                       LOG_WINDOW_BLOCKS blocks (never printed)
 
 import assert from "node:assert/strict";
@@ -15,12 +15,12 @@ import { bytesToHex, parseAbiItem, type Address } from "viem";
 import { ROBINHOOD_CHAIN_ID, USDG, parseDeployment, redact, robinhoodClient } from "@orle-agent/sdk";
 import { LOG_WINDOW_BLOCKS, X402_NETWORK, recoverChannelConfig, type Config } from "../src/index.ts";
 
-const limited = process.env.OSTRA_LIMITED_RPC;
+const limited = process.env.ORLE_LIMITED_RPC;
 const channelOpenedEvent = parseAbiItem("event ChannelOpened(bytes32 indexed channelId, uint128 amount)");
 
 test(
   "a channel is looked up over two log windows when the agent's RPC limits eth_getLogs",
-  { skip: limited === undefined || limited === "" ? "OSTRA_LIMITED_RPC is not set" : false },
+  { skip: limited === undefined || limited === "" ? "ORLE_LIMITED_RPC is not set" : false },
   async () => {
     const url = limited as string;
     try {

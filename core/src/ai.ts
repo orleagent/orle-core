@@ -104,7 +104,7 @@ export class AiService {
   readonly #vault: VaultService;
 
   constructor(config: Config, payments: PayService, vault: VaultService) {
-    if (config.aiUrl === null) throw new Error("Ostra AI is not configured here (OSTRA_AI_URL)");
+    if (config.aiUrl === null) throw new Error("Ostra AI is not configured here (ORLE_AI_URL)");
     this.#url = config.aiUrl.replace(/\/+$/, "");
     this.#payments = payments;
     this.#vault = vault;

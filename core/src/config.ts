@@ -1,6 +1,6 @@
 // The configuration the agent's services run with, and the limits decided in
 // the design. The MCP package reads it from the environment (mcp/src/config.ts,
-// which adds OSTRA_HOME); the web app sets it for the chain it serves.
+// which adds ORLE_HOME); the web app sets it for the chain it serves.
 
 import { ROBINHOOD_CHAIN_ID, type Deployment } from "@orle-agent/sdk";
 
@@ -49,13 +49,13 @@ export type Config = {
   /** Where Ostra's contracts are (the token, the vault factory, the pool, the split factory). */
   deployment: Deployment;
   x402Network: string;
-  /** Null without a keeper URL (OSTRA_KEEPER_URL): the seller tools then refuse to run. */
+  /** Null without a keeper URL (ORLE_KEEPER_URL): the seller tools then refuse to run. */
   keeperUrl: string | null;
-  /** Null without a relayer URL (OSTRA_RELAYER_URL): the local fee payer then pays every transaction. */
+  /** Null without a relayer URL (ORLE_RELAYER_URL): the local fee payer then pays every transaction. */
   relayerUrl: string | null;
-  /** Null without an aggregator URL (OSTRA_AGGREGATOR_URL): shield then refuses to run. */
+  /** Null without an aggregator URL (ORLE_AGGREGATOR_URL): shield then refuses to run. */
   aggregatorUrl: string | null;
-  /** Null without an AI gateway URL (OSTRA_AI_URL): ostra_ai then refuses to run. */
+  /** Null without an AI gateway URL (ORLE_AI_URL): ostra_ai then refuses to run. */
   aiUrl: string | null;
 };
 

@@ -92,9 +92,9 @@ test("sets up the keys, vaults, ETH and environment files; the services start fr
     assert.equal(statSync(join(base, f)).mode & 0o777, 0o600, f);
   }
   assert.ok(!events.join("\n").includes(fork.url), "the RPC URL is in no log line");
-  assert.equal(readEnv(join(base, "keeper.env")).OSTRA_KEEPER_FEE_RECIPIENT, first.operatorVault);
-  assert.equal(readEnv(join(base, "relayer.env")).OSTRA_RELAYER_VAULT, first.relayerVault);
-  assert.equal(readEnv(join(base, "relayer.env")).OSTRA_KEEPER_URL, `http://${listen.keeper}`);
+  assert.equal(readEnv(join(base, "keeper.env")).ORLE_KEEPER_FEE_RECIPIENT, first.operatorVault);
+  assert.equal(readEnv(join(base, "relayer.env")).ORLE_RELAYER_VAULT, first.relayerVault);
+  assert.equal(readEnv(join(base, "relayer.env")).ORLE_KEEPER_URL, `http://${listen.keeper}`);
 
   // Each service starts from its environment file alone.
   const start = (name: keyof typeof SERVICES) => {

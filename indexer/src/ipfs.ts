@@ -1,11 +1,11 @@
 // The files creators publish on IPFS (token metadata, agent profiles and the images they show), read for the
 // web app through gateways in order: the Ostra uploader (GET /v1/ipfs/<cid>, the files it pinned and keeps; on the
-// VPS OSTRA_INDEXER_IPFS_GATEWAYS names it on 127.0.0.1), then Pinata's public gateway, then ipfs.io. Measured from
+// VPS ORLE_INDEXER_IPFS_GATEWAYS names it on 127.0.0.1), then Pinata's public gateway, then ipfs.io. Measured from
 // the VPS: ipfs.io and dweb.link answer 429 to a server (23 Oct 2026), and so does Pinata's gateway when the VPS has
 // read often (28 Oct 2026, retry-after 1512 s); it answers in 5 to 7 seconds otherwise. A raw CIDv1 with a SHA-256 multihash (bafkrei..., what the uploader makes of a JSON file or an image
 // up to 1 MB) is checked against the bytes a gateway returns, so no gateway can change what a CID names; other
 // CIDs are taken as the gateway returns them, as before. With an uploader on this machine (`uploader`, on the VPS
-// OSTRA_INDEXER_IPFS_UPLOADER), a raw CID is read from it alone: it reads the public gateways itself, one at a time,
+// ORLE_INDEXER_IPFS_UPLOADER), a raw CID is read from it alone: it reads the public gateways itself, one at a time,
 // leaves one that refused until its retry-after, and keeps what it read, so the indexer adds no reads of its own that
 // would get the VPS refused; other CIDs (Qm..., bafybei..., a path under a CID), which it does not serve, go through
 // the gateways.

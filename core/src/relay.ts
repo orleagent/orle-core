@@ -1,11 +1,11 @@
 // Who pays for this agent's transactions (design v0.3, decided 15 Oct 2026,
 // the MCP package using the relayer; on Robinhood Chain, design v0.4).
 //
-//   LocalSender    the agent's own fee payer (on disk OSTRA_HOME/fee-payer.key) sends
+//   LocalSender    the agent's own fee payer (on disk ORLE_HOME/fee-payer.key) sends
 //                  the transactions and pays their gas in ETH, as in Fase 1. Used
-//                  without OSTRA_RELAYER_URL (tests), and by settle_self and
+//                  without ORLE_RELAYER_URL (tests), and by settle_self and
 //                  rotate_crank when the relayer cannot be reached.
-//   RelayerClient  the Ostra relayer sends them (OSTRA_RELAYER_URL): every
+//   RelayerClient  the Ostra relayer sends them (ORLE_RELAYER_URL): every
 //                  request goes to its gate (POST /v1/relay) as calls to
 //                  Ostra's contracts, and the agent holds no ETH. The gate
 //                  answers 402 with an x402 batch-settlement offer for that
@@ -40,7 +40,7 @@
 // at least one base unit authorizing it). On Solana the relayer also fronted
 // rent and credited lamports paid back to it; an EVM chain has no rent.
 //
-// Records, in the agent's `relayer` folder (on disk OSTRA_HOME/relayer), entry
+// Records, in the agent's `relayer` folder (on disk ORLE_HOME/relayer), entry
 // <chain>-<token>-<relayer vault>.json (no secrets): each relayer channel's
 // config, deposit, highest voucher, the x402 client's state and age.
 

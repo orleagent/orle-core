@@ -13,7 +13,7 @@
 //   * requests: Authorization: Bearer <the account's API key>; GET /v1/me, GET /v1/models, POST /v1/chat/completions.
 // The API key is the vault's account's secret: it is kept in this agent's folder (on disk, mode 0600) and never returned
 // (it is replaced by "<raeto key>" in whatever Raeto answers). Raeto's payTo is pinned (RAETO_PAY_TO, read 25 Oct 2026):
-// an answer naming another address is refused, so a wrong OSTRA_RAETO_URL or a changed API cannot redirect USDG.
+// an answer naming another address is refused, so a wrong ORLE_RAETO_URL or a changed API cannot redirect USDG.
 
 import { getAddress, hashMessage, isAddress, parseAbi, type Address, type Hex, type PublicClient } from "viem";
 import { CASH_VAULTS, USDG, VAULT_ACTION, decodeApproveHashParams, decodeTransferParams, readVaultGuard, toAssetsUp } from "@orle-agent/sdk";

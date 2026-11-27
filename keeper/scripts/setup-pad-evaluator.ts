@@ -2,14 +2,14 @@
 // its directories, its fee payer key, its own Raeto account, and a read of what it starts from. Nothing is sent on chain
 // and nothing is spent.
 //
-//   OSTRA_SERVICES_DIR        the services' directory (default /etc/ostra/robinhood): pad-evaluator/secrets and
+//   ORLE_SERVICES_DIR        the services' directory (default /etc/ostra/robinhood): pad-evaluator/secrets and
 //                             pad-evaluator/data (0700) are made there
-//   OSTRA_RPC_URL_FILE        file (0600) with the RPC URL (default /etc/ostra/robinhood-rpc.url); never printed
-//   OSTRA_PAD_EVALUATOR_KEYS  the evaluator accounts' key files, comma-separated (default /etc/ostra/pad-evaluator-1.key
+//   ORLE_RPC_URL_FILE        file (0600) with the RPC URL (default /etc/ostra/robinhood-rpc.url); never printed
+//   ORLE_PAD_EVALUATOR_KEYS  the evaluator accounts' key files, comma-separated (default /etc/ostra/pad-evaluator-1.key
 //                             to -5.key, made by the earlier step and recorded in /etc/ostra/pad-evaluators.json)
-//   OSTRA_DEPLOYER_KEY_FILE   file (0600) of the account that funds the bot later (default /etc/ostra/deployer.key):
+//   ORLE_DEPLOYER_KEY_FILE   file (0600) of the account that funds the bot later (default /etc/ostra/deployer.key):
 //                             only its address and balances are read here
-//   OSTRA_RAETO_URL           Raeto's API (default https://api.raeto.cc)
+//   ORLE_RAETO_URL           Raeto's API (default https://api.raeto.cc)
 //
 // What it does:
 //   1. the directories (0700) and the fee payer key (created on first run by the service's openFeePayer, the same file
@@ -52,9 +52,9 @@ async function privateText(path: string, what: string): Promise<string> {
 }
 
 async function main(): Promise<void> {
-  const servicesDir = process.env.OSTRA_SERVICES_DIR || "/etc/ostra/robinhood";
-  const rpcUrl = await privateText(process.env.OSTRA_RPC_URL_FILE || "/etc/ostra/robinhood-rpc.url", "the RPC URL file");
-  const raeto = (process.env.OSTRA_RAETO_URL || "https://api.raeto.cc").replace(/\/+$/, "");
+  const servicesDir = process.env.ORLE_SERVICES_DIR || "/etc/ostra/robinhood";
+  const rpcUrl = await privateText(process.env.ORLE_RPC_URL_FILE || "/etc/ostra/robinhood-rpc.url", "the RPC URL file");
+  const raeto = (process.env.ORLE_RAETO_URL || "https://api.raeto.cc").replace(/\/+$/, "");
   secretsSeen.push(rpcUrl);
   let raetoKey = "";
   const say = (line: string) => console.log(scrubAll(line));
@@ -76,7 +76,7 @@ async function main(): Promise<void> {
   const usdg = async (a: Address) => formatUnits((await client.readContract({ address: USDG, abi: erc20Abi, functionName: "balanceOf", args: [a] })) as bigint, 6);
 
   // 2. The evaluator accounts.
-  const files = (process.env.OSTRA_PAD_EVALUATOR_KEYS || [1, 2, 3, 4, 5].map((n) => `/etc/ostra/pad-evaluator-${n}.key`).join(","))
+  const files = (process.env.ORLE_PAD_EVALUATOR_KEYS || [1, 2, 3, 4, 5].map((n) => `/etc/ostra/pad-evaluator-${n}.key`).join(","))
     .split(",")
     .map((f) => f.trim())
     .filter((f) => f !== "");
@@ -96,7 +96,7 @@ async function main(): Promise<void> {
   }
 
   // 3. The fee payer and the funding account.
-  const deployerKey = await privateText(process.env.OSTRA_DEPLOYER_KEY_FILE || "/etc/ostra/deployer.key", "the funding key");
+  const deployerKey = await privateText(process.env.ORLE_DEPLOYER_KEY_FILE || "/etc/ostra/deployer.key", "the funding key");
   if (!/^0x[0-9a-fA-F]{64}$/.test(deployerKey)) throw new Error("the funding key file does not hold a 32-byte hex private key");
   const deployer = getAddress(privateKeyToAccount(deployerKey as `0x${string}`).address);
   say(`fee payer ${feePayer.address}: ETH ${await eth(feePayer.address)} USDG ${await usdg(feePayer.address)}`);

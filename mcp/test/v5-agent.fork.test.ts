@@ -1,7 +1,7 @@
 // Version 5 end to end on a fork of Robinhood Chain mainnet with Ostra's live deployment, the vault beacon upgraded to
 // the version 5 implementation deployed on mainnet (as its scheduled call does), the keeper and the relayer set up as
 // on mainnet (relayer/scripts/setup-mainnet.ts), and two MCP servers: the owner of a vault, and its agent (another
-// seed, OSTRA_AGENT_OF). The owner sets the policy and the allowlist; the agent asks for a key and the owner installs
+// seed, ORLE_AGENT_OF). The owner sets the policy and the allowlist; the agent asks for a key and the owner installs
 // it; the agent pays the relayer from the vault through a channel its own key opens, and withdraws within the policy;
 // what the policy refuses is refused before anything is signed; a PAY order the agent sets is run by the owner's
 // sweep through the relayer; an agent withdrawal signed and not relayed is sent first by the next call (and is not
@@ -135,7 +135,7 @@ test("an owner and its agent: policy, allowlist, agent key, agent spends within 
   };
   start(KEEPER, "keeper.env", logs.keeper);
   await waitFor(`http://${listen.keeper}/v1/health`).catch((err: unknown) => assert.fail(`${String(err)}\n${tails()}`));
-  start(RELAYER, "relayer.env", logs.relayer, { OSTRA_RELAYER_CLIENT_IP: "socket" });
+  start(RELAYER, "relayer.env", logs.relayer, { ORLE_RELAYER_CLIENT_IP: "socket" });
   await waitFor(`http://${listen.relayer}/v1/relayer`).catch((err: unknown) => assert.fail(`${String(err)}\n${tails()}`));
 
   const p = await relayerProxy(`http://${listen.relayer}`);
@@ -144,17 +144,17 @@ test("an owner and its agent: policy, allowlist, agent key, agent spends within 
     await mkdir(home, { recursive: true, mode: 0o700 });
     return Agent.open(
       await loadConfig({
-        OSTRA_HOME: home,
-        OSTRA_DEPLOYMENT: record,
-        OSTRA_RPC_URL: fork.url,
-        OSTRA_LOGS_RPC_URL: fork.url,
-        OSTRA_RELAYER_URL: agentOf === undefined ? `http://${listen.relayer}` : p.url,
-        OSTRA_KEEPER_URL: "off",
-        OSTRA_AGGREGATOR_URL: "off",
-        OSTRA_ETH_RPC_URL: "off",
-        OSTRA_RAETO_URL: "off",
-        OSTRA_PAD_INDEXER_URL: "off",
-        ...(agentOf === undefined ? {} : { OSTRA_AGENT_OF: agentOf }),
+        ORLE_HOME: home,
+        ORLE_DEPLOYMENT: record,
+        ORLE_RPC_URL: fork.url,
+        ORLE_LOGS_RPC_URL: fork.url,
+        ORLE_RELAYER_URL: agentOf === undefined ? `http://${listen.relayer}` : p.url,
+        ORLE_KEEPER_URL: "off",
+        ORLE_AGGREGATOR_URL: "off",
+        ORLE_ETH_RPC_URL: "off",
+        ORLE_RAETO_URL: "off",
+        ORLE_PAD_INDEXER_URL: "off",
+        ...(agentOf === undefined ? {} : { ORLE_AGENT_OF: agentOf }),
       }),
       () => {},
     );

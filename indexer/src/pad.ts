@@ -1327,7 +1327,7 @@ export class PadIndexer {
 }
 
 /**
- * The hidden list of the board from files (OSTRA_PAD_HIDE in main.ts): an address at the start of each line counts,
+ * The hidden list of the board from files (ORLE_PAD_HIDE in main.ts): an address at the start of each line counts,
  * anything else is ignored. The files are read again when one changes; while one cannot be read (missing,
  * unreadable), the list is null and the board is not served.
  */

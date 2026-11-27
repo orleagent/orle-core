@@ -27,12 +27,12 @@ before(async () => {
   root = await mkdtemp(join(tmpdir(), "ostra-keeper-config-"));
   await writeFile(join(root, "deployment.json"), JSON.stringify(deployment));
   base = {
-    OSTRA_RPC_URL: "https://rpc.mainnet.chain.robinhood.com",
-    OSTRA_DEPLOYMENT: join(root, "deployment.json"),
-    OSTRA_KEEPER_SECRETS: "/etc/ostra/keeper",
-    OSTRA_KEEPER_DATA: "/var/lib/ostra/keeper",
-    OSTRA_KEEPER_LISTEN: "127.0.0.1:4100",
-    OSTRA_KEEPER_FEE_RECIPIENT: "0x00000000000000000000000000000000000000aa",
+    ORLE_RPC_URL: "https://rpc.mainnet.chain.robinhood.com",
+    ORLE_DEPLOYMENT: join(root, "deployment.json"),
+    ORLE_KEEPER_SECRETS: "/etc/ostra/keeper",
+    ORLE_KEEPER_DATA: "/var/lib/ostra/keeper",
+    ORLE_KEEPER_LISTEN: "127.0.0.1:4100",
+    ORLE_KEEPER_FEE_RECIPIENT: "0x00000000000000000000000000000000000000aa",
   };
 });
 after(async () => {
@@ -48,13 +48,13 @@ test("the deployment, listen address and fee recipient are read", () => {
 });
 
 test("missing or invalid settings are refused", async () => {
-  assert.throws(() => loadConfig({ ...base, OSTRA_RPC_URL: "" }), /OSTRA_RPC_URL/);
-  assert.throws(() => loadConfig({ ...base, OSTRA_KEEPER_DATA: undefined }), /OSTRA_KEEPER_DATA/);
-  assert.throws(() => loadConfig({ ...base, OSTRA_KEEPER_FEE_RECIPIENT: "" }), /OSTRA_KEEPER_FEE_RECIPIENT/);
-  assert.throws(() => loadConfig({ ...base, OSTRA_KEEPER_FEE_RECIPIENT: "not-an-address" }), /not an address/);
-  assert.throws(() => loadConfig({ ...base, OSTRA_DEPLOYMENT: join(root, "missing.json") }), /could not be read/);
+  assert.throws(() => loadConfig({ ...base, ORLE_RPC_URL: "" }), /ORLE_RPC_URL/);
+  assert.throws(() => loadConfig({ ...base, ORLE_KEEPER_DATA: undefined }), /ORLE_KEEPER_DATA/);
+  assert.throws(() => loadConfig({ ...base, ORLE_KEEPER_FEE_RECIPIENT: "" }), /ORLE_KEEPER_FEE_RECIPIENT/);
+  assert.throws(() => loadConfig({ ...base, ORLE_KEEPER_FEE_RECIPIENT: "not-an-address" }), /not an address/);
+  assert.throws(() => loadConfig({ ...base, ORLE_DEPLOYMENT: join(root, "missing.json") }), /could not be read/);
   await writeFile(join(root, "bad.json"), JSON.stringify({ ...deployment, pool: "0x12" }));
-  assert.throws(() => loadConfig({ ...base, OSTRA_DEPLOYMENT: join(root, "bad.json") }), /pool is not an address/);
+  assert.throws(() => loadConfig({ ...base, ORLE_DEPLOYMENT: join(root, "bad.json") }), /pool is not an address/);
   assert.throws(() => parseListen("4100"), /host:port/);
   assert.throws(() => parseListen("127.0.0.1:"), /host:port/);
   assert.throws(() => parseListen("127.0.0.1:70000"), /1..65535/);

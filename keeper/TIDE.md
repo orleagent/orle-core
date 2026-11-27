@@ -221,15 +221,15 @@ node scripts/tide-score.ts auto     # what the timer runs every 30 minutes
 ```
 
 The reads at past blocks need an archive node: its URL goes in a file readable by its owner alone
-(`OSTRA_RPC_URL_FILE`, default `/etc/ostra/robinhood-rpc.url`). Event searches use Robinhood
-Chain's public RPC. The other inputs are the links the index keeps (`OSTRA_TIDE_LINKS`) and the
-list of Ostra's own vaults (`OSTRA_STATS_OWN`). Without the links file, only identity vaults count.
-The result is written to `OSTRA_TIDE_RESULTS/week-<n>.json` with mode 0600, because it names every
+(`ORLE_RPC_URL_FILE`, default `/etc/ostra/robinhood-rpc.url`). Event searches use Robinhood
+Chain's public RPC. The other inputs are the links the index keeps (`ORLE_TIDE_LINKS`) and the
+list of Ostra's own vaults (`ORLE_STATS_OWN`). Without the links file, only identity vaults count.
+The result is written to `ORLE_TIDE_RESULTS/week-<n>.json` with mode 0600, because it names every
 agent's linked vaults. The command prints counts and totals only. Identities, link approvals, the
 payee's token and the pot are read at one block, the last before the link deadline once it has
 passed, so a score read again after the deadline gives the same result. A score read after the
 deadline is the one the root is set from, and the command does not replace it unless
-`OSTRA_TIDE_RESCORE=1` is set.
+`ORLE_TIDE_RESCORE=1` is set.
 
 On Ostra's VPS, `ops/systemd/ostra-tide-score.timer` runs `auto` every 30 minutes: the week now
 running, and after a week ends, that week again until a score read after its link deadline is

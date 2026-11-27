@@ -8,17 +8,17 @@
 //   node scripts/setup-order-runner.ts       the key, and order-runner.env for the record; the last line is
 //                                            ORDER_RUNNER_SETUP_OK
 //
-//   OSTRA_SERVICES_DIR              the services' directory (default /etc/ostra/robinhood): order-runner/secrets and
+//   ORLE_SERVICES_DIR              the services' directory (default /etc/ostra/robinhood): order-runner/secrets and
 //                                   order-runner/data (0700) and order-runner.env (0600) are made there
-//   OSTRA_DEPLOYMENT                the deployment record the service reads, checked on chain first (setup only)
-//   OSTRA_RPC_URL_FILE              file (0600) with the RPC URL the service sends through (default
+//   ORLE_DEPLOYMENT                the deployment record the service reads, checked on chain first (setup only)
+//   ORLE_RPC_URL_FILE              file (0600) with the RPC URL the service sends through (default
 //                                   /etc/ostra/robinhood-rpc.url); written into order-runner.env, never printed
-//   OSTRA_LOGS_RPC_URL              RPC the vault beacon's Upgraded event is found through (default Robinhood Chain's
+//   ORLE_LOGS_RPC_URL              RPC the vault beacon's Upgraded event is found through (default Robinhood Chain's
 //                                   public RPC, which serves wide block ranges)
-//   OSTRA_ORDER_RUNNER_FROM_BLOCK   the first block of OrderSet and PriorsBorrowed events (default the block of the
+//   ORLE_ORDER_RUNNER_FROM_BLOCK   the first block of OrderSet and PriorsBorrowed events (default the block of the
 //                                   vault beacon's Upgraded event to the record's implementation: no such event is
 //                                   older than the version 5 upgrade)
-//   OSTRA_ORDER_RUNNER_SEARCH_FROM  the first block that Upgraded event is looked for in (default the record's
+//   ORLE_ORDER_RUNNER_SEARCH_FROM  the first block that Upgraded event is looked for in (default the record's
 //                                   fromBlock; it is found in the first window back from the head, the upgrade being
 //                                   recent)
 //
@@ -100,11 +100,11 @@ export async function setupOrderRunner(o: { servicesDir: string; deploymentPath:
   const fromBlock = o.fromBlock ?? (await upgradeBlock(logs, getAddress(d.vaultBeacon), getAddress(d.vaultImplementation), o.searchFrom ?? BigInt(d.fromBlock)));
   const k = await orderRunnerKey({ servicesDir: o.servicesDir, client });
   const env = envFile({
-    OSTRA_RPC_URL: o.rpcUrl,
-    OSTRA_DEPLOYMENT: o.deploymentPath,
-    OSTRA_ORDER_RUNNER_FROM_BLOCK: fromBlock.toString(),
-    OSTRA_ORDER_RUNNER_SECRETS: k.secrets,
-    OSTRA_ORDER_RUNNER_DATA: k.data,
+    ORLE_RPC_URL: o.rpcUrl,
+    ORLE_DEPLOYMENT: o.deploymentPath,
+    ORLE_ORDER_RUNNER_FROM_BLOCK: fromBlock.toString(),
+    ORLE_ORDER_RUNNER_SECRETS: k.secrets,
+    ORLE_ORDER_RUNNER_DATA: k.data,
   });
   const envWritten = await writePrivateIfChanged(join(o.servicesDir, "order-runner.env"), env);
   o.log("order_runner", { fromBlock, feePayer: k.feePayer, env: join(o.servicesDir, "order-runner.env"), envWritten, eth: formatEther(k.eth), suggested: formatEther(k.suggested) });
@@ -114,13 +114,13 @@ export async function setupOrderRunner(o: { servicesDir: string; deploymentPath:
 async function main(): Promise<void> {
   const mode = process.argv[2];
   if (mode !== undefined && mode !== "key") throw new Error("usage: node scripts/setup-order-runner.ts [key]");
-  const servicesDir = process.env.OSTRA_SERVICES_DIR || "/etc/ostra/robinhood";
-  const fromText = process.env.OSTRA_ORDER_RUNNER_FROM_BLOCK;
-  if (fromText !== undefined && fromText !== "" && !/^[0-9]+$/.test(fromText)) throw new Error("OSTRA_ORDER_RUNNER_FROM_BLOCK is a block number");
-  const searchText = process.env.OSTRA_ORDER_RUNNER_SEARCH_FROM;
-  if (searchText !== undefined && searchText !== "" && !/^[0-9]+$/.test(searchText)) throw new Error("OSTRA_ORDER_RUNNER_SEARCH_FROM is a block number");
-  const rpcUrl = await privateFile(process.env.OSTRA_RPC_URL_FILE || "/etc/ostra/robinhood-rpc.url", "the RPC URL file");
-  const logsUrl = process.env.OSTRA_LOGS_RPC_URL || ROBINHOOD_PUBLIC_RPC;
+  const servicesDir = process.env.ORLE_SERVICES_DIR || "/etc/ostra/robinhood";
+  const fromText = process.env.ORLE_ORDER_RUNNER_FROM_BLOCK;
+  if (fromText !== undefined && fromText !== "" && !/^[0-9]+$/.test(fromText)) throw new Error("ORLE_ORDER_RUNNER_FROM_BLOCK is a block number");
+  const searchText = process.env.ORLE_ORDER_RUNNER_SEARCH_FROM;
+  if (searchText !== undefined && searchText !== "" && !/^[0-9]+$/.test(searchText)) throw new Error("ORLE_ORDER_RUNNER_SEARCH_FROM is a block number");
+  const rpcUrl = await privateFile(process.env.ORLE_RPC_URL_FILE || "/etc/ostra/robinhood-rpc.url", "the RPC URL file");
+  const logsUrl = process.env.ORLE_LOGS_RPC_URL || ROBINHOOD_PUBLIC_RPC;
   const hide = (text: string) => redact(redact(text, rpcUrl), logsUrl);
   const log = (event: string, fields: Record<string, unknown>) => console.log(hide(JSON.stringify({ event, ...fields }, (_, v) => (typeof v === "bigint" ? v.toString() : v))));
   try {
@@ -133,8 +133,8 @@ async function main(): Promise<void> {
       console.log("ORDER_RUNNER_KEY_OK");
       return;
     }
-    const deploymentPath = process.env.OSTRA_DEPLOYMENT;
-    if (deploymentPath === undefined || deploymentPath === "") throw new Error("missing environment variable OSTRA_DEPLOYMENT");
+    const deploymentPath = process.env.ORLE_DEPLOYMENT;
+    if (deploymentPath === undefined || deploymentPath === "") throw new Error("missing environment variable ORLE_DEPLOYMENT");
     const s = await setupOrderRunner({ servicesDir, deploymentPath, rpcUrl, logsUrl, ...(fromText === undefined || fromText === "" ? {} : { fromBlock: BigInt(fromText) }), ...(searchText === undefined || searchText === "" ? {} : { searchFrom: BigInt(searchText) }), log });
     if (s.eth < s.suggested) console.log(`FUND_ORDER_RUNNER ${s.feePayer} holds ${formatEther(s.eth)} ETH: send it at least ${formatEther(s.suggested - s.eth)} ETH on Robinhood Chain`);
     console.log("ORDER_RUNNER_SETUP_OK");

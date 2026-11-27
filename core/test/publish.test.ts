@@ -36,5 +36,5 @@ test("images by their first bytes, and the uploader on the relayer's host", () =
   assert.equal(imageType(Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])), "image/png");
   assert.equal(imageType(new TextEncoder().encode("<svg/>")), null);
   assert.equal(uploaderUrl("https://relayer.ostraagent.xyz/"), "https://relayer.ostraagent.xyz/v1/ipfs");
-  assert.throws(() => uploaderUrl(null), /OSTRA_RELAYER_URL/);
+  assert.throws(() => uploaderUrl(null), /ORLE_RELAYER_URL/);
 });

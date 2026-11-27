@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Orle Agent's MCP server over stdio. It reads its configuration from the
-// environment (config.ts), opens the agent's keys in OSTRA_HOME (keys.ts),
+// environment (config.ts), opens the agent's keys in ORLE_HOME (keys.ts),
 // registers the tools (tools.ts) and runs the sweep every SWEEP_SECONDS.
 // Logs go to stderr as JSON lines; stdout carries the MCP protocol only.
 //
-// With OSTRA_HOME_EXCLUSIVE=yes (the remote gateway's children, remote.ts) it holds OSTRA_HOME for itself: it refuses
+// With ORLE_HOME_EXCLUSIVE=yes (the remote gateway's children, remote.ts) it holds ORLE_HOME for itself: it refuses
 // to start while another live server holds it (its one-time keys must never be signed with twice), and it exits when
-// its stdin closes, so that no server outlives the gateway that started it. With OSTRA_HOME_EXCLUSIVE=flock (a
+// its stdin closes, so that no server outlives the gateway that started it. With ORLE_HOME_EXCLUSIVE=flock (a
 // sandboxed child) the gateway holds the home for it with flock(1); it still exits when its stdin closes.
 
 import { linkSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
@@ -44,7 +44,7 @@ function alive(pid: number): boolean {
   }
 }
 
-/** Takes OSTRA_HOME for this process alone: a lock file holding its pid; one left by a dead process is taken over. */
+/** Takes ORLE_HOME for this process alone: a lock file holding its pid; one left by a dead process is taken over. */
 function holdHome(home: string): void {
   const lock = join(home, "server.lock");
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -86,11 +86,11 @@ function holdHome(home: string): void {
 }
 
 async function main(): Promise<void> {
-  const exclusive = process.env.OSTRA_HOME_EXCLUSIVE;
+  const exclusive = process.env.ORLE_HOME_EXCLUSIVE;
   if (exclusive !== undefined && exclusive !== "") {
-    if (exclusive !== "yes" && exclusive !== "flock") throw new Error("OSTRA_HOME_EXCLUSIVE is yes or flock");
-    const home = process.env.OSTRA_HOME;
-    if (home === undefined || home === "") throw new Error("OSTRA_HOME_EXCLUSIVE needs OSTRA_HOME");
+    if (exclusive !== "yes" && exclusive !== "flock") throw new Error("ORLE_HOME_EXCLUSIVE is yes or flock");
+    const home = process.env.ORLE_HOME;
+    if (home === undefined || home === "") throw new Error("ORLE_HOME_EXCLUSIVE needs ORLE_HOME");
     // flock: the gateway started this server under flock(1) on the home, in a sandbox of its own (process ids there
     // are not the host's, so the pid lock could not tell a live holder).
     if (exclusive === "yes") holdHome(home);
@@ -110,7 +110,7 @@ async function main(): Promise<void> {
 
 main().catch((err: unknown) => {
   const message = err instanceof Error ? (err.stack ?? err.message) : String(err);
-  const urls = [process.env.OSTRA_RPC_URL, process.env.OSTRA_LOGS_RPC_URL, process.env.OSTRA_ETH_RPC_URL].filter((u): u is string => u !== undefined && u !== "" && u !== "off");
+  const urls = [process.env.ORLE_RPC_URL, process.env.ORLE_LOGS_RPC_URL, process.env.ORLE_ETH_RPC_URL].filter((u): u is string => u !== undefined && u !== "" && u !== "off");
   log("fatal", { error: urls.reduce((text, url) => redact(text, url), message) });
   process.exit(1);
 });
