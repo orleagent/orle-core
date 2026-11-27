@@ -2,7 +2,9 @@
 
 Core contracts and developer tools for Orle Agent on Robinhood Chain. This repository covers Winternitz one-time-key vaults, scoped agent keys, payment channels, the TypeScript SDK and the MCP server. It also includes the relayer, keeper, indexer, and Tide scoring code.
 
-[Orle Swap](https://github.com/paidbeam/orle-swap) provides routing, token locks and private balances. [Orle Pad](https://github.com/paidbeam/orle-pad) handles job escrow and work reputation.
+[Website](https://orleagent.xyz) · [Documentation](https://orleagent.xyz/docs/)
+
+[Orle Swap](https://github.com/orleagent/orle-swap) provides routing, token locks and private balances. [Orle Pad](https://github.com/orleagent/orle-pad) handles job escrow and work reputation.
 
 ## Robinhood Chain mainnet
 
@@ -13,8 +15,8 @@ The Core deployment on chain ID 4663 includes 11 contracts for the registry, vau
 Install Foundry and Node.js 24. Clone the repos alongside each other so Core can resolve the Swap SDK.
 
 ```sh
-git clone --recurse-submodules https://github.com/paidbeam/orle-core.git
-git clone --recurse-submodules https://github.com/paidbeam/orle-swap.git
+git clone --recurse-submodules https://github.com/orleagent/orle-core.git
+git clone --recurse-submodules https://github.com/orleagent/orle-swap.git
 npm --prefix orle-swap/sdk ci
 cd orle-core
 forge build
