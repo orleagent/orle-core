@@ -4,6 +4,10 @@ Core contracts and developer tools for Orle Agent on Robinhood Chain. This repos
 
 [Orle Swap](https://github.com/paidbeam/orle-swap) provides routing, token locks and private balances. [Orle Pad](https://github.com/paidbeam/orle-pad) handles job escrow and work reputation.
 
+## Robinhood Chain mainnet
+
+The Core deployment on chain ID 4663 includes 11 contracts for the registry, vaults, pool and splits. The deployment record lists each address, creation transaction, block number and runtime bytecode hash. [Core mainnet deployment](docs/deployments/robinhood-mainnet.json)
+
 ## Build from source
 
 Install Foundry and Node.js 24. Clone the repos alongside each other so Core can resolve the Swap SDK.
@@ -27,7 +31,7 @@ npm --prefix mcp run typecheck
 
 The MCP server reads your deployment record from `ORLE_DEPLOYMENT` and connects using `ORLE_RPC_URL` or `ORLE_RPC_URL_FILE`. Set `ORLE_SWAP_DEPLOYMENT` to enable Swap. See the [MCP setup guide](mcp/README.md) for the service URLs.
 
-The source is being prepared for an independent Orle deployment. The remaining chain-specific settings include the settlement token, registries, Pad and Tide addresses, and routing dependencies. Deployment files and secrets belong in operator-local configuration.
+Set the settlement token, registries, Pad and Tide addresses, and routing dependencies for your installation. Keep operator settings and secrets in local configuration.
 
 ## Source and license
 

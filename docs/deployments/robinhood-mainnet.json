@@ -1,0 +1,96 @@
+{
+  "network": "Robinhood Chain mainnet",
+  "chainId": 4663,
+  "verifiedAtBlock": "124312331",
+  "deployer": "0x51C150Cb90da2EABb871e8D88d114C82f89beb8e",
+  "contracts": {
+    "registry": {
+      "address": "0x89EDB830777ada91CB4123530Cee744bD5E9967B",
+      "transactionHash": "0xb088bd9d3ca0a85ce6cb6b0000d88d79a3a7637fe31dea930086e7cb0e5d4bf1",
+      "block": "124246339",
+      "runtimeHash": "0x461235d76ccb2c5da79df9931789636029e85d18d4608560e4ec48b9b0f68895",
+      "gasUsed": "566917",
+      "feeWei": "11351946008000"
+    },
+    "vaultModule": {
+      "address": "0x774444044C78598A39A3d3f6DF8685A8baD73B9f",
+      "transactionHash": "0x32202eef0482b18302d2614968a57b3818084c47c33c620f43867dff2bdd3739",
+      "block": "124246411",
+      "runtimeHash": "0xdcfb6788e5b51806bfb45cfac8015aee7b815fbe9d897d1de5f2ea06917b3ea8",
+      "gasUsed": "3789145",
+      "feeWei": "76176971080000"
+    },
+    "vaultModuleV4": {
+      "address": "0x65671DB571d5Fb5607eb52Db7D7be17B4BD05104",
+      "transactionHash": "0x76b1a011d31ae0d2debcc01be06a22426224ebbecef06827517d5854dd9e4108",
+      "block": "124246816",
+      "runtimeHash": "0x43775d0245e2c9dbfdd8c873292f99e6faed3ed24cd0afe7b180a0d98ab92df0",
+      "gasUsed": "3334308",
+      "feeWei": "66852875400000"
+    },
+    "vaultModuleV5": {
+      "address": "0x94A25a6439CEE23063A6D16294F3C07FB16218E9",
+      "transactionHash": "0x1d952808ec5ec897859f178eeb0e2c33a82e79e9f6938bb23126a41093a1c7ac",
+      "block": "124247088",
+      "runtimeHash": "0x373c26efa82fbaac27fe4a9506d310cb633b8f056675d0e470118e81db6aa74a",
+      "gasUsed": "7613329",
+      "feeWei": "152555886502000"
+    },
+    "vaultImplementation": {
+      "address": "0xa2272B051Ca47081188dd9A4D8d33052E44898a6",
+      "transactionHash": "0xd168d35c843734be9d73063a9cc8f50c04976e9bde06b9bc604a6468ecec89aa",
+      "block": "124247126",
+      "runtimeHash": "0x3a80b42226884df5b86b5064f6015e303c522772f8f578e4c9c2a3ac4b6a9d42",
+      "gasUsed": "6879386",
+      "feeWei": "138110553336000"
+    },
+    "vaultBeacon": {
+      "address": "0x4FDAD7c59B764b118963E57C3dBE95CcdC8e67f0",
+      "transactionHash": "0x78a5033bac8aa148d75a0f6f4682ba084555e176f4262165e01c20e345a324fb",
+      "block": "124247154",
+      "runtimeHash": "0x7a52de4184cc4661b8faa25ce83118eb006146d5d14825a9227ed7e58b9e0b1c",
+      "gasUsed": "240468",
+      "feeWei": "4814650296000"
+    },
+    "vaultFactory": {
+      "address": "0xA162C294E718E2495BD50D12b3eDe6204C704f1A",
+      "transactionHash": "0xc0ae201245e4c1ab9b05cc53ba0f454ba23450346bb5f25c5cc8b150d05ec4a6",
+      "block": "124247186",
+      "runtimeHash": "0xc9239899653b108fba9b521f42e2c8f38c7b9f4acd303f40a515f3576a1278c4",
+      "gasUsed": "572125",
+      "feeWei": "11453942500000"
+    },
+    "poolImplementation": {
+      "address": "0x948938019ed5a9E407257E2Df2dbdF4B729c4e05",
+      "transactionHash": "0x7b29d176a975e5d4494b95c69362dfd32ec83be5a1c3b219d35788b021229c72",
+      "block": "124247231",
+      "runtimeHash": "0x692a6825f1155ac7126fc4c3e909d7360f4db0109d4add23fb40bccd2e588d1a",
+      "gasUsed": "2801466",
+      "feeWei": "56029320000000"
+    },
+    "poolBeacon": {
+      "address": "0xe868730B1a3669AC03B4af8151C82A6caAE7eCAF",
+      "transactionHash": "0xd51a4c797a208fe80b1d9406522f07fdae9bb4671ec713db14964171752cbf85",
+      "block": "124247263",
+      "runtimeHash": "0x7a52de4184cc4661b8faa25ce83118eb006146d5d14825a9227ed7e58b9e0b1c",
+      "gasUsed": "240468",
+      "feeWei": "4818016848000"
+    },
+    "pool": {
+      "address": "0xEc10627E91Ea9f9132798AC1FBC6DCaBc01b3d8c",
+      "transactionHash": "0x83d123c19c763e2c2075add7677344704830df49373a65ac366f56da10949c83",
+      "block": "124247293",
+      "runtimeHash": "0xb2d4b9ddf4aef376e585ff3e678e4991352570be54374bda940510e022f688dc",
+      "gasUsed": "282159",
+      "feeWei": "5649387498000"
+    },
+    "splitFactory": {
+      "address": "0x07B5DCF44808bEd201bbEeC101DD8c5e9De5A6ab",
+      "transactionHash": "0x97caa2822bf1e042f3aa2f579b71dcfe4c8ea748ca596dfdd56fd36af48dd212",
+      "block": "124247325",
+      "runtimeHash": "0xb590d03eb4163c1f2eb70c12f2db6e34874e290789525ed74fa5251cb4dda7fd",
+      "gasUsed": "997987",
+      "feeWei": "20460729474000"
+    }
+  }
+}
